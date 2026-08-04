@@ -1,0 +1,26 @@
+spring:
+  application:
+    name: cardosos-backend
+  datasource:
+    url: jdbc:postgresql://localhost:5432/cardosos
+    username: ${DB_USER:cardosos}
+    password: ${DB_PASSWORD:cardosos}
+  jpa:
+    hibernate:
+      ddl-auto: validate
+    open-in-view: false
+  flyway:
+    enabled: true
+    locations: classpath:db/migration
+
+server:
+  port: 8080
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,modulith
+  endpoint:
+    health:
+      show-details: never
