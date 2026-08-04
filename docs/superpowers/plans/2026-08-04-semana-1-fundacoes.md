@@ -285,12 +285,12 @@ git commit -m "chore: scaffolding inicial do repositório"
         </dependency>
         <dependency>
             <groupId>org.testcontainers</groupId>
-            <artifactId>junit-jupiter</artifactId>
+            <artifactId>testcontainers-junit-jupiter</artifactId>
             <scope>test</scope>
         </dependency>
         <dependency>
             <groupId>org.testcontainers</groupId>
-            <artifactId>postgresql</artifactId>
+            <artifactId>testcontainers-postgresql</artifactId>
             <scope>test</scope>
         </dependency>
     </dependencies>
@@ -305,6 +305,8 @@ git commit -m "chore: scaffolding inicial do repositório"
     </build>
 </project>
 ```
+
+Nota (confirmada pelas 5 execuções paralelas desta tarefa): o `testcontainers-bom:2.0.5`, gerido pelo Spring Boot 4.1.0, renomeou os artefactos `org.testcontainers:junit-jupiter` e `org.testcontainers:postgresql` para `testcontainers-junit-jupiter` e `testcontainers-postgresql`. Os `artifactId` acima já refletem o nome atual.
 
 - [ ] **Passo 2: Gerar o Maven Wrapper**
 
