@@ -60,7 +60,7 @@ CardosOs/
 │       │   └── notification/package-info.java
 │       ├── main/resources/
 │       │   ├── application.yml
-│       │   └── db/migration/V1__configure_database.sql
+│       │   └── db/migration/V1__configure_database.sql, V2__create_event_publication_table.sql
 │       └── test/java/com/cardosos/
 │           ├── ModularityTests.java
 │           ├── CardosOsApplicationTests.java
@@ -250,8 +250,8 @@ git commit -m "chore: scaffolding inicial do repositório"
         </dependency>
 
         <dependency>
-            <groupId>org.flywaydb</groupId>
-            <artifactId>flyway-core</artifactId>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-flyway</artifactId>
         </dependency>
         <dependency>
             <groupId>org.flywaydb</groupId>
@@ -307,6 +307,8 @@ git commit -m "chore: scaffolding inicial do repositório"
 ```
 
 Nota (confirmada pelas 5 execuções paralelas desta tarefa): o `testcontainers-bom:2.0.5`, gerido pelo Spring Boot 4.1.0, renomeou os artefactos `org.testcontainers:junit-jupiter` e `org.testcontainers:postgresql` para `testcontainers-junit-jupiter` e `testcontainers-postgresql`. Os `artifactId` acima já refletem o nome atual.
+
+Nota (confirmada na Tarefa 3): no Spring Boot 4, a autoconfiguração do Flyway foi extraída do `spring-boot-autoconfigure` monolítico para um módulo próprio — `flyway-core` sozinho no classpath já não é suficiente para o `FlywayAutoConfiguration` ser detetado. É necessário o starter dedicado `spring-boot-starter-flyway` (que já traz `flyway-core` transitivamente). Os `artifactId` acima já refletem isto.
 
 - [ ] **Passo 2: Gerar o Maven Wrapper**
 
@@ -411,6 +413,8 @@ spring:
     url: jdbc:postgresql://localhost:5432/cardosos
     username: ${DB_USER:cardosos}
     password: ${DB_PASSWORD:cardosos}
+    hikari:
+      connection-init-sql: SET TIME ZONE 'UTC'
   jpa:
     hibernate:
       ddl-auto: validate
@@ -433,6 +437,8 @@ management:
 ```
 
 Nota: `ddl-auto: validate` desde o início — o schema vem sempre do Flyway, nunca do Hibernate a gerar DDL automaticamente. Não há tabelas esta semana (§ Tarefa 3), portanto o Hibernate não tem entidades para validar ainda; isto fica pronto para quando a Semana 2 trouxer as primeiras `@Entity`.
+
+Nota (confirmada na Tarefa 3): `hikari.connection-init-sql: SET TIME ZONE 'UTC'` é necessário porque o driver JDBC do PostgreSQL define o timezone de cada sessão a partir do timezone da JVM cliente, sobrepondo-se ao default configurado na base de dados (`ALTER DATABASE`). Sem isto, `SHOW timezone` devolve o timezone local da máquina (ex.: `Europe/Lisbon`), não `UTC`.
 
 - [ ] **Passo 6: Escrever `ModularityTests`**
 
@@ -487,11 +493,14 @@ git commit -m "feat: esqueleto Spring Boot + Modulith com sete módulos vazios"
 
 **Ficheiros:**
 - Criar: `backend/src/main/resources/db/migration/V1__configure_database.sql`
+- Criar: `backend/src/main/resources/db/migration/V2__create_event_publication_table.sql`
 - Criar: `backend/src/test/java/com/cardosos/CardosOsApplicationTests.java`
+
+Pré-requisito: `pom.xml` e `application.yml` da Tarefa 2 já têm as correções (`spring-boot-starter-flyway`, `hikari.connection-init-sql`) — se seguiste a Tarefa 2 tal como está agora escrita, não há mais nada a mudar neles aqui.
 
 **Interfaces:**
 - Consome: `CardosOsApplication` (Tarefa 2).
-- Produz: convenção de migrações em `db/migration/V<n>__<descricao>.sql`, que a Semana 2 vai continuar (V2 com as tabelas de `portfolio`/`integrations`).
+- Produz: convenção de migrações em `db/migration/V<n>__<descricao>.sql`. V1 e V2 já usados aqui (timezone + event_publication) — a Semana 2 continua a partir de V3 com as tabelas de `portfolio`/`integrations`.
 
 - [ ] **Passo 1: Escrever o teste de integração (vai falhar — ainda não há migração nenhuma)**
 
@@ -517,7 +526,8 @@ class CardosOsApplicationTests {
 
     @Container
     @ServiceConnection
-    static PostgreSQLContainer<?> postgres = new PostgreSQLContainer<>("postgres:17-alpine");
+    static PostgreSQLContainer<?> postgres = new PostgreSQLContainer<>("postgres:17-alpine")
+            .withDatabaseName("cardosos");
 
     @Autowired
     JdbcTemplate jdbcTemplate;
@@ -530,6 +540,8 @@ class CardosOsApplicationTests {
 }
 ```
 
+O `.withDatabaseName("cardosos")` é necessário porque a migração seguinte faz `ALTER DATABASE cardosos` — sem isto o container usaria a BD `test` por omissão e a migração falharia.
+
 - [ ] **Passo 2: Confirmar Docker Desktop a correr, depois correr o teste (deve falhar)**
 
 ```bash
@@ -538,9 +550,9 @@ cd backend
 ./mvnw test -Dtest=CardosOsApplicationTests
 ```
 
-Esperado: `FAIL` — o timezone da sessão Postgres não é `UTC` por omissão (é `UTC` só se o container já vier assim, o que não garantimos ainda), ou o contexto falha a arrancar por falta de migrações. Confirma que falha antes de avançar.
+Esperado: `FAIL` — o contexto Spring não arranca (`ddl-auto: validate` não tem schema nenhum para validar, já que ainda não há migrações). Confirma que falha antes de avançar.
 
-- [ ] **Passo 3: Escrever a migração**
+- [ ] **Passo 3: Escrever as migrações**
 
 `backend/src/main/resources/db/migration/V1__configure_database.sql`:
 
@@ -550,6 +562,33 @@ ALTER DATABASE cardosos SET timezone TO 'UTC';
 
 Todas as colunas `TIMESTAMPTZ` do schema (Documento Técnico §6.1) assumem UTC de forma consistente — esta migração fixa isso ao nível da base de dados em vez de confiar em cada ligação configurar o timezone corretamente.
 
+`backend/src/main/resources/db/migration/V2__create_event_publication_table.sql`:
+
+```sql
+-- Tabela do Event Publication Registry do Spring Modulith (spring-modulith-starter-jpa).
+-- DDL capturada empiricamente a partir do schema que o Hibernate gera para a entidade
+-- JpaEventPublication (Modulith 2.1.0), para casar exatamente com o que
+-- spring.jpa.hibernate.ddl-auto=validate espera. Nenhum módulo publica eventos ainda
+-- (chega na Semana 4) — esta tabela só precisa de existir para o contexto arrancar.
+CREATE TABLE event_publication (
+    id                      UUID NOT NULL PRIMARY KEY,
+    completion_attempts     INTEGER NOT NULL,
+    completion_date         TIMESTAMP(6) WITH TIME ZONE,
+    last_resubmission_date  TIMESTAMP(6) WITH TIME ZONE,
+    publication_date        TIMESTAMP(6) WITH TIME ZONE NOT NULL,
+    event_type              VARCHAR(255) NOT NULL,
+    listener_id             VARCHAR(255) NOT NULL,
+    serialized_event        VARCHAR(255) NOT NULL,
+    status                  VARCHAR(255),
+    CONSTRAINT event_publication_status_check
+        CHECK (status IN ('PUBLISHED', 'PROCESSING', 'COMPLETED', 'FAILED', 'RESUBMITTED'))
+);
+```
+
+Porquê esta tabela existe aqui: `spring-modulith-starter-jpa` regista a entidade `JpaEventPublication` no contexto de persistência automaticamente, mesmo que nenhum módulo publique eventos ainda. Com `ddl-auto: validate`, o Hibernate exige que a tabela já exista — sem ela o contexto Spring nem arranca (`SchemaManagementException: missing table [event_publication]`). Não há DDL oficial documentada para a variante JPA (só para a variante `-jdbc`, que é diferente), por isso a estrutura acima foi obtida correndo a aplicação uma vez com `ddl-auto=create` contra um Postgres efémero e capturando o `\d event_publication` resultante — não inventada à mão, para evitar os mismatches de tipo/tamanho conhecidos nesta tabela (ver spring-modulith#1057, #1389, #1543). `serialized_event VARCHAR(255)` é o default do Hibernate e é pequeno para JSON de eventos reais — jà fica sinalizado para revisitar quando a Semana 4/5 começar a publicar eventos a sério.
+
+Nota adicional descoberta ao correr o teste: o driver JDBC do PostgreSQL aplica o timezone da JVM cliente à sessão, sobrepondo-se ao `ALTER DATABASE`. Por isso `application.yml` (Tarefa 2) já tem `hikari.connection-init-sql: SET TIME ZONE 'UTC'` — sem essa linha, `SHOW timezone` devolvia o timezone local da máquina (`Europe/Lisbon` nesta VPS de desenvolvimento), não `UTC`.
+
 - [ ] **Passo 4: Correr o teste de novo (deve passar)**
 
 ```bash
@@ -557,7 +596,7 @@ cd backend
 ./mvnw test -Dtest=CardosOsApplicationTests
 ```
 
-Esperado: `BUILD SUCCESS`.
+Esperado: `BUILD SUCCESS`. (Podem aparecer avisos `HikariPool-1 - Failed to validate connection ... This connection has been closed` no encerramento — é ruído do shutdown do container Testcontainers, inofensivo.)
 
 - [ ] **Passo 5: Commit**
 
