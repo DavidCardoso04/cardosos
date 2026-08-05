@@ -5,6 +5,8 @@ spring:
     url: jdbc:postgresql://localhost:5432/cardosos
     username: ${DB_USER:cardosos}
     password: ${DB_PASSWORD:cardosos}
+    hikari:
+      connection-init-sql: SET TIME ZONE 'UTC'
   jpa:
     hibernate:
       ddl-auto: validate
