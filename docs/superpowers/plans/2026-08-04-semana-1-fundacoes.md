@@ -614,6 +614,7 @@ git commit -m "feat: primeira migração Flyway e teste de integração com Test
 - Criar: `backend/src/main/java/com/cardosos/integrations/web/dto/SystemStatusResponse.java`
 - Criar: `backend/src/main/java/com/cardosos/integrations/web/SystemStatusController.java`
 - Criar: `backend/src/test/java/com/cardosos/integrations/web/SystemStatusControllerTest.java`
+- Modificar: `backend/pom.xml` (adiciona `spring-boot-starter-webmvc-test`, ver nota abaixo)
 
 **Interfaces:**
 - Consome: nada de outros módulos (dados fixos esta semana).
@@ -628,7 +629,7 @@ package com.cardosos.integrations.web;
 
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
+import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
 import org.springframework.test.web.servlet.MockMvc;
 
 import static org.hamcrest.Matchers.hasSize;
@@ -651,6 +652,16 @@ class SystemStatusControllerTest {
                 .andExpect(jsonPath("$.sources[0].state").value("fault"));
     }
 }
+```
+
+Nota (Spring Boot 4): `@WebMvcTest` mudou de pacote — de `org.springframework.boot.test.autoconfigure.web.servlet` (Boot 3) para `org.springframework.boot.webmvc.test.autoconfigure` (Boot 4). Além disso, a classe deixou de vir por transitividade do `spring-boot-starter-test`; é preciso adicionar `spring-boot-starter-webmvc-test` (scope `test`) ao `pom.xml` — mais um efeito da modularização do Spring Boot 4 (mesma família do problema do Flyway na Tarefa 3). Adiciona ao `pom.xml`, a seguir a `spring-boot-starter-test`:
+
+```xml
+<dependency>
+    <groupId>org.springframework.boot</groupId>
+    <artifactId>spring-boot-starter-webmvc-test</artifactId>
+    <scope>test</scope>
+</dependency>
 ```
 
 - [ ] **Passo 2: Correr o teste (deve falhar)**
