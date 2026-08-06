@@ -5,7 +5,7 @@ Portfólio pessoal auto-alimentado. Ver `CardosOs/CardosOS-Documento-Tecnico.md`
 
 ## Estado
 
-- [x] Semana 1 — Fundações (em curso)
+- [x] Semana 1 — Fundações (local — deploy em produção é manual, ver `docs/superpowers/plans/2026-08-04-semana-1-fundacoes.md` §Tarefa 8)
 - [ ] Semana 2 — GitHub
 - [ ] Semana 3 — Front-end de conteúdo
 - [ ] Semana 4 — Auth + contactos
@@ -43,3 +43,8 @@ docker compose up --build
 ```
 
 Sobe Postgres + back-end. Ver `docker-compose.yml`.
+
+## Notas de ambiente
+
+- Se `npm install` falhar com `EALLOWSCRIPTS`, é a política `allow-scripts` do npm nesta máquina — corre `npm install` diretamente em vez do fluxo automático de `create-next-app`/`shadcn` (ver plano da Semana 1, Tarefa 6).
+- `backend/mvnw` tem de ter fim de linha LF (`.gitattributes` já força isto) — CRLF parte o shebang dentro da imagem Docker Alpine.
