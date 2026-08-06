@@ -904,6 +904,15 @@ npx create-next-app@latest frontend --typescript --tailwind --eslint --app --src
 
 Se aparecer algum prompt interativo apesar do `--yes`, aceitar os valores por omissão.
 
+**Nota (ambiente com política `allow-scripts` do npm restrita):** se esta máquina tiver um `~/.npmrc` global com `allow-scripts` limitado (comum em ambientes de agente sandboxed, para conter scripts de instalação arbitrários), o `npm install` automático do `create-next-app` falha com `EALLOWSCRIPTS — --allow-scripts is not allowed in project-scoped installs`. Os ficheiros do template já ficam escritos nesse ponto; falta só instalar. Corrigir com:
+
+```bash
+cd frontend
+npm install
+```
+
+Isto instala tudo normalmente (a política global só bloqueia scripts de pacotes fora da allowlist — não bloqueia a instalação em si). Pode aparecer um aviso `npm warn install-scripts ... package had install scripts blocked` para pacotes como `unrs-resolver` — inofensivo para build/lint/dev; só importa se algo depender do binário nativo que o script geraria (não é o caso aqui).
+
 - [ ] **Passo 2: Inicializar shadcn/ui**
 
 ```bash
@@ -911,7 +920,13 @@ cd frontend
 npx shadcn@latest init -d
 ```
 
-`-d` aplica os valores por omissão (estilo New York, cor base Zinc, variáveis CSS) sem perguntar.
+`-d` aplica os valores por omissão sem perguntar (a versão do shadcn à data desta tarefa usa estilo `base-nova`, cor base `neutral`, `@base-ui/react` em vez de Radix direto — os defaults mudam com frequência, não fixar expectativa de nomes exatos).
+
+**Mesma nota do Passo 1:** o `init` também corre `npm install` internamente e falha com o mesmo `EALLOWSCRIPTS` nesta política. `components.json` já fica escrito antes disso. Lê as dependências que o comando tentou instalar na mensagem de erro (tipicamente `clsx tailwind-merge shadcn class-variance-authority tw-animate-css @base-ui/react lucide-react`) e instala-as à mão:
+
+```bash
+npm install clsx tailwind-merge shadcn class-variance-authority tw-animate-css @base-ui/react lucide-react
+```
 
 - [ ] **Passo 3: Adicionar o componente `Button`**
 
@@ -920,6 +935,18 @@ npx shadcn@latest add button
 ```
 
 Confirma que `frontend/src/components/ui/button.tsx` foi criado.
+
+**Nota:** como o `init` falhou antes de terminar (Passo 2), o ficheiro `src/lib/utils.ts` (helper `cn()`) normalmente escrito por ele pode não existir — `npm run build` falha com `Module not found: Can't resolve '@/lib/utils'` se faltar. Confirma que existe; se não, cria:
+
+```ts
+// frontend/src/lib/utils.ts
+import { clsx, type ClassValue } from "clsx";
+import { twMerge } from "tailwind-merge";
+
+export function cn(...inputs: ClassValue[]) {
+  return twMerge(clsx(inputs));
+}
+```
 
 - [ ] **Passo 4: Substituir `frontend/src/app/page.tsx`**
 
