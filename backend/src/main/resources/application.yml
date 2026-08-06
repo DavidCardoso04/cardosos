@@ -15,6 +15,12 @@ spring:
     enabled: true
     locations: classpath:db/migration
 
+github:
+  api-base-url: https://api.github.com
+  graphql-url: https://api.github.com/graphql
+  token: ${GITHUB_TOKEN:}
+  username: ${GITHUB_USERNAME:}
+
 server:
   port: 8080
 
