@@ -702,25 +702,38 @@ git commit -m "feat: RepoSyncedEvent e ApiEnvelope de resposta"
 - Criar: `backend/src/main/java/com/cardosos/integrations/github/GithubRepoDto.java`
 - Criar: `backend/src/main/java/com/cardosos/integrations/github/GithubClient.java`
 - Criar: `backend/src/test/java/com/cardosos/integrations/github/GithubClientTest.java`
-- Modificar: `backend/pom.xml` (WireMock)
+- Modificar: `backend/pom.xml` (WireMock + `spring-boot-starter-restclient`)
 - Modificar: `backend/src/main/resources/application.yml` (`github.token`, `github.username`)
 - Modificar: `.env.example` (raiz)
 
 **Interfaces:**
 - Produz: `GithubClient.listOwnedRepositories(): List<GithubRepoDto>` e `GithubClient.listLanguages(String fullName): Map<String, Long>`, usados pela Tarefa 5.
 
-- [ ] **Passo 1: Adicionar WireMock ao `pom.xml`**
+- [ ] **Passo 1: Adicionar WireMock (e o RestClient em runtime) ao `pom.xml`**
 
 ```xml
 <dependency>
     <groupId>org.wiremock</groupId>
-    <artifactId>wiremock</artifactId>
+    <artifactId>wiremock-standalone</artifactId>
     <version>3.13.2</version>
     <scope>test</scope>
 </dependency>
 ```
 
-Usa a última versão GA estável (a linha 4.x está em beta há dezenas de releases — não pinar beta num projeto que quer demonstrar decisões de qualidade). Se o pacote Java do `WireMockExtension` não for `com.github.tomakehurst.wiremock.junit5` (o WireMock manteve esse pacote mesmo depois de mudar o `groupId` Maven para `org.wiremock`), confirmar o pacote correto pela árvore do JAR (`jar tf` no `.m2`) e ajustar o import — é o mesmo tipo de ajuste feito às vezes na Semana 1.
+Usa a última versão GA estável (a linha 4.x está em beta há dezenas de releases — não pinar beta num projeto que quer demonstrar decisões de qualidade). O pacote Java do `WireMockExtension` mantém-se `com.github.tomakehurst.wiremock.junit5` apesar do `groupId` Maven ser `org.wiremock` — confirmado, não mudou.
+
+**Usa `wiremock-standalone`, não `wiremock`.** O artefacto `org.wiremock:wiremock` "core" já não traz servidor HTTP embutido — falha a arrancar com `Jetty 11 is not present and no suitable HttpServerFactory extension was found`. `wiremock-standalone` inclui tudo.
+
+Adicionar também, **fora do bloco `test`** (é preciso em runtime, não só em testes):
+
+```xml
+<dependency>
+    <groupId>org.springframework.boot</groupId>
+    <artifactId>spring-boot-starter-restclient</artifactId>
+</dependency>
+```
+
+No Spring Boot 4, `RestClient.Builder` só é autoconfigurado com este starter explícito. Sem ele, a app arranca em testes (`spring-boot-starter-webmvc-test` traz o equivalente só para o classpath de teste, mascarando o problema) mas falha em runtime real com `No qualifying bean of type 'org.springframework.web.client.RestClient$Builder'` — só se nota ao correr `@SpringBootTest` completo ou a app a sério, não nos testes fatiados (`@WebMvcTest`, etc.).
 
 - [ ] **Passo 2: Adicionar configuração ao `application.yml`**
 
@@ -886,14 +899,19 @@ public class GithubClient {
     }
 
     public Map<String, Long> listLanguages(String fullName) {
+        // fullName vem do próprio GitHub ("owner/repo") — não é input de utilizador. Um único
+        // placeholder {fullName} seria escapado pelo RestClient (a barra vira %2F), por isso o
+        // path é construído diretamente em vez de usar template.
         Map<String, Long> languages = restClient.get()
-                .uri("/repos/{fullName}/languages", fullName)
+                .uri("/repos/" + fullName + "/languages")
                 .retrieve()
                 .body(new ParameterizedTypeReference<Map<String, Long>>() { });
         return languages == null ? Map.of() : languages;
     }
 }
 ```
+
+Nota (confirmada ao correr o teste): um `{fullName}` único como placeholder de template (`"/repos/{fullName}/languages", fullName`) faz o `RestClient` tratar `"davidcardoso/cardosos"` como um único segmento de path e escapar a barra (`%2F`) — o WireMock devolve 404 porque o stub não corresponde ao pedido escapado. Construir o path diretamente (sem template) para este caso específico resolve, porque `fullName` já vem de uma fonte de confiança (a própria resposta do GitHub).
 
 - [ ] **Passo 8: Correr o teste de novo (deve passar)**
 
