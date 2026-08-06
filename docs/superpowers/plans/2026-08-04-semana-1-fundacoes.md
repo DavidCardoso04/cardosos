@@ -751,6 +751,7 @@ git commit -m "feat: endpoint GET /api/v1/system/status com estado fixo das quat
 **Ficheiros:**
 - Criar: `backend/Dockerfile`
 - Criar: `backend/.dockerignore`
+- Criar: `backend/.gitattributes` (força `mvnw` a LF — ver nota abaixo)
 - Criar: `docker-compose.yml`
 
 **Interfaces:**
@@ -765,7 +766,23 @@ target/
 *.md
 ```
 
-- [ ] **Passo 2: Criar `backend/Dockerfile`**
+- [ ] **Passo 2a: Criar `backend/.gitattributes`**
+
+```
+mvnw text eol=lf
+*.sh text eol=lf
+```
+
+Necessário porque o `mvnw` da Tarefa 2 foi gerado e commitado com CRLF nesta máquina Windows (comportamento normal do `core.autocrlf`). Um shebang `#!/bin/sh\r\n` faz o Alpine (`/bin/sh`) devolver `not found` ao tentar correr o script dentro da imagem — não é falta de rede nem de ficheiro, é a linha `\r` a corromper o caminho do interpretador. Depois de criar este ficheiro, normaliza o já commitado:
+
+```bash
+cd backend
+sed -i 's/\r$//' mvnw
+cd ..
+git add backend/.gitattributes backend/mvnw
+```
+
+- [ ] **Passo 2b: Criar `backend/Dockerfile`**
 
 ```dockerfile
 # ---- build ----
@@ -773,28 +790,30 @@ FROM eclipse-temurin:21-jdk-alpine AS build
 WORKDIR /app
 COPY .mvn/ .mvn/
 COPY mvnw pom.xml ./
-RUN ./mvnw dependency:go-offline -B
+RUN chmod +x mvnw && ./mvnw dependency:go-offline -B
 COPY src/ src/
 RUN ./mvnw clean package -DskipTests -B
 
-# ---- extrair camadas ----
+# ---- extrair (jarmode "tools", substitui o "layertools" descontinuado no Spring Boot 4) ----
 FROM eclipse-temurin:21-jre-alpine AS extract
 WORKDIR /app
 COPY --from=build /app/target/*.jar app.jar
-RUN java -Djarmode=layertools -jar app.jar extract
+RUN java -Djarmode=tools -jar app.jar extract --destination extracted
 
 # ---- runtime ----
 FROM eclipse-temurin:21-jre-alpine
 RUN addgroup -S app && adduser -S app -G app
 WORKDIR /app
-COPY --from=extract --chown=app:app /app/dependencies/ ./
-COPY --from=extract --chown=app:app /app/spring-boot-loader/ ./
-COPY --from=extract --chown=app:app /app/snapshot-dependencies/ ./
-COPY --from=extract --chown=app:app /app/application/ ./
+COPY --from=extract --chown=app:app /app/extracted/ ./
 USER app
 EXPOSE 8080
-ENTRYPOINT ["java", "org.springframework.boot.loader.launch.JarLauncher"]
+ENTRYPOINT ["java", "-jar", "app.jar"]
 ```
+
+Duas notas sobre este Dockerfile face à primeira versão (escrita antes de testar):
+
+1. `chmod +x mvnw` explícito — o Windows não preserva bit de execução no checkout do git, por isso não se pode confiar que `mvnw` já vem executável dentro da imagem.
+2. `-Djarmode=layertools` está descontinuado no Spring Boot 4 (`Unsupported jarmode 'layertools'`) — o substituto é `-Djarmode=tools ... extract`, que gera uma estrutura diferente: uma única pasta (`extracted/` aqui, via `--destination`) com o jar da aplicação e uma subpasta `lib/`, em vez das quatro pastas antigas (`dependencies/`, `spring-boot-loader/`, `snapshot-dependencies/`, `application/`). O `ENTRYPOINT` também simplifica: já não é preciso invocar `org.springframework.boot.loader.launch.JarLauncher` — o jar extraído é autoexecutável (`java -jar app.jar`), porque referencia `lib/` no seu próprio manifesto.
 
 - [ ] **Passo 3: Criar `docker-compose.yml` na raiz**
 
