@@ -179,8 +179,8 @@ package com.cardosos.portfolio.domain;
 
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.autoconfigure.orm.jpa.DataJpaTest;
-import org.springframework.boot.test.autoconfigure.orm.jpa.AutoConfigureTestDatabase;
+import org.springframework.boot.data.jpa.test.autoconfigure.DataJpaTest;
+import org.springframework.boot.jdbc.test.autoconfigure.AutoConfigureTestDatabase;
 import org.springframework.boot.testcontainers.service.connection.ServiceConnection;
 import org.testcontainers.containers.PostgreSQLContainer;
 import org.testcontainers.junit.jupiter.Container;
@@ -232,6 +232,16 @@ class ProjectRepositoryTest {
         assertThat(project.isFeatured()).isTrue();
     }
 }
+```
+
+Nota (Spring Boot 4): `@DataJpaTest` também foi modularizado — mudou de `org.springframework.boot.test.autoconfigure.orm.jpa` para `org.springframework.boot.data.jpa.test.autoconfigure`, e `@AutoConfigureTestDatabase` foi parar a `org.springframework.boot.jdbc.test.autoconfigure` (pacote diferente do `@DataJpaTest`, não é o mesmo módulo). Precisa de mais uma dependência de teste no `pom.xml`, a seguir a `spring-boot-starter-webmvc-test`:
+
+```xml
+<dependency>
+    <groupId>org.springframework.boot</groupId>
+    <artifactId>spring-boot-starter-data-jpa-test</artifactId>
+    <scope>test</scope>
+</dependency>
 ```
 
 - [ ] **Passo 2: Confirmar Docker Desktop a correr, depois correr o teste (deve falhar)**
@@ -522,6 +532,7 @@ package com.cardosos.integrations.domain;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
 
@@ -532,7 +543,7 @@ import java.time.Instant;
 public class IntegrationSyncLog {
 
     @Id
-    @GeneratedValue
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
     @Column(nullable = false, length = 32)
@@ -589,6 +600,8 @@ public class IntegrationSyncLog {
     public Instant getStartedAt() { return startedAt; }
 }
 ```
+
+`GenerationType.IDENTITY` explícito é necessário aqui — sem ele, o Hibernate usa `AUTO`, que para `Long` no dialeto Postgres tenta uma `SEQUENCE` chamada por convenção `integration_sync_log_seq`. Essa sequence não existe: a coluna é `BIGSERIAL`, e o Postgres cria a sua própria sequence com o nome `integration_sync_log_id_seq` (convenção do Postgres, não do Hibernate). `ddl-auto: validate` falha a arrancar com `missing sequence [integration_sync_log_seq]`. `IDENTITY` faz o Hibernate confiar no `DEFAULT` da coluna em vez de gerir a sua própria sequence.
 
 `backend/src/main/java/com/cardosos/integrations/domain/IntegrationSyncLogRepository.java`:
 
