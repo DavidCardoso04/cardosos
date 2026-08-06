@@ -23,6 +23,8 @@ O critério de "pronto" desta semana (Documento Técnico §12): **"Um repo novo 
 - Envelope de resposta `{ data, meta: { source, syncedAt, isStale } }` em todas as leituras públicas (Documento Técnico §8.2). `isStale` fica fixo a `false` esta semana — o cálculo real (2× o intervalo esperado) é trabalho de robustez, agendado para a Semana 6; documentado aqui como decisão deliberada, não esquecimento.
 - Erros no formato RFC 7807 (`application/problem+json`) — ativar via `spring.mvc.problemdetails.enabled: true`.
 - Segredos (`GITHUB_TOKEN`, `GITHUB_USERNAME`) só em `.env` local — nunca em `application.yml` nem no repositório.
+- **Jackson 3, não Jackson 2** (confirmado na Tarefa 5): Spring Boot 4 usa `tools.jackson.core`/`tools.jackson.databind` por omissão, não `com.fasterxml.jackson.core`/`com.fasterxml.jackson.databind`. Qualquer `ObjectMapper` usado no código deste plano importa de `tools.jackson.databind.ObjectMapper`. As anotações (`@JsonProperty`, `@JsonIgnoreProperties`) **mantêm-se** em `com.fasterxml.jackson.annotation` — só `core`/`databind` mudaram de groupId. `spring-boot-starter-jackson` tem de estar nas dependências principais (não só transitivo via `spring-modulith-events-jackson`) para isto ser garantido em qualquer contexto de teste, incluindo fatiados.
+- Testes que injetam `PublishedEvents` (spring-modulith-test) precisam de `@ExtendWith(PublishedEventsExtension.class)` explícito quando a classe usa `@SpringBootTest` em vez de `@ApplicationModuleTest` — o `ParameterResolver` não vem automático com `@SpringBootTest` sozinho.
 
 ---
 
@@ -940,10 +942,22 @@ git commit -m "feat: GithubClient REST (listagem de repos e linguagens por repo)
 - Criar: `backend/src/main/java/com/cardosos/integrations/sync/GithubSyncJob.java`
 - Criar: `backend/src/main/java/com/cardosos/integrations/sync/SyncOrchestrator.java`
 - Criar: `backend/src/test/java/com/cardosos/integrations/sync/GithubSyncJobIntegrationTest.java`
+- Modificar: `backend/pom.xml` (`spring-boot-starter-jackson`)
 
 **Interfaces:**
 - Consome: `GithubClient` (Tarefa 4), `IntegrationSnapshotRepository`/`IntegrationSyncLogRepository` (Tarefa 2), `RepoSyncedEvent` (Tarefa 3).
 - Produz: `SyncOrchestrator.run(SyncSource, TriggerType)`, usado pela Tarefa 10 (`SyncScheduler`) e pela Tarefa 11 (teste ao vivo).
+
+Adicionar ao `pom.xml`, junto a `spring-boot-starter-restclient` (fora do bloco `test` — precisa de estar em runtime):
+
+```xml
+<dependency>
+    <groupId>org.springframework.boot</groupId>
+    <artifactId>spring-boot-starter-jackson</artifactId>
+</dependency>
+```
+
+Ver Restrições globais no topo deste plano — Jackson 3, não 2.
 
 - [ ] **Passo 1: Criar os enums e a interface**
 
@@ -993,12 +1007,13 @@ import com.cardosos.integrations.domain.IntegrationSyncLogRepository;
 import com.cardosos.integrations.events.RepoSyncedEvent;
 import com.github.tomakehurst.wiremock.junit5.WireMockExtension;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
 import org.junit.jupiter.api.extension.RegisterExtension;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.testcontainers.service.connection.ServiceConnection;
-import org.springframework.modulith.test.ApplicationModuleTest;
 import org.springframework.modulith.test.PublishedEvents;
+import org.springframework.modulith.test.PublishedEventsExtension;
 import org.springframework.test.context.DynamicPropertyRegistry;
 import org.springframework.test.context.DynamicPropertySource;
 import org.testcontainers.containers.PostgreSQLContainer;
@@ -1013,6 +1028,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 @Testcontainers
 @SpringBootTest
+@ExtendWith(PublishedEventsExtension.class)
 class GithubSyncJobIntegrationTest {
 
     @Container
@@ -1087,7 +1103,7 @@ import com.cardosos.integrations.domain.IntegrationSnapshotRepository;
 import com.cardosos.integrations.events.RepoSyncedEvent;
 import com.cardosos.integrations.github.GithubClient;
 import com.cardosos.integrations.github.GithubRepoDto;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.ObjectMapper;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
@@ -1929,7 +1945,7 @@ package com.cardosos.integrations.web;
 
 import com.cardosos.integrations.domain.IntegrationSnapshot;
 import com.cardosos.integrations.domain.IntegrationSnapshotRepository;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.ObjectMapper;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.mock.mockito.MockBean;
@@ -2000,7 +2016,7 @@ import com.cardosos.integrations.domain.IntegrationSnapshot;
 import com.cardosos.integrations.domain.IntegrationSnapshotRepository;
 import com.cardosos.integrations.github.ContributionCalendarDto;
 import com.cardosos.shared.web.ApiEnvelope;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.ObjectMapper;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RestController;
