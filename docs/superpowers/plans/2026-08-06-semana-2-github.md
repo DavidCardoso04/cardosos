@@ -25,6 +25,7 @@ O critério de "pronto" desta semana (Documento Técnico §12): **"Um repo novo 
 - Segredos (`GITHUB_TOKEN`, `GITHUB_USERNAME`) só em `.env` local — nunca em `application.yml` nem no repositório.
 - **Jackson 3, não Jackson 2** (confirmado na Tarefa 5): Spring Boot 4 usa `tools.jackson.core`/`tools.jackson.databind` por omissão, não `com.fasterxml.jackson.core`/`com.fasterxml.jackson.databind`. Qualquer `ObjectMapper` usado no código deste plano importa de `tools.jackson.databind.ObjectMapper`. As anotações (`@JsonProperty`, `@JsonIgnoreProperties`) **mantêm-se** em `com.fasterxml.jackson.annotation` — só `core`/`databind` mudaram de groupId. `spring-boot-starter-jackson` tem de estar nas dependências principais (não só transitivo via `spring-modulith-events-jackson`) para isto ser garantido em qualquer contexto de teste, incluindo fatiados.
 - Testes que injetam `PublishedEvents` (spring-modulith-test) precisam de `@ExtendWith(PublishedEventsExtension.class)` explícito quando a classe usa `@SpringBootTest` em vez de `@ApplicationModuleTest` — o `ParameterResolver` não vem automático com `@SpringBootTest` sozinho.
+- `@MockBean` foi removido no Spring Boot 4 (estava deprecated desde o 3.4). Usa `@MockitoBean` de `org.springframework.test.context.bean.override.mockito.MockitoBean` em qualquer teste fatiado (`@WebMvcTest`, etc.) que precise de mockar um bean.
 
 ---
 
@@ -1522,7 +1523,7 @@ import com.cardosos.portfolio.domain.Project;
 import com.cardosos.portfolio.domain.ProjectRepository;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.mock.mockito.MockBean;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
 import org.springframework.test.web.servlet.MockMvc;
 
@@ -1543,7 +1544,7 @@ class ProjectControllerTest {
     @Autowired
     MockMvc mockMvc;
 
-    @MockBean
+    @MockitoBean
     ProjectRepository projectRepository;
 
     @Test
@@ -1960,7 +1961,7 @@ import com.cardosos.integrations.domain.IntegrationSnapshotRepository;
 import tools.jackson.databind.ObjectMapper;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.mock.mockito.MockBean;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
 import org.springframework.test.web.servlet.MockMvc;
 
@@ -1980,7 +1981,7 @@ class StatsControllerTest {
     @Autowired
     ObjectMapper objectMapper;
 
-    @MockBean
+    @MockitoBean
     IntegrationSnapshotRepository snapshotRepository;
 
     @Test
