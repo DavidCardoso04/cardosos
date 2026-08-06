@@ -1,0 +1,72 @@
+package com.cardosos.integrations.sync;
+
+import com.cardosos.integrations.domain.IntegrationSnapshot;
+import com.cardosos.integrations.domain.IntegrationSnapshotRepository;
+import com.cardosos.integrations.events.RepoSyncedEvent;
+import com.cardosos.integrations.github.GithubClient;
+import com.cardosos.integrations.github.GithubRepoDto;
+import tools.jackson.databind.ObjectMapper;
+import org.springframework.context.ApplicationEventPublisher;
+import org.springframework.stereotype.Component;
+import org.springframework.transaction.annotation.Transactional;
+
+import java.time.Instant;
+import java.util.List;
+import java.util.Locale;
+import java.util.Map;
+
+@Component
+class GithubSyncJob implements SyncJob {
+
+    private final GithubClient githubClient;
+    private final IntegrationSnapshotRepository snapshotRepository;
+    private final ApplicationEventPublisher events;
+    private final ObjectMapper objectMapper;
+
+    GithubSyncJob(GithubClient githubClient, IntegrationSnapshotRepository snapshotRepository,
+                  ApplicationEventPublisher events, ObjectMapper objectMapper) {
+        this.githubClient = githubClient;
+        this.snapshotRepository = snapshotRepository;
+        this.events = events;
+        this.objectMapper = objectMapper;
+    }
+
+    @Override
+    public SyncSource source() {
+        return SyncSource.GITHUB;
+    }
+
+    @Override
+    @Transactional
+    public int run() {
+        List<GithubRepoDto> repos = githubClient.listOwnedRepositories().stream()
+                .filter(repo -> !repo.fork() && !repo.archived())
+                .toList();
+
+        storeSnapshot("REPOSITORIES", repos);
+
+        Instant syncedAt = Instant.now();
+        for (GithubRepoDto repo : repos) {
+            Map<String, Long> languages = githubClient.listLanguages(repo.fullName());
+            events.publishEvent(new RepoSyncedEvent(
+                    repo.id(), slugify(repo.name()), repo.name(), repo.description(),
+                    repo.homepage(), repo.htmlUrl(), repo.language(), repo.stars(), repo.forks(),
+                    repo.pushedAt(), syncedAt, languages));
+        }
+        return repos.size();
+    }
+
+    private void storeSnapshot(String kind, Object payload) {
+        try {
+            snapshotRepository.markAllNotCurrent(source().name(), kind);
+            snapshotRepository.save(new IntegrationSnapshot(source().name(), kind,
+                    objectMapper.writeValueAsString(payload)));
+        } catch (Exception e) {
+            throw new IllegalStateException("Falha ao serializar snapshot " + kind, e);
+        }
+    }
+
+    private static String slugify(String name) {
+        return name.toLowerCase(Locale.ROOT).replaceAll("[^a-z0-9]+", "-");
+    }
+}
