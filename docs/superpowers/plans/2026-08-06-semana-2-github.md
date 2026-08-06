@@ -1793,7 +1793,7 @@ class GithubGraphQlClientTest {
 }
 ```
 
-Nota: o campo `weekday` no exemplo JSON vem como número no GraphQL real do GitHub, mas o DTO acima declara `String weekday` (copiado do Documento Técnico §7.2, que também o trata como texto livre no `ContributionRail`). Se o teste falhar por erro de desserialização Jackson (`int` vs `String`), é sinal de mismatch com a API real — corrigir o tipo do DTO para `int` nesse passo, e atualizar a mesma alteração no Documento de Design Frontend se for consumida como número no `ContributionHeatmap`.
+Nota (verificado): o campo `weekday` no GraphQL real do GitHub vem como número, mas o DTO declara `String weekday` (copiado do Documento Técnico §7.2). Não é preciso corrigir — o Jackson 3 coage número para `String` automaticamente na desserialização, confirmado a correr o teste. Só revisitar se algum dia `strict deserialization` for ativado explicitamente.
 
 - [ ] **Passo 4: Correr o teste (deve falhar)**
 
@@ -1814,9 +1814,11 @@ package com.cardosos.integrations.github;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
+import org.springframework.http.client.JdkClientHttpRequestFactory;
 import org.springframework.stereotype.Component;
 import org.springframework.web.client.RestClient;
 
+import java.net.http.HttpClient;
 import java.time.Instant;
 import java.time.temporal.ChronoUnit;
 import java.util.Map;
@@ -1844,8 +1846,12 @@ public class GithubGraphQlClient {
                                 @Value("${github.token}") String token,
                                 @Value("${github.username}") String username,
                                 @Value("${github.graphql-url}") String graphQlUrl) {
+        // Força HTTP/1.1: o HttpClient do JDK negoceia HTTP/2 por omissão, e o suporte do
+        // WireMock a POST/PUT em HTTP/2 é instável (EOFException em pedidos com corpo maior).
         this.restClient = builder
                 .baseUrl(graphQlUrl)
+                .requestFactory(new JdkClientHttpRequestFactory(
+                        HttpClient.newBuilder().version(HttpClient.Version.HTTP_1_1).build()))
                 .defaultHeader(HttpHeaders.AUTHORIZATION, "Bearer " + token)
                 .build();
         this.username = username;
