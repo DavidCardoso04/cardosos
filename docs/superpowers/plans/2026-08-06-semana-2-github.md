@@ -19,7 +19,7 @@ O critério de "pronto" desta semana (Documento Técnico §12): **"Um repo novo 
 - `integrations` → `portfolio`: **proibido** import direto. Só `RepoSyncedEvent`. Verificado por `ModularityTests` (Semana 1).
 - Sobreposição editorial (Documento Técnico §6.2): `is_featured`, `is_hidden`, `sort_order`, `description_pt`, `description_en` **nunca** são escritos pela sincronização — só pelo painel admin (Semana 4). O `SyncJob`/projeção só toca nos campos de origem externa.
 - Idempotência: sincronizar duas vezes seguidas produz o mesmo estado (upsert por `github_id`).
-- Migrações continuam a numeração da Semana 1: **V3** em diante (V1/V2 já usados por timezone e `event_publication`).
+- Migrações continuam a numeração da Semana 1: **V3** em diante (V1/V2 já usados por timezone e `event_publication`). V4 é usada nesta semana para alargar `event_publication.serialized_event` (Tarefa 6) — a Semana 3 continua a partir de V5.
 - Envelope de resposta `{ data, meta: { source, syncedAt, isStale } }` em todas as leituras públicas (Documento Técnico §8.2). `isStale` fica fixo a `false` esta semana — o cálculo real (2× o intervalo esperado) é trabalho de robustez, agendado para a Semana 6; documentado aqui como decisão deliberada, não esquecimento.
 - Erros no formato RFC 7807 (`application/problem+json`) — ativar via `spring.mvc.problemdetails.enabled: true`.
 - Segredos (`GITHUB_TOKEN`, `GITHUB_USERNAME`) só em `.env` local — nunca em `application.yml` nem no repositório.
@@ -1240,14 +1240,42 @@ git commit -m "feat: GithubSyncJob e SyncOrchestrator — sincroniza repos e pub
 ### Tarefa 6: `ProjectProjectionUpdater` (portfolio consome `RepoSyncedEvent`)
 
 **Ficheiros:**
+- Criar: `backend/src/main/java/com/cardosos/integrations/events/package-info.java`
 - Criar: `backend/src/main/java/com/cardosos/portfolio/internal/ProjectProjectionUpdater.java`
 - Criar: `backend/src/test/java/com/cardosos/portfolio/internal/ProjectProjectionUpdaterTest.java`
+- Criar: `backend/src/main/resources/db/migration/V4__widen_event_publication_serialized_event.sql`
 
 **Interfaces:**
 - Consome: `RepoSyncedEvent` (Tarefa 3), `ProjectRepository` (Tarefa 2).
 - Produz: projeção `portfolio_project` atualizada — é o que a Tarefa 7 lê.
 
-- [ ] **Passo 1: Escrever o teste (vai falhar — `ProjectProjectionUpdater` não existe)**
+- [ ] **Passo 0: Marcar `integrations.events` como interface pública do módulo**
+
+`backend/src/main/java/com/cardosos/integrations/events/package-info.java`:
+
+```java
+@NamedInterface
+package com.cardosos.integrations.events;
+
+import org.springframework.modulith.NamedInterface;
+```
+
+Necessário porque o Spring Modulith trata qualquer subpacote de um módulo como implementação interna por omissão — **não basta** não se chamar `internal/`; um subpacote só é API pública do módulo se estiver marcado com `@NamedInterface`. Sem isto, `ModularityTests` falha com `Module 'portfolio' depends on non-exposed type ... RepoSyncedEvent within module 'integrations'`. `web/` de `integrations` (Semana 1) nunca precisou disto porque nada de outro módulo lhe acede diretamente — é a primeira vez que um subpacote de `integrations` é consumido por outro módulo.
+
+- [ ] **Passo 1: Alargar `serialized_event` do Event Publication Registry**
+
+`backend/src/main/resources/db/migration/V4__widen_event_publication_serialized_event.sql`:
+
+```sql
+-- serialized_event VARCHAR(255) (V2, Semana 1) já não chega para eventos reais como
+-- RepoSyncedEvent, que inclui descrição, URLs e o mapa de linguagens em JSON.
+-- Sinalizado como risco na Semana 1; confirmado necessário aqui na Semana 2.
+ALTER TABLE event_publication ALTER COLUMN serialized_event TYPE TEXT;
+```
+
+Sem isto, publicar `RepoSyncedEvent` falha com `value too long for type character varying(255)` — o Event Publication Registry do Modulith serializa o evento inteiro para essa coluna antes de o entregar ao listener.
+
+- [ ] **Passo 2: Escrever o teste (vai falhar — `ProjectProjectionUpdater` não existe)**
 
 `backend/src/test/java/com/cardosos/portfolio/internal/ProjectProjectionUpdaterTest.java`:
 
@@ -1259,21 +1287,17 @@ import com.cardosos.portfolio.domain.Project;
 import com.cardosos.portfolio.domain.ProjectRepository;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.testcontainers.service.connection.ServiceConnection;
-import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.modulith.test.ApplicationModuleTest;
+import org.springframework.modulith.test.Scenario;
 import org.testcontainers.containers.PostgreSQLContainer;
 import org.testcontainers.junit.jupiter.Container;
 import org.testcontainers.junit.jupiter.Testcontainers;
 
 import java.time.Instant;
 import java.util.Map;
-import java.util.Optional;
-import java.util.concurrent.TimeUnit;
 
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.awaitility.Awaitility.await;
 
 @Testcontainers
 @ApplicationModuleTest
@@ -1285,52 +1309,40 @@ class ProjectProjectionUpdaterTest {
             .withDatabaseName("cardosos");
 
     @Autowired
-    ApplicationEventPublisher events;
-
-    @Autowired
     ProjectRepository projectRepository;
 
     @Test
-    void createsProjectFromEventAndPreservesEditorialFieldsOnUpdate() {
-        events.publishEvent(new RepoSyncedEvent(
-                999L, "novo-projeto", "Novo Projeto", "descrição do GitHub", null,
-                "https://github.com/x/novo-projeto", "Rust", 5, 1,
-                Instant.parse("2026-08-05T10:00:00Z"), Instant.now(), Map.of("Rust", 4000L)));
+    void createsProjectFromEvent(Scenario scenario) {
+        scenario.publish(new RepoSyncedEvent(
+                        999L, "novo-projeto", "Novo Projeto", "descrição do GitHub", null,
+                        "https://github.com/x/novo-projeto", "Rust", 5, 1,
+                        Instant.parse("2026-08-05T10:00:00Z"), Instant.now(), Map.of("Rust", 4000L)))
+                .andWaitForStateChange(() -> projectRepository.findByGithubId(999L))
+                .andVerify(project -> assertThat(project).isPresent());
+    }
 
-        await().atMost(5, TimeUnit.SECONDS).untilAsserted(() ->
-                assertThat(projectRepository.findByGithubId(999L)).isPresent());
-
-        Project project = projectRepository.findByGithubId(999L).orElseThrow();
+    @Test
+    void preservesEditorialFieldsOnUpdate(Scenario scenario) {
+        Project project = new Project(998L, "outro-projeto");
         project.markFeatured(true);
         projectRepository.save(project);
 
-        events.publishEvent(new RepoSyncedEvent(
-                999L, "novo-projeto", "Novo Projeto", "descrição atualizada", null,
-                "https://github.com/x/novo-projeto", "Rust", 8, 2,
-                Instant.parse("2026-08-06T10:00:00Z"), Instant.now(), Map.of("Rust", 5000L)));
-
-        await().atMost(5, TimeUnit.SECONDS).untilAsserted(() -> {
-            Project updated = projectRepository.findByGithubId(999L).orElseThrow();
-            assertThat(updated.getStars()).isEqualTo(8);
-            assertThat(updated.isFeatured()).isTrue();
-        });
+        scenario.publish(new RepoSyncedEvent(
+                        998L, "outro-projeto", "Outro Projeto", "descrição atualizada", null,
+                        "https://github.com/x/outro-projeto", "Rust", 8, 2,
+                        Instant.parse("2026-08-06T10:00:00Z"), Instant.now(), Map.of("Rust", 5000L)))
+                .andWaitForStateChange(() -> projectRepository.findByGithubId(998L).filter(p -> p.getStars() == 8))
+                .andVerify(updated -> {
+                    assertThat(updated).isPresent();
+                    assertThat(updated.get().isFeatured()).isTrue();
+                });
     }
 }
 ```
 
-Precisa de `org.awaitility:awaitility` (scope `test`) — o `@ApplicationModuleListener` corre `@Async`, por isso o teste tem de esperar em vez de assumir sincronismo. Adicionar ao `pom.xml`:
+Nota importante (descoberta ao correr este teste, não intuitiva): `@ApplicationModuleListener` só dispara **depois do commit da transação em que o evento foi publicado** (é `@TransactionalEventListener` por baixo, fase `AFTER_COMMIT`). Publicar o evento diretamente via `ApplicationEventPublisher` a partir do corpo de um `@Test` — sem transação nenhuma à volta — faz o listener **nunca ser chamado**, e um `awaitility.await().untilAsserted(...)` fica simplesmente a esperar para sempre até estourar o timeout, sem exceção nenhuma a apontar a causa. A API `Scenario` do Spring Modulith (parâmetro de teste, disponível com `@ApplicationModuleTest`) existe precisamente para gerir esta semântica transacional corretamente — usa-a sempre que um teste publica um evento e espera por um efeito, em vez de `ApplicationEventPublisher` + `awaitility` à mão.
 
-```xml
-<dependency>
-    <groupId>org.awaitility</groupId>
-    <artifactId>awaitility</artifactId>
-    <scope>test</scope>
-</dependency>
-```
-
-(Gerido pelo `spring-boot-dependencies` — não precisa de `<version>`.)
-
-- [ ] **Passo 2: Confirmar Docker Desktop a correr, depois correr o teste (deve falhar)**
+- [ ] **Passo 3: Confirmar Docker Desktop a correr, depois correr o teste (deve falhar)**
 
 ```bash
 docker ps
@@ -1340,7 +1352,7 @@ cd backend
 
 Esperado: `FAIL` — `ProjectProjectionUpdater` não existe.
 
-- [ ] **Passo 3: Criar `ProjectProjectionUpdater`**
+- [ ] **Passo 4: Criar `ProjectProjectionUpdater`**
 
 `backend/src/main/java/com/cardosos/portfolio/internal/ProjectProjectionUpdater.java`:
 
@@ -1376,28 +1388,28 @@ class ProjectProjectionUpdater {
 }
 ```
 
-- [ ] **Passo 4: Correr o teste de novo (deve passar)**
+- [ ] **Passo 5: Correr o teste de novo (deve passar)**
 
 ```bash
 cd backend
 ./mvnw test -Dtest=ProjectProjectionUpdaterTest
 ```
 
-Esperado: `BUILD SUCCESS`.
+Esperado: `BUILD SUCCESS`, dois testes a passar.
 
-- [ ] **Passo 5: Correr `ModularityTests` — confirmar que a fronteira `integrations`/`portfolio` continua válida**
+- [ ] **Passo 6: Correr `ModularityTests` — confirmar que a fronteira `integrations`/`portfolio` continua válida**
 
 ```bash
 cd backend
 ./mvnw test -Dtest=ModularityTests
 ```
 
-Esperado: `BUILD SUCCESS`. Se falhar aqui, há um import direto entre módulos algures nesta tarefa — corrigir antes de continuar.
+Esperado: `BUILD SUCCESS`. Se falhar aqui, há um import direto entre módulos algures nesta tarefa, ou falta o `@NamedInterface` do Passo 0 — corrigir antes de continuar.
 
-- [ ] **Passo 6: Commit**
+- [ ] **Passo 7: Commit**
 
 ```bash
-git add backend/pom.xml backend/src/main/java/com/cardosos/portfolio/internal backend/src/test/java/com/cardosos/portfolio/internal
+git add backend/src/main/resources/db/migration/V4__widen_event_publication_serialized_event.sql backend/src/main/java/com/cardosos/integrations/events/package-info.java backend/src/main/java/com/cardosos/portfolio/internal backend/src/test/java/com/cardosos/portfolio/internal
 git commit -m "feat: ProjectProjectionUpdater — projeta RepoSyncedEvent em portfolio_project"
 ```
 
