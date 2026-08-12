@@ -20,6 +20,8 @@ import org.testcontainers.junit.jupiter.Testcontainers;
 
 import static com.github.tomakehurst.wiremock.client.WireMock.aResponse;
 import static com.github.tomakehurst.wiremock.client.WireMock.get;
+import static com.github.tomakehurst.wiremock.client.WireMock.post;
+import static com.github.tomakehurst.wiremock.client.WireMock.urlEqualTo;
 import static com.github.tomakehurst.wiremock.client.WireMock.urlPathEqualTo;
 import static com.github.tomakehurst.wiremock.client.WireMock.urlPathMatching;
 import static org.assertj.core.api.Assertions.assertThat;
@@ -40,7 +42,9 @@ class GithubSyncJobIntegrationTest {
     @DynamicPropertySource
     static void githubProperties(DynamicPropertyRegistry registry) {
         registry.add("github.api-base-url", wireMock::baseUrl);
+        registry.add("github.graphql-url", () -> wireMock.baseUrl() + "/");
         registry.add("github.token", () -> "test-token");
+        registry.add("github.username", () -> "davidcardoso");
     }
 
     @Autowired
@@ -66,6 +70,11 @@ class GithubSyncJobIntegrationTest {
         wireMock.stubFor(get(urlPathMatching("/repos/.*/languages"))
                 .willReturn(aResponse().withHeader("Content-Type", "application/json")
                         .withBody("{\"Java\": 6000}")));
+        wireMock.stubFor(post(urlEqualTo("/"))
+                .willReturn(aResponse().withHeader("Content-Type", "application/json").withBody("""
+                        { "data": { "user": { "contributionsCollection": { "contributionCalendar":
+                          { "totalContributions": 1, "weeks": [] } } } } }
+                        """)));
 
         orchestrator.run(SyncSource.GITHUB, TriggerType.MANUAL);
 
