@@ -14,6 +14,14 @@ Comparado com o Documento de Design Frontend, esta semana **não** inclui: i18n 
 
 `StackGrid` e `Timeline` (secção "Stack e percurso" da landing) usam dados **estáticos** no código do front-end esta semana — as tabelas `portfolio_tech_stack` e `portfolio_experience` do Documento Técnico §6.1 nunca foram agendadas numa tarefa de nenhuma semana anterior, e o painel admin que as geriria só chega na Semana 4. É conteúdo editorial (o Documento de Design Frontend chama-lhe isso mesmo) — fica hardcoded, claramente assinalado, e liga-se à BD quando o admin existir.
 
+### Passagem de crítica de design
+
+O Documento de Design Frontend já é um sistema específico ao David (paleta cobalto de azulejo, regra do monoespaçado só em dados de máquina, `StatusStrip` como elemento assinatura) — não é um dos três defaults genéricos de design gerado por IA. Ainda assim, o primeiro rascunho deste plano tinha três falhas de execução onde a tentação do genérico do Tailwind se infiltrou apesar do sistema de design já estar bem definido:
+
+1. **Tipografia** usava tamanhos soltos do Tailwind (`text-4xl`, `text-2xl`, `text-lg`) em vez da escala exata do Documento §3.2 (`clamp()`, tracking, peso, eixo de largura do Archivo). Corrigido: `globals.css` (Tarefa 1) define `text-display-xl/lg/md`, `text-body/lg/sm`, `text-mono-label/data` como tokens Tailwind v4 nomeados — cada título/dado do plano usa-os, não tamanhos genéricos.
+2. **Faltavam as duas animações-assinatura** que o Documento §3.5 define explicitamente: arranque escalonado da `StatusStrip` (90ms de intervalo) e entrada escalonada do heatmap ao aparecer no viewport (400ms). Corrigido nas Tarefas 5 e 9.
+3. O resto (cartões, cabeçalho, chips) fica deliberadamente disciplinado — é o P3 do próprio Documento ("uma ousadia, executada bem; tudo à volta é disciplinado"), não uma omissão.
+
 ## Restrições globais
 
 - Server Component por omissão. `"use client"` só com estado, evento ou API do browser.
@@ -122,9 +130,56 @@ backend/src/main/resources/db/migration/
   --font-body: var(--font-inter);
   --font-mono: var(--font-jetbrains-mono);
 
+  /* escala tipográfica exata do Documento de Design §3.2 — cada text-* traz o seu
+     próprio line-height/tracking/peso, não são só tamanhos soltos como o text-4xl do
+     Tailwind por omissão. Usar sempre esta escala em título/corpo/dados, nunca text-Xl. */
+  --text-display-xl: clamp(2.5rem, 6vw, 4.5rem);
+  --text-display-xl--line-height: 1.05;
+  --text-display-xl--letter-spacing: -0.03em;
+  --text-display-xl--font-weight: 700;
+
+  --text-display-lg: clamp(1.75rem, 3.5vw, 2.75rem);
+  --text-display-lg--line-height: 1.1;
+  --text-display-lg--letter-spacing: -0.02em;
+  --text-display-lg--font-weight: 700;
+
+  --text-display-md: 1.5rem;
+  --text-display-md--line-height: 1.25;
+  --text-display-md--letter-spacing: -0.01em;
+  --text-display-md--font-weight: 600;
+
+  --text-body-lg: 1.125rem;
+  --text-body-lg--line-height: 1.6;
+
+  --text-body: 1rem;
+  --text-body--line-height: 1.65;
+
+  --text-body-sm: 0.875rem;
+  --text-body-sm--line-height: 1.55;
+
+  --text-mono-label: 0.75rem;
+  --text-mono-label--line-height: 1.4;
+  --text-mono-label--letter-spacing: 0.08em;
+  --text-mono-label--font-weight: 500;
+
+  --text-mono-data: 0.8125rem;
+  --text-mono-data--line-height: 1.4;
+  --text-mono-data--letter-spacing: 0.02em;
+
   --radius-sm: 4px;
   --radius: 8px;
   --radius-lg: 12px;
+
+  --ease-out-cardosos: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* Eixo de largura variável do Archivo — grotesca de engenharia expandida, não um
+   peso 700 genérico. display-xl usa 112, display-lg usa 108 (Documento de Design §3.2). */
+.font-width-xl {
+  font-variation-settings: "wdth" 112;
+}
+.font-width-lg {
+  font-variation-settings: "wdth" 108;
 }
 
 :root[data-theme="dark"] {
@@ -180,6 +235,9 @@ export const archivo = Archivo({
   subsets: ["latin"],
   variable: "--font-archivo",
   display: "swap",
+  axes: ["wdth"], // eixo de largura variável — se o next/font não o expuser para
+                   // Archivo, remover esta linha e usar só peso 700 (perde-se a
+                   // expansão de largura, mas o resto da hierarquia mantém-se)
 });
 
 export const inter = Inter({
@@ -282,6 +340,14 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
 
 Arrancar o preview (`frontend-dev`, já configurado), confirmar visualmente: fundo `panel` claro por omissão, texto com a fonte Inter aplicada. Isto vai falhar até a Tarefa 2 criar `Header`/`Footer` (o `layout.tsx` já os importa) — corre este passo de verificação outra vez no fim da Tarefa 2.
 
+Nessa segunda passagem (fim da Tarefa 2), usa `javascript_tool` para confirmar o eixo `wdth` do Archivo está mesmo a aplicar-se, já que a nota do Passo 2 assinala que pode não estar disponível:
+
+```js
+getComputedStyle(document.querySelector('h1')).fontVariationSettings
+```
+
+Esperado: `'"wdth" 112'`. Se vier vazio ou `"normal"`, o Google Fonts não expôs o eixo via `next/font` — remove `axes: ["wdth"]` e a classe `.font-width-xl` do `h1` do hero (Tarefa 8) sem bloquear o resto; a hierarquia tipográfica continua a funcionar só com peso 700.
+
 - [ ] **Passo 6: Commit**
 
 ```bash
@@ -312,7 +378,7 @@ import { ThemeToggle } from "./ThemeToggle";
 export function Header() {
   return (
     <header className="sticky top-0 z-40 flex h-16 items-center justify-between border-b border-hairline bg-panel/95 px-6 backdrop-blur">
-      <Link href="/" className="font-display text-lg font-bold tracking-tight text-ink">
+      <Link href="/" className="font-display text-display-md text-ink">
         CardosOS
       </Link>
       <nav className="flex items-center gap-4">
@@ -334,7 +400,7 @@ export function Header() {
 export function Footer() {
   return (
     <footer className="w-full bg-azulejo-lo px-6 py-8 text-white">
-      <div className="mx-auto flex max-w-[1120px] flex-col gap-2 font-mono text-xs">
+      <div className="mx-auto flex max-w-[1120px] flex-col gap-2 font-mono text-mono-data">
         <p>CardosOS · build local-dev</p>
         <a href="https://github.com/DavidCardoso04" className="underline hover:no-underline">
           GitHub
@@ -526,13 +592,13 @@ type SourceRailProps =
 
 export function SourceRail(props: SourceRailProps) {
   if (props.kind === "editorial") {
-    return <span className="font-mono text-xs uppercase tracking-wide text-ink-faint">editorial</span>;
+    return <span className="font-mono text-mono-label uppercase text-ink-faint">editorial</span>;
   }
 
   const relative = props.syncedAt ? relativeLabel(props.syncedAt) : "nunca sincronizado";
 
   return (
-    <span className="font-mono text-xs uppercase tracking-wide text-ink-faint">
+    <span className="font-mono text-mono-label uppercase text-ink-faint">
       src: {props.source.toLowerCase()} · {relative}
     </span>
   );
@@ -571,7 +637,7 @@ export function Section({ id, title, rail, action, children }: SectionProps) {
       <div className="mb-6 flex items-center justify-between">
         <div className="flex flex-col gap-1">
           {rail}
-          <h2 className="font-display text-2xl font-bold tracking-tight text-ink md:text-3xl">{title}</h2>
+          <h2 className="font-display text-display-lg text-ink">{title}</h2>
         </div>
         {action && (
           <a href={action.href} className="text-sm font-medium text-azulejo hover:underline">
@@ -663,9 +729,13 @@ export function StatusStrip() {
   }
 
   return (
-    <div className="flex h-10 w-full items-center gap-6 overflow-x-auto border-b border-hairline bg-panel px-6 font-mono text-xs text-ink-soft">
-      {status.sources.map((source) => (
-        <span key={source.source} className="flex shrink-0 items-center gap-1.5">
+    <div className="flex h-10 w-full items-center gap-6 overflow-x-auto border-b border-hairline bg-panel px-6 font-mono text-mono-data text-ink-soft">
+      {status.sources.map((source, i) => (
+        <span
+          key={source.source}
+          className="flex shrink-0 items-center gap-1.5 opacity-0"
+          style={{ animation: `status-strip-resolve 220ms var(--ease-out-cardosos) ${i * 90}ms forwards` }}
+        >
           <span className={STATE_COLOR[source.state]} aria-hidden="true">
             {STATE_ICON[source.state]}
           </span>
@@ -676,6 +746,23 @@ export function StatusStrip() {
   );
 }
 ```
+
+Elemento assinatura do site (Documento de Design §1: *"o site diz-te, em tempo real, quando é que se atualizou sozinho pela última vez... é a coisa que se recorda"*) — as linhas resolvem em sequência de cima para baixo, 90ms de intervalo, como um arranque de sistema a montar dispositivos (§3.5). Acrescentar a keyframe ao `globals.css` da Tarefa 1:
+
+```css
+@keyframes status-strip-resolve {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+```
+
+Com `prefers-reduced-motion: reduce`, a regra global já criada na Tarefa 1 zera `animation-duration` para todos os elementos — a tira aparece já resolvida, sem trabalho extra aqui (Documento de Design §3.5: *"a animação nunca transporta informação exclusiva"*).
 
 Nota: `StatusStrip` é `"use client"` mas chama `/api/proxy/system-status` (uma rota própria do Next), **não** o back-end diretamente — o browser não deve conhecer o endereço interno do Spring (`INTERNAL_API_URL` só existe no lado do servidor Next). Cria essa rota:
 
@@ -794,7 +881,7 @@ export function LanguageBar({ languages, height = 4, showLegend = false }: Langu
         ))}
       </div>
       {showLegend && (
-        <ul className="mt-2 flex flex-wrap gap-x-4 gap-y-1 font-mono text-xs text-ink-soft">
+        <ul className="mt-2 flex flex-wrap gap-x-4 gap-y-1 font-mono text-mono-data text-ink-soft">
           {languages.map((l) => (
             <li key={l.name} className="flex items-center gap-1.5">
               <span className="inline-block h-2 w-2 rounded-full" style={{ backgroundColor: languageColor(l.name) }} />
@@ -823,12 +910,12 @@ export function ProjectCard({ project }: { project: ProjectSummary }) {
       href={`/projetos/${project.slug}`}
       className="flex flex-col gap-3 rounded-lg border border-hairline bg-surface p-5 transition-colors hover:border-azulejo focus-visible:outline focus-visible:outline-2 focus-visible:outline-azulejo"
     >
-      <h3 className="font-display text-lg font-semibold text-ink">{project.name}</h3>
+      <h3 className="font-display text-display-md text-ink">{project.name}</h3>
       {project.description && (
-        <p className="line-clamp-2 text-sm text-ink-soft">{project.description}</p>
+        <p className="line-clamp-2 text-body-sm text-ink-soft">{project.description}</p>
       )}
       <LanguageBar languages={project.languages} />
-      <p className="font-mono text-xs text-ink-faint">
+      <p className="font-mono text-mono-data text-ink-faint">
         ★ {project.stars} ⑂ {project.forks}
         {project.pushedAt && <> · {new Date(project.pushedAt).toLocaleDateString("pt-PT")}</>}
       </p>
@@ -1076,7 +1163,7 @@ export function StackGrid() {
     <div className="flex flex-col gap-4">
       {Object.entries(byCategory).map(([category, items]) => (
         <div key={category}>
-          <h4 className="mb-2 font-mono text-xs uppercase tracking-wide text-ink-faint">
+          <h4 className="mb-2 font-mono text-mono-label uppercase text-ink-faint">
             {CATEGORY_LABEL[category] ?? category}
           </h4>
           <ul className="flex flex-wrap gap-2">
@@ -1103,10 +1190,10 @@ export function Timeline() {
     <ol className="flex flex-col gap-6">
       {EXPERIENCE.map((entry, i) => (
         <li key={i} className="flex flex-col gap-1">
-          <p className="font-mono text-xs text-ink-faint">{entry.period}</p>
+          <p className="font-mono text-mono-data text-ink-faint">{entry.period}</p>
           <p className="font-display text-base font-semibold text-ink">{entry.role}</p>
-          <p className="text-sm text-ink-soft">{entry.organization}</p>
-          <p className="text-sm text-ink-soft">{entry.description}</p>
+          <p className="text-body-sm text-ink-soft">{entry.organization}</p>
+          <p className="text-body-sm text-ink-soft">{entry.description}</p>
         </li>
       ))}
     </ol>
@@ -1132,11 +1219,11 @@ export default async function HomePage() {
 
   return (
     <>
-      <section className="mx-auto flex max-w-[1120px] flex-col gap-4 px-6 py-20 md:py-28">
-        <h1 className="font-display text-4xl font-bold tracking-tight text-ink md:text-6xl">
+      <section className="mx-auto flex max-w-[1120px] flex-col gap-4 px-6 py-16 md:py-20">
+        <h1 className="font-display font-width-xl text-display-xl text-ink">
           David Cardoso
         </h1>
-        <p className="max-w-xl text-lg text-ink-soft">
+        <p className="max-w-xl text-body-lg text-ink-soft">
           Desenvolvedor de sistemas. Este site atualiza-se sozinho.
         </p>
       </section>
@@ -1203,9 +1290,9 @@ git commit -m "feat: landing completa — hero, projetos em destaque, stack e pe
 export function StatCard({ label, value, context }: { label: string; value: string | number; context?: string }) {
   return (
     <div className="flex flex-col gap-1 rounded-lg border border-hairline bg-surface p-5">
-      <span className="font-mono text-xs uppercase tracking-wide text-ink-faint">{label}</span>
-      <span className="font-display text-2xl font-semibold text-ink">{value}</span>
-      {context && <span className="font-mono text-xs text-ink-soft">{context}</span>}
+      <span className="font-mono text-mono-label uppercase text-ink-faint">{label}</span>
+      <span className="font-display text-display-md text-ink">{value}</span>
+      {context && <span className="font-mono text-mono-data text-ink-soft">{context}</span>}
     </div>
   );
 }
@@ -1216,6 +1303,9 @@ export function StatCard({ label, value, context }: { label: string; value: stri
 `frontend/src/components/stats/ContributionHeatmap.tsx`:
 
 ```tsx
+"use client";
+
+import { useEffect, useRef, useState } from "react";
 import type { ContributionCalendar } from "@/lib/api/types";
 
 function intensity(count: number): number {
@@ -1227,8 +1317,27 @@ function intensity(count: number): number {
 }
 
 export function ContributionHeatmap({ calendar }: { calendar: ContributionCalendar | null }) {
+  const svgRef = useRef<SVGSVGElement>(null);
+  const [visible, setVisible] = useState(false);
+
+  useEffect(() => {
+    const el = svgRef.current;
+    if (!el) return;
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (entry.isIntersecting) {
+          setVisible(true);
+          observer.disconnect();
+        }
+      },
+      { threshold: 0.2 },
+    );
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, []);
+
   if (!calendar) {
-    return <p className="text-sm text-ink-faint">○ github indisponível · sem dados de contribuições ainda</p>;
+    return <p className="text-body-sm text-ink-faint">○ github indisponível · sem dados de contribuições ainda</p>;
   }
 
   const monthlyTotals = new Map<string, number>();
@@ -1239,14 +1348,17 @@ export function ContributionHeatmap({ calendar }: { calendar: ContributionCalend
     }
   }
 
+  const weekCount = calendar.weeks.length;
+
   return (
     <div>
       <svg
+        ref={svgRef}
         role="img"
         aria-hidden="true"
-        viewBox={`0 0 ${calendar.weeks.length * 14} 98`}
+        viewBox={`0 0 ${weekCount * 14} 98`}
         className="w-full"
-        style={{ maxWidth: calendar.weeks.length * 14 }}
+        style={{ maxWidth: weekCount * 14 }}
       >
         {calendar.weeks.map((week, wi) =>
           week.contributionDays.map((day, di) => (
@@ -1258,7 +1370,8 @@ export function ContributionHeatmap({ calendar }: { calendar: ContributionCalend
               height={11}
               rx={2}
               fill="var(--color-azulejo)"
-              fillOpacity={intensity(day.contributionCount) || 0.08}
+              fillOpacity={visible ? intensity(day.contributionCount) || 0.08 : 0}
+              style={{ transition: `fill-opacity 300ms var(--ease-out-cardosos) ${(wi / weekCount) * 400}ms` }}
             />
           )),
         )}
@@ -1280,6 +1393,8 @@ export function ContributionHeatmap({ calendar }: { calendar: ContributionCalend
 ```
 
 Segue o Documento de Design §4.3/§10: SVG `aria-hidden`, tabela oculta (`sr-only`) com agregação mensal para leitores de ecrã — 371 células individuais seriam ruído, a agregação é a informação real.
+
+`"use client"` + `IntersectionObserver` porque §3.5 pede entrada escalonada **ao aparecer no viewport**, uma vez só — não no mount da página (o heatmap normalmente está mais abaixo, fora do primeiro ecrã). O `observer.disconnect()` após o primeiro `isIntersecting` garante que não repete ao fazer scroll pra cima e voltar a descer. Com `prefers-reduced-motion: reduce`, a regra global da Tarefa 1 zera `transition-duration` — as células aparecem já com a opacidade final, sem a variação de estado deixar de fazer sentido.
 
 - [ ] **Passo 3: Montar na landing**
 
@@ -1356,7 +1471,7 @@ export default async function ProjectsIndexPage() {
 
   return (
     <div className="mx-auto max-w-[1120px] px-6 py-14">
-      <h1 className="mb-8 font-display text-3xl font-bold text-ink">Projetos</h1>
+      <h1 className="mb-8 font-display text-display-lg text-ink">Projetos</h1>
       <ProjectGrid projects={projects} />
     </div>
   );
@@ -1398,10 +1513,10 @@ export default async function ProjectDetailPage({ params }: { params: Promise<{ 
 
   return (
     <div className="mx-auto max-w-[1120px] px-6 py-14">
-      <h1 className="font-display text-3xl font-bold text-ink">{project.name}</h1>
-      {project.description && <p className="mt-2 text-lg text-ink-soft">{project.description}</p>}
+      <h1 className="font-display text-display-lg text-ink">{project.name}</h1>
+      {project.description && <p className="mt-2 text-body-lg text-ink-soft">{project.description}</p>}
 
-      <p className="mt-4 font-mono text-sm text-ink-faint">
+      <p className="mt-4 font-mono text-mono-data text-ink-faint">
         {project.primaryLanguage} · ★ {project.stars} · ⑂ {project.forks}
         {project.pushedAt && <> · último push {new Date(project.pushedAt).toLocaleDateString("pt-PT")}</>}
       </p>
