@@ -1,26 +1,148 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
+@theme {
+  --color-ink: #0F1620;
+  --color-ink-soft: #46525F;
+  --color-ink-faint: #78848F;
+
+  --color-panel: #EDF0F4;
+  --color-surface: #FFFFFF;
+  --color-faience: #D5E2F0;
+  --color-hairline: #C6D2DF;
+
+  --color-azulejo: #1F4E8C;
+  --color-azulejo-hi: #2C6BB8;
+  --color-azulejo-lo: #0C2A52;
+
+  --color-live: #1F8A70;
+  --color-stale: #C8902A;
+  --color-fault: #A8402F;
+
+  /* contrato de tokens do shadcn/ui, mapeado para a paleta acima */
+  --color-background: var(--color-panel);
+  --color-foreground: var(--color-ink);
+  --color-card: var(--color-surface);
+  --color-card-foreground: var(--color-ink);
+  --color-primary: var(--color-azulejo);
+  --color-primary-foreground: #FFFFFF;
+  --color-secondary: var(--color-faience);
+  --color-secondary-foreground: var(--color-ink);
+  --color-muted: var(--color-faience);
+  --color-muted-foreground: var(--color-ink-soft);
+  --color-accent: var(--color-faience);
+  --color-accent-foreground: var(--color-ink);
+  --color-destructive: var(--color-fault);
+  --color-destructive-foreground: #FFFFFF;
+  --color-border: var(--color-hairline);
+  --color-input: var(--color-hairline);
+  --color-ring: var(--color-azulejo);
+
+  --font-display: var(--font-archivo);
+  --font-body: var(--font-inter);
+  --font-mono: var(--font-jetbrains-mono);
+
+  /* escala tipográfica exata do Documento de Design §3.2 — cada text-* traz o seu
+     próprio line-height/tracking/peso, não são só tamanhos soltos como o text-4xl do
+     Tailwind por omissão. Usar sempre esta escala em título/corpo/dados, nunca text-Xl. */
+  --text-display-xl: clamp(2.5rem, 6vw, 4.5rem);
+  --text-display-xl--line-height: 1.05;
+  --text-display-xl--letter-spacing: -0.03em;
+  --text-display-xl--font-weight: 700;
+
+  --text-display-lg: clamp(1.75rem, 3.5vw, 2.75rem);
+  --text-display-lg--line-height: 1.1;
+  --text-display-lg--letter-spacing: -0.02em;
+  --text-display-lg--font-weight: 700;
+
+  --text-display-md: 1.5rem;
+  --text-display-md--line-height: 1.25;
+  --text-display-md--letter-spacing: -0.01em;
+  --text-display-md--font-weight: 600;
+
+  --text-body-lg: 1.125rem;
+  --text-body-lg--line-height: 1.6;
+
+  --text-body: 1rem;
+  --text-body--line-height: 1.65;
+
+  --text-body-sm: 0.875rem;
+  --text-body-sm--line-height: 1.55;
+
+  --text-mono-label: 0.75rem;
+  --text-mono-label--line-height: 1.4;
+  --text-mono-label--letter-spacing: 0.08em;
+  --text-mono-label--font-weight: 500;
+
+  --text-mono-data: 0.8125rem;
+  --text-mono-data--line-height: 1.4;
+  --text-mono-data--letter-spacing: 0.02em;
+
+  --radius-sm: 4px;
+  --radius: 8px;
+  --radius-lg: 12px;
+
+  --ease-out-cardosos: cubic-bezier(0.16, 1, 0.3, 1);
 }
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+/* Eixo de largura variável do Archivo — grotesca de engenharia expandida, não um
+   peso 700 genérico. display-xl usa 112, display-lg usa 108 (Documento de Design §3.2). */
+.font-width-xl {
+  font-variation-settings: "wdth" 112;
+}
+.font-width-lg {
+  font-variation-settings: "wdth" 108;
+}
+
+:root[data-theme="dark"] {
+  --color-ink: #E8EDF3;
+  --color-ink-soft: #A3B0BD;
+  --color-ink-faint: #6E7C8A;
+  --color-panel: #0C2A52;
+  --color-surface: #123566;
+  --color-faience: #1B4478;
+  --color-hairline: #21518A;
+  --color-live: #3FB894;
+  --color-stale: #E0B14A;
+  --color-fault: #D4705C;
 }
 
 @media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+  :root:not([data-theme="light"]) {
+    --color-ink: #E8EDF3;
+    --color-ink-soft: #A3B0BD;
+    --color-ink-faint: #6E7C8A;
+    --color-panel: #0C2A52;
+    --color-surface: #123566;
+    --color-faience: #1B4478;
+    --color-hairline: #21518A;
+    --color-live: #3FB894;
+    --color-stale: #E0B14A;
+    --color-fault: #D4705C;
+  }
+}
+
+@keyframes status-strip-resolve {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
   }
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background: var(--color-panel);
+  color: var(--color-ink);
+  font-family: var(--font-body), system-ui, sans-serif;
+  transition: background-color 220ms, color 220ms;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+  }
 }
