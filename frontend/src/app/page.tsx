@@ -1,11 +1,40 @@
-import { Button } from "@/components/ui/button";
+import { getProjects } from "@/lib/api/client";
+import { Section } from "@/components/layout/Section";
+import { SourceRail } from "@/components/layout/SourceRail";
+import { ProjectGrid } from "@/components/portfolio/ProjectGrid";
+import { StackGrid } from "@/components/portfolio/StackGrid";
+import { Timeline } from "@/components/portfolio/Timeline";
 
-export default function HomePage() {
+export default async function HomePage() {
+  const featured = await getProjects({ featured: true, limit: 6 });
+  const projects = featured?.data ?? [];
+
   return (
-    <main className="flex min-h-screen flex-col items-center justify-center gap-4 p-8">
-      <h1 className="text-4xl font-bold">CardosOS</h1>
-      <p className="text-muted-foreground">Portfólio auto-alimentado — em construção.</p>
-      <Button>Fala comigo</Button>
-    </main>
+    <>
+      <section className="mx-auto flex max-w-[1120px] flex-col gap-4 px-6 py-16 md:py-20">
+        <h1 className="font-display font-width-xl text-display-xl text-ink">
+          David Cardoso
+        </h1>
+        <p className="max-w-xl text-body-lg text-ink-soft">
+          Desenvolvedor de sistemas. Este site atualiza-se sozinho.
+        </p>
+      </section>
+
+      <Section
+        id="projetos"
+        title="Projetos em destaque"
+        rail={<SourceRail kind="synced" source="github" syncedAt={featured?.meta.syncedAt ?? null} />}
+        action={{ label: "ver todos", href: "/projetos" }}
+      >
+        <ProjectGrid projects={projects} />
+      </Section>
+
+      <Section id="stack" title="Stack e percurso" rail={<SourceRail kind="editorial" />}>
+        <div className="grid grid-cols-1 gap-10 md:grid-cols-2">
+          <StackGrid />
+          <Timeline />
+        </div>
+      </Section>
+    </>
   );
 }
