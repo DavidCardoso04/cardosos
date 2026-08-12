@@ -34,7 +34,7 @@ class ProjectRepositoryTest {
         project.applySyncSnapshot("CardosOS", "Portfólio auto-alimentado", null,
                 "https://github.com/davidcardoso/cardosos", "Java", 12, 3,
                 Instant.parse("2026-08-01T21:14:03Z"), Instant.now(),
-                Map.of("Java", 6000L, "TypeScript", 3000L));
+                Map.of("Java", 6000L, "TypeScript", 3000L), null, null);
         projectRepository.save(project);
 
         Optional<Project> found = projectRepository.findByGithubId(123L);
@@ -50,7 +50,7 @@ class ProjectRepositoryTest {
         project.markFeatured(true);
 
         project.applySyncSnapshot("Algo", "nova descrição da API", null, "https://github.com/x/algo",
-                "Go", 1, 0, Instant.now(), Instant.now(), Map.of());
+                "Go", 1, 0, Instant.now(), Instant.now(), Map.of(), null, null);
 
         assertThat(project.isFeatured()).isTrue();
     }

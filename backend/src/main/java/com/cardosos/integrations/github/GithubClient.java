@@ -42,4 +42,16 @@ public class GithubClient {
                 .body(new ParameterizedTypeReference<Map<String, Long>>() { });
         return languages == null ? Map.of() : languages;
     }
+
+    public String fetchReadmeMarkdown(String fullName) {
+        try {
+            return restClient.get()
+                    .uri("/repos/" + fullName + "/readme")
+                    .header(HttpHeaders.ACCEPT, "application/vnd.github.raw+json")
+                    .retrieve()
+                    .body(String.class);
+        } catch (Exception e) {
+            return null; // repo sem README — estado válido, não é falha de sync
+        }
+    }
 }

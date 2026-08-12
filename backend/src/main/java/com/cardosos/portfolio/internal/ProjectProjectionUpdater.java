@@ -22,7 +22,7 @@ class ProjectProjectionUpdater {
 
         project.applySyncSnapshot(event.name(), event.description(), event.homepageUrl(), event.repoUrl(),
                 event.primaryLanguage(), event.stars(), event.forks(), event.pushedAt(), event.syncedAt(),
-                event.languageBytes());
+                event.languageBytes(), event.readmeMarkdown(), String.join(",", event.topics()));
 
         projectRepository.save(project);
     }

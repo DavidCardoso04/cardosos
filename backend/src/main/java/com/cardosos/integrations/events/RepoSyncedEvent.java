@@ -1,6 +1,7 @@
 package com.cardosos.integrations.events;
 
 import java.time.Instant;
+import java.util.List;
 import java.util.Map;
 
 public record RepoSyncedEvent(
@@ -15,5 +16,7 @@ public record RepoSyncedEvent(
         int forks,
         Instant pushedAt,
         Instant syncedAt,
-        Map<String, Long> languageBytes) {
+        Map<String, Long> languageBytes,
+        String readmeMarkdown,
+        List<String> topics) {
 }

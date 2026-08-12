@@ -73,6 +73,12 @@ public class Project {
     @Column(name = "source_synced_at")
     private Instant sourceSyncedAt;
 
+    @Column(name = "readme_markdown", columnDefinition = "text")
+    private String readmeMarkdown;
+
+    @Column(columnDefinition = "text")
+    private String topics;
+
     @CreationTimestamp
     @Column(name = "created_at", nullable = false, updatable = false)
     private Instant createdAt;
@@ -102,7 +108,8 @@ public class Project {
     /** Atualiza só os campos de origem externa — nunca os editoriais (is_featured, is_hidden, sort_order, description_pt/en). */
     public void applySyncSnapshot(String name, String description, String homepageUrl, String repoUrl,
                                    String primaryLanguage, int stars, int forks, Instant pushedAt,
-                                   Instant sourceSyncedAt, Map<String, Long> languageBytes) {
+                                   Instant sourceSyncedAt, Map<String, Long> languageBytes,
+                                   String readmeMarkdown, String topics) {
         this.name = name;
         this.description = description;
         this.homepageUrl = homepageUrl;
@@ -114,6 +121,8 @@ public class Project {
         this.sourceSyncedAt = sourceSyncedAt;
         this.languageBytes.clear();
         this.languageBytes.putAll(languageBytes);
+        this.readmeMarkdown = readmeMarkdown;
+        this.topics = topics;
     }
 
     public void markFeatured(boolean featured) {
@@ -138,4 +147,6 @@ public class Project {
     public Instant getPushedAt() { return pushedAt; }
     public Instant getSourceSyncedAt() { return sourceSyncedAt; }
     public Map<String, Long> getLanguageBytes() { return languageBytes; }
+    public String getReadmeMarkdown() { return readmeMarkdown; }
+    public String getTopics() { return topics; }
 }

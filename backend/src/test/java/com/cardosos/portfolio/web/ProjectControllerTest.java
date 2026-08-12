@@ -32,7 +32,7 @@ class ProjectControllerTest {
     void listsVisibleProjectsWrappedInEnvelope() throws Exception {
         Project project = new Project(1L, "cardosos");
         project.applySyncSnapshot("CardosOS", "desc", null, "https://github.com/x/cardosos", "Java",
-                12, 3, Instant.parse("2026-08-01T21:14:03Z"), Instant.now(), Map.of("Java", 6000L));
+                12, 3, Instant.parse("2026-08-01T21:14:03Z"), Instant.now(), Map.of("Java", 6000L), null, null);
 
         when(projectRepository.findByHiddenFalseOrderBySortOrderAscPushedAtDesc()).thenReturn(List.of(project));
 

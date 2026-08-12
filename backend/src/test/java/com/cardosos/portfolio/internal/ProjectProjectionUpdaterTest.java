@@ -13,6 +13,7 @@ import org.testcontainers.junit.jupiter.Container;
 import org.testcontainers.junit.jupiter.Testcontainers;
 
 import java.time.Instant;
+import java.util.List;
 import java.util.Map;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -34,7 +35,8 @@ class ProjectProjectionUpdaterTest {
         scenario.publish(new RepoSyncedEvent(
                         999L, "novo-projeto", "Novo Projeto", "descrição do GitHub", null,
                         "https://github.com/x/novo-projeto", "Rust", 5, 1,
-                        Instant.parse("2026-08-05T10:00:00Z"), Instant.now(), Map.of("Rust", 4000L)))
+                        Instant.parse("2026-08-05T10:00:00Z"), Instant.now(), Map.of("Rust", 4000L),
+                        null, List.of()))
                 .andWaitForStateChange(() -> projectRepository.findByGithubId(999L))
                 .andVerify(project -> assertThat(project).isPresent());
     }
@@ -48,7 +50,8 @@ class ProjectProjectionUpdaterTest {
         scenario.publish(new RepoSyncedEvent(
                         998L, "outro-projeto", "Outro Projeto", "descrição atualizada", null,
                         "https://github.com/x/outro-projeto", "Rust", 8, 2,
-                        Instant.parse("2026-08-06T10:00:00Z"), Instant.now(), Map.of("Rust", 5000L)))
+                        Instant.parse("2026-08-06T10:00:00Z"), Instant.now(), Map.of("Rust", 5000L),
+                        null, List.of()))
                 .andWaitForStateChange(() -> projectRepository.findByGithubId(998L).filter(p -> p.getStars() == 8))
                 .andVerify(updated -> {
                     assertThat(updated).isPresent();

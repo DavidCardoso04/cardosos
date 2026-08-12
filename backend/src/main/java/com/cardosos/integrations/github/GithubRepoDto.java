@@ -4,6 +4,7 @@ import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.fasterxml.jackson.annotation.JsonProperty;
 
 import java.time.Instant;
+import java.util.List;
 
 @JsonIgnoreProperties(ignoreUnknown = true)
 public record GithubRepoDto(
@@ -18,5 +19,6 @@ public record GithubRepoDto(
         @JsonProperty("forks_count") int forks,
         @JsonProperty("pushed_at") Instant pushedAt,
         boolean fork,
-        boolean archived) {
+        boolean archived,
+        List<String> topics) {
 }

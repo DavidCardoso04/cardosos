@@ -52,10 +52,12 @@ class GithubSyncJob implements SyncJob {
         Instant syncedAt = Instant.now();
         for (GithubRepoDto repo : repos) {
             Map<String, Long> languages = githubClient.listLanguages(repo.fullName());
+            String readme = githubClient.fetchReadmeMarkdown(repo.fullName());
+            List<String> topics = repo.topics() == null ? List.of() : repo.topics();
             events.publishEvent(new RepoSyncedEvent(
                     repo.id(), slugify(repo.name()), repo.name(), repo.description(),
                     repo.homepage(), repo.htmlUrl(), repo.language(), repo.stars(), repo.forks(),
-                    repo.pushedAt(), syncedAt, languages));
+                    repo.pushedAt(), syncedAt, languages, readme, topics));
         }
 
         storeSnapshot("CONTRIBUTIONS", graphQlClient.fetchContributionCalendar());
