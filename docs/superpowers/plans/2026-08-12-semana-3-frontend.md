@@ -534,8 +534,16 @@ export function getProjectBySlug(slug: string) {
   return apiFetch<ProjectDetail>(`/projects/${slug}`, 300);
 }
 
-export function getSystemStatus() {
-  return apiFetch<SystemStatus>("/system/status", 60);
+// /system/status é da Semana 1, anterior ao ApiEnvelope (Semana 2) — devolve
+// { sources: [...] } diretamente, sem o envelope { data, meta }. Um endpoint com
+// N fontes, cada uma com o seu próprio syncedAt, não encaixa bem no envelope de
+// "uma fonte, um syncedAt" dos outros endpoints; mantém-se a forma própria.
+export async function getSystemStatus(): Promise<SystemStatus | null> {
+  const res = await fetch(`${API_URL}/system/status`, { next: { revalidate: 60 } });
+  if (!res.ok) {
+    return null;
+  }
+  return res.json();
 }
 
 export function getGithubStats() {
@@ -773,9 +781,11 @@ import { getSystemStatus } from "@/lib/api/client";
 
 export async function GET() {
   const status = await getSystemStatus();
-  return Response.json(status?.data ?? { sources: [] });
+  return Response.json(status ?? { sources: [] });
 }
 ```
+
+Nota (confirmada ao verificar no browser): a primeira versão deste plano tinha `getSystemStatus` a passar por `apiFetch<T>` como os outros endpoints, à espera de `{ data, meta }`. Como `/system/status` nunca teve envelope (é da Semana 1), `status.data` era sempre `undefined` e a tira ficava sempre vazia sem erro nenhum a apontar a causa — só se via ao inspecionar a resposta de rede a sério. `getSystemStatus` já não usa `apiFetch`, tem o seu próprio `fetch` que devolve a forma real do endpoint.
 
 - [ ] **Passo 2: Montar no `layout.tsx`**
 
