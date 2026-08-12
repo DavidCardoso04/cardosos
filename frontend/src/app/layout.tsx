@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { archivo, inter, jetbrainsMono } from "@/lib/fonts";
 import { Header } from "@/components/layout/Header";
 import { Footer } from "@/components/layout/Footer";
+import { StatusStrip } from "@/components/layout/StatusStrip";
 import "./globals.css";
 
 export const metadata: Metadata = {
@@ -27,6 +28,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       </head>
       <body className="flex min-h-screen flex-col">
         <Header />
+        <StatusStrip />
         <main className="flex-1">{children}</main>
         <Footer />
       </body>
