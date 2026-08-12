@@ -6,7 +6,7 @@ Portfólio pessoal auto-alimentado. Ver `CardosOs/CardosOS-Documento-Tecnico.md`
 ## Estado
 
 - [x] Semana 1 — Fundações (local — deploy em produção é manual, ver `docs/superpowers/plans/2026-08-04-semana-1-fundacoes.md` §Tarefa 8)
-- [ ] Semana 2 — GitHub
+- [x] Semana 2 — GitHub (sincronização verificada contra a API real — ver `docs/superpowers/plans/2026-08-06-semana-2-github.md` §Tarefa 11)
 - [ ] Semana 3 — Front-end de conteúdo
 - [ ] Semana 4 — Auth + contactos
 - [ ] Semana 5 — Chatbot
@@ -48,3 +48,5 @@ Sobe Postgres + back-end. Ver `docker-compose.yml`.
 
 - Se `npm install` falhar com `EALLOWSCRIPTS`, é a política `allow-scripts` do npm nesta máquina — corre `npm install` diretamente em vez do fluxo automático de `create-next-app`/`shadcn` (ver plano da Semana 1, Tarefa 6).
 - `backend/mvnw` tem de ter fim de linha LF (`.gitattributes` já força isto) — CRLF parte o shebang dentro da imagem Docker Alpine.
+- Para sincronização real do GitHub, define `GITHUB_TOKEN` (fine-grained PAT, scopes `Contents: read` + `Metadata: read`) e `GITHUB_USERNAME` no `.env` da raiz (nunca commitado). Sem token, os endpoints respondem vazios mas sem erro (RNF-05).
+- A sincronização automática corre por cron (`0 0 */6 * * *` — de 6 em 6h), não no arranque da aplicação. Para testar já, corre `GithubLiveSyncSmokeTest` com `GITHUB_TOKEN` definido no ambiente.

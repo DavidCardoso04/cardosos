@@ -19,6 +19,8 @@ services:
   backend:
     build:
       context: ./backend
+    env_file:
+      - .env
     environment:
       SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/cardosos
       DB_USER: ${DB_USER:-cardosos}
