@@ -12,8 +12,8 @@
 - [x] Tarefa 6 — LanguageBar, ProjectCard, ProjectGrid (`c5f5373`)
 - [x] Tarefa 7 — Back-end: README e tópicos (`b3408da`)
 - [x] Tarefa 8 — Landing completa (`625d066`)
-- [ ] **Tarefa 9 — ContributionHeatmap e StatCard ← continuar aqui**
-- [ ] Tarefa 10 — /projetos e /projetos/[slug]
+- [x] Tarefa 9 — ContributionHeatmap e StatCard (`c2a0ce6`)
+- [ ] **Tarefa 10 — /projetos e /projetos/[slug] ← continuar aqui**
 - [ ] Tarefa 11 — Estados de dados + verificação final (Lighthouse)
 
 Execução: inline, tarefa a tarefa, sem 5x paralelo (determinístico, já provado nas Semanas 1-2). Padrão de cada tarefa: escrever ficheiro(s) → `npx tsc --noEmit` (frontend) ou `./mvnw test` (backend) → verificar no browser com `docker compose up --build -d` (backend) + `preview_start name:"frontend-dev"` (frontend, já configurado em `.claude/launch.json`) → parar tudo (`docker compose down`, `preview_stop`) → commit.
