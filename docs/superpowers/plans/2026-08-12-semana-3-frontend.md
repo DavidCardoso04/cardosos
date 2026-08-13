@@ -2,6 +2,24 @@
 
 > **Para workers agênticos:** SUB-SKILL OBRIGATÓRIA: usar superpowers:subagent-driven-development (recomendado) ou superpowers:executing-plans para implementar este plano tarefa a tarefa. Os passos usam sintaxe de checkbox (`- [ ]`) para acompanhamento.
 
+## Progresso (atualizado 2026-08-12)
+
+- [x] Tarefa 1 — Tokens, fontes, tema (`a248b4b`)
+- [x] Tarefa 2 — Header e Footer (`ff08ba8`)
+- [x] Tarefa 3 — Cliente de API tipado (`33e76f5`)
+- [x] Tarefa 4 — Section e SourceRail (`d1cb1ac`)
+- [x] Tarefa 5 — StatusStrip (`1066825` + fix `7872707`)
+- [x] Tarefa 6 — LanguageBar, ProjectCard, ProjectGrid (`c5f5373`)
+- [x] Tarefa 7 — Back-end: README e tópicos (`b3408da`)
+- [x] Tarefa 8 — Landing completa (`625d066`)
+- [ ] **Tarefa 9 — ContributionHeatmap e StatCard ← continuar aqui**
+- [ ] Tarefa 10 — /projetos e /projetos/[slug]
+- [ ] Tarefa 11 — Estados de dados + verificação final (Lighthouse)
+
+Execução: inline, tarefa a tarefa, sem 5x paralelo (determinístico, já provado nas Semanas 1-2). Padrão de cada tarefa: escrever ficheiro(s) → `npx tsc --noEmit` (frontend) ou `./mvnw test` (backend) → verificar no browser com `docker compose up --build -d` (backend) + `preview_start name:"frontend-dev"` (frontend, já configurado em `.claude/launch.json`) → parar tudo (`docker compose down`, `preview_stop`) → commit.
+
+Sessão anterior terminou com git limpo, tudo commitado — nada em falta a recuperar.
+
 **Objetivo:** Construir a landing completa, o índice e o detalhe de projetos, o heatmap de contribuições e o dark mode — ligados aos dados reais das APIs da Semana 2 (`/projects`, `/projects/{slug}`, `/stats/github`, `/system/status`).
 
 **Arquitetura:** Server Components por omissão (RSC + ISR, `revalidate: 300`), só `"use client"` onde há estado/evento/API do browser (`ThemeToggle`, `StatusStrip`, filtro de `/projetos`). Cliente de API tipado em `lib/api/` chama o back-end diretamente (nunca a BD). Sistema de tokens do Tailwind v4 implementa o vocabulário do Documento de Design Frontend §3 sem desvio de valores.
