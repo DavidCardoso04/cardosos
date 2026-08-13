@@ -69,4 +69,5 @@ public class IntegrationSyncLog {
     public String getStatus() { return status; }
     public String getSource() { return source; }
     public Instant getStartedAt() { return startedAt; }
+    public Instant getFinishedAt() { return finishedAt; }
 }
