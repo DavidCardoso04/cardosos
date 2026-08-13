@@ -6,6 +6,7 @@ import com.cardosos.portfolio.web.dto.ProjectDetailDto;
 import com.cardosos.portfolio.web.dto.ProjectSummaryDto;
 import com.cardosos.shared.web.ApiEnvelope;
 import org.springframework.http.HttpStatus;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestParam;
@@ -25,6 +26,10 @@ public class ProjectController {
         this.projectRepository = projectRepository;
     }
 
+    // @Transactional: languageBytes é @ElementCollection lazy e open-in-view está desligado
+    // (application.yml) — sem sessão aberta, ler languageBytes fora do repositório lança
+    // LazyInitializationException.
+    @Transactional(readOnly = true)
     @GetMapping("/api/v1/projects")
     public ApiEnvelope<List<ProjectSummaryDto>> list(
             @RequestParam(required = false) Boolean featured,
@@ -49,6 +54,7 @@ public class ProjectController {
         return ApiEnvelope.of(dtos, "GITHUB", syncedAt);
     }
 
+    @Transactional(readOnly = true)
     @GetMapping("/api/v1/projects/{slug}")
     public ApiEnvelope<ProjectDetailDto> detail(@PathVariable String slug) {
         Project project = projectRepository.findBySlugAndHiddenFalse(slug)
