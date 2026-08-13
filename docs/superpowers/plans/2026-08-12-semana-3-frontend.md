@@ -13,7 +13,8 @@
 - [x] Tarefa 7 — Back-end: README e tópicos (`b3408da`)
 - [x] Tarefa 8 — Landing completa (`625d066`)
 - [x] Tarefa 9 — ContributionHeatmap e StatCard (`c2a0ce6`)
-- [ ] **Tarefa 10 — /projetos e /projetos/[slug] ← continuar aqui**
+- [ ] Tarefa 10 — /projetos e /projetos/[slug] (a commitar)
+- [ ] **Tarefa 11 — Estados de dados + verificação final ← continuar aqui**
 - [ ] Tarefa 11 — Estados de dados + verificação final (Lighthouse)
 
 Execução: inline, tarefa a tarefa, sem 5x paralelo (determinístico, já provado nas Semanas 1-2). Padrão de cada tarefa: escrever ficheiro(s) → `npx tsc --noEmit` (frontend) ou `./mvnw test` (backend) → verificar no browser com `docker compose up --build -d` (backend) + `preview_start name:"frontend-dev"` (frontend, já configurado em `.claude/launch.json`) → parar tudo (`docker compose down`, `preview_stop`) → commit.
@@ -1482,6 +1483,8 @@ npm install react-markdown rehype-sanitize rehype-shiki
 ```
 
 Se falhar com `EALLOWSCRIPTS` (política do npm desta máquina, já vista na Semana 1), corre `npm install` outra vez sem flags extra.
+
+**Divergência real (Tarefa 10):** `rehype-shiki` traz `vscode-textmate` como dependência git; a política desta máquina bloqueia fetch de pacotes git (`EALLOWGIT`), não só scripts de instalação. Instalado só `react-markdown` + `rehype-sanitize` — o próprio Passo 3 já assinalava que `rehype-shiki` não é usado nesta tarefa (realce de sintaxe fica para um passo isolado de refinamento). Adicionar `rehype-shiki` (ou alternativa sem dependência git, ex. `@shikijs/rehype`) só quando essa tarefa de refinamento acontecer.
 
 - [ ] **Passo 2: Índice `/projetos`**
 
