@@ -14,7 +14,9 @@
 - [x] Tarefa 8 — Landing completa (`625d066`)
 - [x] Tarefa 9 — ContributionHeatmap e StatCard (`c2a0ce6`)
 - [x] Tarefa 10 — /projetos e /projetos/[slug] (`c989354` + fix plano `3b14ecf`)
-- [ ] **Tarefa 11 — Estados de dados + verificação final ← continuar aqui**
+- [x] Tarefa 11 — Estados de dados + verificação final (fix `c4e44e7` + fecho `c16dc24`)
+
+**Semana 3 completa.** Lighthouse produção: Performance 93, Accessibility 96 (ambos ≥ 90, critério do Documento Técnico §12). `color-contrast` (token `--color-ink-faint`) fica a falhar no Lighthouse — é valor exato do Documento de Design §3.1, fora de âmbito alterar sem decisão de design. Achado real na verificação de teclado: botão `ThemeToggle` (shadcn `Button`, Semana 1) não mostra anel de foco visível ao navegar por Tab, apesar de `:focus-visible` corresponder — sinalizado como tarefa em separado (fora do ficheiro/âmbito da Semana 3), não bloqueia o fecho.
 - [ ] Tarefa 11 — Estados de dados + verificação final (Lighthouse)
 
 Execução: inline, tarefa a tarefa, sem 5x paralelo (determinístico, já provado nas Semanas 1-2). Padrão de cada tarefa: escrever ficheiro(s) → `npx tsc --noEmit` (frontend) ou `./mvnw test` (backend) → verificar no browser com `docker compose up --build -d` (backend) + `preview_start name:"frontend-dev"` (frontend, já configurado em `.claude/launch.json`) → parar tudo (`docker compose down`, `preview_stop`) → commit.
