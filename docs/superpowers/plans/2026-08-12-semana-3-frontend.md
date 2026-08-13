@@ -13,7 +13,7 @@
 - [x] Tarefa 7 — Back-end: README e tópicos (`b3408da`)
 - [x] Tarefa 8 — Landing completa (`625d066`)
 - [x] Tarefa 9 — ContributionHeatmap e StatCard (`c2a0ce6`)
-- [ ] Tarefa 10 — /projetos e /projetos/[slug] (a commitar)
+- [x] Tarefa 10 — /projetos e /projetos/[slug] (`c989354` + fix plano `3b14ecf`)
 - [ ] **Tarefa 11 — Estados de dados + verificação final ← continuar aqui**
 - [ ] Tarefa 11 — Estados de dados + verificação final (Lighthouse)
 
