@@ -1,28 +1,11 @@
-type SourceRailProps =
-  | { kind: "editorial" }
-  | { kind: "synced"; source: string; syncedAt: string | null };
-
-export function SourceRail(props: SourceRailProps) {
-  if (props.kind === "editorial") {
-    return <span className="font-mono text-mono-label uppercase text-ink-faint">editorial</span>;
-  }
-
-  const relative = props.syncedAt ? relativeLabel(props.syncedAt) : "nunca sincronizado";
+export function SourceRail({ label, tone = "light" }: { label: string; tone?: "light" | "dark" }) {
+  const color = tone === "dark" ? "text-paper-faint" : "text-ink-faint";
+  const line = tone === "dark" ? "bg-paper-faint/60" : "bg-hairline-strong";
 
   return (
-    <span className="font-mono text-mono-label uppercase text-ink-faint">
-      src: {props.source.toLowerCase()} · {relative}
-    </span>
+    <div className={`flex items-center gap-2 font-mono text-mono-label uppercase ${color}`}>
+      <span aria-hidden="true" className={`h-px w-5 ${line}`} />
+      {label}
+    </div>
   );
-}
-
-function relativeLabel(iso: string): string {
-  const diffMs = Date.now() - new Date(iso).getTime();
-  const diffMin = Math.round(diffMs / 60000);
-  if (diffMin < 1) return "agora";
-  if (diffMin < 60) return `há ${diffMin} min`;
-  const diffHours = Math.round(diffMin / 60);
-  if (diffHours < 24) return `há ${diffHours} h`;
-  const diffDays = Math.round(diffHours / 24);
-  return `há ${diffDays} d`;
 }
