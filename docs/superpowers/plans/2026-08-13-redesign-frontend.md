@@ -4,12 +4,12 @@
 
 ## Progresso (atualizado 2026-08-13)
 
-- [ ] **Tarefa 1 — Tokens, fontes, layout base ← continuar aqui**
-- [ ] Tarefa 2 — Dicionário PT/EN e LocaleProvider
-- [ ] Tarefa 3 — Nav e Footer
-- [ ] Tarefa 4 — Hero
-- [ ] Tarefa 5 — Secção Sobre + cartão AGORA
-- [ ] Tarefa 6 — Secção Projetos (dados editoriais, cartão, filtros)
+- [x] Tarefa 1 — Tokens, fontes, layout base (`66feac0`)
+- [x] Tarefa 2 — Dicionário PT/EN e LocaleProvider (`a8132a1`)
+- [x] Tarefa 3 — Nav e Footer (`9014b2a`)
+- [x] Tarefa 4 — Hero (`848e993`)
+- [x] Tarefa 5 — Secção Sobre + cartão AGORA (`d944fbb`)
+- [ ] **Tarefa 6 — Secção Projetos (dados editoriais, cartão, filtros) ← continuar aqui**
 - [ ] Tarefa 7 — Secção Experiência
 - [ ] Tarefa 8 — Secção Stack
 - [ ] Tarefa 9 — Secção CTA final
