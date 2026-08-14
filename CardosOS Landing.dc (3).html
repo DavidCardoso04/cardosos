@@ -1,0 +1,481 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet data-dc-atomics><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;600;700;800&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet"><style>
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:#f5f4f1;color:#14161b;font-family:Inter,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+a{color:#1a4fa3;text-decoration:none}
+a:hover{color:#12336b}
+input,button{font-family:inherit}
+@keyframes livePulse{0%,100%{opacity:1}50%{opacity:.35}}
+@media (prefers-reduced-motion: reduce){*{animation:none !important;transition:none !important}html{scroll-behavior:auto}}
+</style></helmet>
+<div style="position:relative;overflow-x:hidden">
+
+<a href="#conteudo" style="position:absolute;left:-9999px;top:8px;z-index:99;background:#14161b;color:#f5f4f1;font:500 12px Inter,sans-serif;padding:10px 16px;border-radius:6px" style-focus="left:16px">{{ t.skip }}</a>
+
+<div aria-hidden="true" style="position:absolute;top:0;left:0;right:0;height:180px;background:linear-gradient(180deg,rgba(20,22,27,.09),rgba(20,22,27,0));pointer-events:none;z-index:1"></div>
+
+<nav style="position:relative;z-index:3;max-width:1560px;margin:0 auto;padding:22px clamp(20px,3.4vw,56px) 0;display:flex;flex-wrap:wrap;align-items:center;gap:14px 28px">
+  <div style="display:flex;align-items:center;gap:2px;font:500 11px/1 'JetBrains Mono',monospace">
+    <button onClick="{{ setPt }}" style="background:none;border:none;padding:4px 6px;cursor:pointer;letter-spacing:.06em;color:{{ ptColor }}">PT</button>
+    <span style="color:rgba(20,22,27,.3)">|</span>
+    <button onClick="{{ setEn }}" style="background:none;border:none;padding:4px 6px;cursor:pointer;letter-spacing:.06em;color:{{ enColor }}">EN</button>
+  </div>
+  <div style="flex:1"></div>
+  <div style="display:flex;flex-wrap:wrap;align-items:center;gap:12px clamp(16px,2vw,30px)">
+    <a href="#sobre" style="color:#14161b;font:500 13.5px Inter,sans-serif" style-hover="color:#1a4fa3">{{ t.nav.about }}</a>
+    <a href="#projetos" style="color:#14161b;font:500 13.5px Inter,sans-serif;display:flex;align-items:flex-start;gap:3px" style-hover="color:#1a4fa3">{{ t.nav.projects }}<sup data-provenance="machine" style="font:500 9px 'JetBrains Mono',monospace;color:#1a4fa3;letter-spacing:.02em">12</sup></a>
+    <a href="#experiencia" style="color:#14161b;font:500 13.5px Inter,sans-serif;display:flex;align-items:flex-start;gap:3px" style-hover="color:#1a4fa3">{{ t.nav.experience }}<sup data-provenance="machine" style="font:500 9px 'JetBrains Mono',monospace;color:#1a4fa3;letter-spacing:.02em">{{ t.totalShort }}</sup></a>
+    <span aria-hidden="true" style="width:1px;height:16px;background:rgba(20,22,27,.18)"></span>
+    <a href="/este-site" style="color:rgba(20,22,27,.62);font:500 13.5px Inter,sans-serif;display:flex;align-items:center;gap:5px" style-hover="color:#14161b">{{ t.nav.colophon }}<span aria-hidden="true" style="font-size:11px">↗</span></a>
+    <a href="{{ linkedinUrl }}" style="background:#14161b;color:#f5f4f1;font:500 13px Inter,sans-serif;padding:11px 18px;border-radius:999px;display:flex;align-items:center;gap:7px" style-hover="background:#1a4fa3">{{ t.nav.contact }}<span aria-hidden="true" style="font-size:11px">↗</span></a>
+  </div>
+</nav>
+
+<main id="conteudo">
+
+<header style="position:relative;max-width:1560px;margin:0 auto;padding:0 clamp(20px,3.4vw,56px)">
+  <div style="position:relative">
+    <h1 style="margin:clamp(64px,10.4vw,132px) 0 0;text-align:center;font:800 clamp(34px,10.6vw,172px)/0.86 Archivo,sans-serif;letter-spacing:-.045em;white-space:nowrap;color:#14161b"><span style="color:transparent;-webkit-text-stroke:1.5px #14161b">DAVID</span> CARDOSO</h1>
+    <div style="display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:36px 48px;margin-top:clamp(80px,19vw,256px);padding-bottom:40px">
+    <div style="flex:1 1 320px;max-width:420px">
+      <h2 style="margin:0 0 10px;font:600 21px/1.2 Archivo,sans-serif;letter-spacing:-.01em">Application Support &amp; Development</h2>
+      <p style="margin:0 0 22px;font:400 14.5px/1.55 Inter,sans-serif;color:rgba(20,22,27,.62);text-wrap:pretty">{{ t.hero.line }}</p>
+      <a href="#projetos" style="display:inline-flex;align-items:center;gap:8px;background:#1a4fa3;color:#fff;font:500 13.5px Inter,sans-serif;padding:13px 20px;border-radius:999px" style-hover="background:#12336b">{{ t.hero.cta }}<span aria-hidden="true" style="font-size:11px">↗</span></a>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:9px;align-items:flex-end">
+      <sc-for list="{{ socials }}" as="s" hint-placeholder-count="4">
+        <a href="{{ s.url }}" style="display:flex;align-items:center;gap:9px;background:#fff;border:1px solid rgba(20,22,27,.12);border-radius:999px;padding:8px 15px 8px 9px;color:#14161b;font:500 13px Inter,sans-serif;min-width:148px" style-hover="border-color:#1a4fa3;color:#1a4fa3">
+          <span aria-hidden="true" style="width:20px;height:20px;border:1px solid rgba(20,22,27,.2);border-radius:5px;display:flex;align-items:center;justify-content:center;font:500 8.5px 'JetBrains Mono',monospace;color:rgba(20,22,27,.55)">{{ s.tag }}</span>{{ s.name }}
+        </a>
+      </sc-for>
+    </div>
+    </div>
+  </div>
+</header>
+
+<section id="sobre" style="position:relative;overflow:hidden;padding:clamp(60px,8vw,96px) 0 clamp(64px,8.4vw,104px);scroll-margin-top:24px;border-top:1px solid rgba(20,22,27,.1)">
+  <sc-if value="{{ showWatermarks }}" hint-placeholder-val="{{ true }}">
+    <div aria-hidden="true" style="position:absolute;top:40px;left:clamp(20px,3.4vw,56px);right:0;font:800 clamp(96px,15vw,232px)/0.8 Archivo,sans-serif;letter-spacing:-.05em;color:rgba(26,79,163,.06);white-space:nowrap;pointer-events:none;z-index:0">{{ t.about.watermark }}</div>
+  </sc-if>
+  <div style="position:relative;z-index:1;max-width:1560px;margin:0 auto;padding:0 clamp(20px,3.4vw,56px)">
+    <h2 style="margin:0 0 44px;font:700 34px/1 Archivo,sans-serif;letter-spacing:-.02em"><span style="color:rgba(20,22,27,.28)">/</span>{{ t.about.label }}</h2>
+    <div style="display:flex;flex-wrap:wrap;gap:clamp(40px,5vw,80px);align-items:flex-start">
+      <div style="flex:1 1 440px;min-width:0">
+        <div data-provenance="author" style="display:flex;flex-direction:column;gap:18px;max-width:560px">
+          <p style="margin:0;font:400 16.5px/1.62 Inter,sans-serif;color:rgba(20,22,27,.82);text-wrap:pretty">{{ t.about.p1 }}</p>
+          <p style="margin:0;font:400 16.5px/1.62 Inter,sans-serif;color:rgba(20,22,27,.82);text-wrap:pretty">{{ t.about.p2 }}</p>
+          <p style="margin:0;font:400 16.5px/1.62 Inter,sans-serif;color:rgba(20,22,27,.82);text-wrap:pretty">{{ t.about.p3 }}</p>
+        </div>
+        <a href="/sobre" style="display:inline-flex;align-items:center;gap:8px;margin-top:28px;border:1px solid rgba(20,22,27,.2);border-radius:999px;padding:11px 18px;color:#14161b;font:500 13.5px Inter,sans-serif" style-hover="border-color:#14161b;background:#14161b;color:#f5f4f1">{{ t.about.more }}<span aria-hidden="true">→</span></a>
+      </div>
+      <div style="flex:1 1 340px;max-width:440px;background:#fff;border:1px solid rgba(20,22,27,.12);border-radius:14px;padding:22px 24px 20px">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px">
+          <span style="font:700 15px Archivo,sans-serif;letter-spacing:.14em">{{ t.now.title }}</span>
+          <span data-provenance="machine" style="display:flex;align-items:center;gap:6px;font:400 10.5px 'JetBrains Mono',monospace;color:rgba(20,22,27,.45)"><span aria-hidden="true" style="width:6px;height:6px;border-radius:50%;background:#1a4fa3;animation:livePulse 2.4s ease-in-out infinite"></span>{{ t.now.updated }}</span>
+        </div>
+        <sc-if value="{{ showRails }}" hint-placeholder-val="{{ true }}">
+          <div data-provenance="machine" style="display:flex;align-items:center;gap:8px;padding-bottom:14px;border-bottom:1px solid rgba(20,22,27,.1);font:400 9.5px 'JetBrains Mono',monospace;color:rgba(20,22,27,.4);letter-spacing:.08em;text-transform:uppercase">{{ t.now.rail }}</div>
+        </sc-if>
+        <div style="display:flex;flex-direction:column">
+          <sc-for list="{{ nowRows }}" as="row" hint-placeholder-count="3">
+            <div style="display:flex;flex-direction:column;gap:5px;padding:15px 0;border-bottom:1px solid rgba(20,22,27,.08)">
+              <div style="display:flex;align-items:center;gap:7px">
+                <span aria-hidden="true" style="width:5px;height:5px;border-radius:50%;background:#1a4fa3"></span>
+                <span data-provenance="machine" style="font:400 10px 'JetBrains Mono',monospace;color:rgba(20,22,27,.45);letter-spacing:.09em;text-transform:uppercase">{{ row.label }}</span>
+                <span style="flex:1"></span>
+                <span data-provenance="machine" style="font:400 10px 'JetBrains Mono',monospace;color:rgba(20,22,27,.35)">{{ row.source }}</span>
+              </div>
+              <span data-provenance="machine" style="font:500 14px 'JetBrains Mono',monospace;color:#14161b;letter-spacing:-.01em">{{ row.value }}</span>
+              <span data-provenance="machine" style="font:400 11px 'JetBrains Mono',monospace;color:rgba(20,22,27,.5)">{{ row.meta }}</span>
+            </div>
+          </sc-for>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="projetos" style="position:relative;overflow:hidden;padding:clamp(60px,8vw,96px) 0 clamp(66px,8.6vw,108px);scroll-margin-top:24px;border-top:1px solid rgba(20,22,27,.1)">
+  <sc-if value="{{ showWatermarks }}" hint-placeholder-val="{{ true }}">
+    <div aria-hidden="true" style="position:absolute;top:40px;left:clamp(20px,3.4vw,56px);right:0;font:800 clamp(96px,15vw,232px)/0.8 Archivo,sans-serif;letter-spacing:-.05em;color:rgba(26,79,163,.06);white-space:nowrap;pointer-events:none;z-index:0">{{ t.projects.watermark }}</div>
+  </sc-if>
+  <div style="position:relative;z-index:1;max-width:1560px;margin:0 auto;padding:0 clamp(20px,3.4vw,56px)">
+    <div style="display:flex;align-items:baseline;justify-content:space-between;gap:24px;margin-bottom:26px">
+      <h2 style="margin:0;font:700 34px/1 Archivo,sans-serif;letter-spacing:-.02em"><span style="color:rgba(20,22,27,.28)">/</span>{{ t.projects.label }}</h2>
+      <a href="/projetos" style="display:inline-flex;align-items:center;gap:7px;color:#14161b;font:500 13px Inter,sans-serif;border-bottom:1px solid rgba(20,22,27,.2);padding-bottom:2px" style-hover="color:#1a4fa3;border-color:#1a4fa3">{{ t.projects.all }}<span aria-hidden="true" style="font-size:11px">↗</span></a>
+    </div>
+    <div style="display:flex;align-items:center;justify-content:space-between;gap:24px;flex-wrap:wrap;margin-bottom:28px">
+      <div style="display:flex;gap:8px">
+        <sc-for list="{{ filters }}" as="f" hint-placeholder-count="3">
+          <button onClick="{{ f.onClick }}" style="border:1px solid {{ f.border }};background:{{ f.bg }};color:{{ f.color }};font:500 12.5px Inter,sans-serif;padding:8px 15px;border-radius:999px;cursor:pointer">{{ f.name }}</button>
+        </sc-for>
+      </div>
+      <sc-if value="{{ showRails }}" hint-placeholder-val="{{ true }}">
+        <div data-provenance="machine" style="display:flex;align-items:center;gap:8px;font:400 9.5px 'JetBrains Mono',monospace;color:rgba(20,22,27,.4);letter-spacing:.08em;text-transform:uppercase"><span aria-hidden="true" style="width:20px;height:1px;background:rgba(20,22,27,.2)"></span>{{ t.projects.rail }}</div>
+      </sc-if>
+    </div>
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:26px">
+      <sc-for list="{{ visibleProjects }}" as="p" hint-placeholder-count="4">
+        <a href="{{ p.href }}" onMouseEnter="{{ p.onEnter }}" onMouseLeave="{{ p.onLeave }}" style="display:block;background:#fff;border:1px solid rgba(20,22,27,.12);border-radius:14px;overflow:hidden;color:#14161b" style-hover="border-color:rgba(20,22,27,.34)">
+          <div style="position:relative;aspect-ratio:16/10;background:#0d1015;padding:20px 22px;overflow:hidden">
+            <div style="display:flex;align-items:center;gap:8px">
+              <span aria-hidden="true" style="width:14px;height:1px;background:rgba(26,79,163,.9)"></span>
+              <span data-provenance="machine" style="font:400 9.5px 'JetBrains Mono',monospace;color:rgba(255,255,255,.42);letter-spacing:.07em">{{ p.file }}</span>
+            </div>
+            <div data-provenance="machine" style="margin-top:12px;font:400 11px/1.62 'JetBrains Mono',monospace;color:rgba(255,255,255,.72);white-space:pre;letter-spacing:-.005em">{{ p.code }}</div>
+            <div aria-hidden="true" style="position:absolute;left:0;right:0;bottom:0;height:64px;background:linear-gradient(180deg,rgba(13,16,21,0),#0d1015)"></div>
+            <span style="position:absolute;top:14px;right:14px;background:rgba(245,244,241,.94);color:#14161b;font:500 9px 'JetBrains Mono',monospace;letter-spacing:.1em;text-transform:uppercase;padding:5px 8px;border-radius:4px">{{ p.badge }}</span>
+            <span aria-hidden="true" style="position:absolute;right:16px;bottom:16px;width:42px;height:42px;border-radius:50%;background:#f5f4f1;color:#14161b;display:flex;align-items:center;justify-content:center;font-size:16px;transition:opacity .18s ease,transform .18s ease;opacity:{{ p.arrowOpacity }};transform:translateY({{ p.arrowShift }})">↗</span>
+          </div>
+          <div style="padding:20px 22px 18px">
+            <h3 style="margin:0 0 7px;font:600 20px/1.2 Archivo,sans-serif;letter-spacing:-.015em">{{ p.name }}</h3>
+            <p style="margin:0 0 15px;font:400 14px/1.5 Inter,sans-serif;color:rgba(20,22,27,.6);text-wrap:pretty">{{ p.desc }}</p>
+            <div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:16px">
+              <sc-for list="{{ p.stack }}" as="chip" hint-placeholder-count="3">
+                <span style="border:1px solid rgba(20,22,27,.14);border-radius:5px;padding:4px 8px;font:400 10px 'JetBrains Mono',monospace;color:rgba(20,22,27,.6);letter-spacing:.05em;text-transform:uppercase">{{ chip }}</span>
+              </sc-for>
+            </div>
+            <div style="display:flex;align-items:center;gap:7px;padding-top:14px;border-top:1px solid rgba(20,22,27,.09)">
+              <span aria-hidden="true" style="width:5px;height:5px;border-radius:50%;background:#1a4fa3"></span>
+              <span data-provenance="machine" style="font:400 10.5px 'JetBrains Mono',monospace;color:rgba(20,22,27,.5)">{{ p.updated }}</span>
+              <span style="flex:1"></span>
+              <span data-provenance="machine" style="font:400 10px 'JetBrains Mono',monospace;color:rgba(20,22,27,.32)">pushed_at</span>
+            </div>
+          </div>
+        </a>
+      </sc-for>
+    </div>
+    <p data-provenance="author" style="margin:22px 0 0;font:400 10.5px 'JetBrains Mono',monospace;color:rgba(20,22,27,.35);letter-spacing:.02em">{{ t.projects.note }}</p>
+  </div>
+</section>
+
+<section id="experiencia" style="position:relative;overflow:hidden;background:#0f1218;color:#f5f4f1;padding:clamp(60px,8vw,96px) 0 clamp(62px,8vw,100px);scroll-margin-top:24px">
+  <sc-if value="{{ showWatermarks }}" hint-placeholder-val="{{ true }}">
+    <div aria-hidden="true" style="position:absolute;top:40px;left:clamp(20px,3.4vw,56px);right:0;font:800 clamp(96px,15vw,232px)/0.8 Archivo,sans-serif;letter-spacing:-.05em;color:rgba(255,255,255,.06);white-space:nowrap;pointer-events:none;z-index:0">{{ t.exp.watermark }}</div>
+  </sc-if>
+  <div style="position:relative;z-index:1;max-width:1560px;margin:0 auto;padding:0 clamp(20px,3.4vw,56px)">
+    <div style="display:flex;align-items:baseline;justify-content:space-between;gap:24px;margin-bottom:18px">
+      <h2 style="margin:0;font:700 34px/1 Archivo,sans-serif;letter-spacing:-.02em"><span style="color:rgba(245,244,241,.32)">/</span>{{ t.exp.label }}</h2>
+      <span data-provenance="machine" style="font:500 13px 'JetBrains Mono',monospace;color:rgba(245,244,241,.7);letter-spacing:.02em">{{ t.exp.total }}</span>
+    </div>
+    <sc-if value="{{ showRails }}" hint-placeholder-val="{{ true }}">
+      <div data-provenance="machine" style="display:flex;align-items:center;gap:8px;margin-bottom:22px;font:400 9.5px 'JetBrains Mono',monospace;color:rgba(245,244,241,.4);letter-spacing:.08em;text-transform:uppercase"><span aria-hidden="true" style="width:20px;height:1px;background:rgba(245,244,241,.25)"></span>{{ t.exp.rail }}</div>
+    </sc-if>
+    <div style="display:flex;flex-direction:column">
+      <sc-for list="{{ experience }}" as="job" hint-placeholder-count="3">
+        <div style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:14px 24px;align-items:center;padding:26px 0;border-top:1px solid rgba(245,244,241,.14)">
+          <div>
+            <h3 style="margin:0 0 5px;font:600 23px/1.2 Archivo,sans-serif;letter-spacing:-.015em">{{ job.company }}</h3>
+            <p style="margin:0;font:400 14px/1.4 Inter,sans-serif;color:rgba(245,244,241,.58)">{{ job.role }}</p>
+          </div>
+          <div style="display:flex;align-items:center;gap:12px">
+            <sc-if value="{{ job.current }}" hint-placeholder-val="{{ false }}">
+              <span style="background:#1a4fa3;color:#fff;font:500 9.5px 'JetBrains Mono',monospace;letter-spacing:.1em;text-transform:uppercase;padding:5px 8px;border-radius:4px">{{ t.exp.nowTag }}</span>
+            </sc-if>
+            <span data-provenance="machine" style="font:400 12.5px 'JetBrains Mono',monospace;color:rgba(245,244,241,.72);white-space:nowrap">{{ job.range }}</span>
+            <span data-provenance="machine" style="font:400 12.5px 'JetBrains Mono',monospace;color:rgba(245,244,241,.4);white-space:nowrap;min-width:62px;text-align:right">{{ job.duration }}</span>
+          </div>
+        </div>
+      </sc-for>
+      <div style="border-top:1px solid rgba(245,244,241,.14)"></div>
+    </div>
+    <p data-provenance="author" style="margin:20px 0 0;font:400 10.5px 'JetBrains Mono',monospace;color:rgba(245,244,241,.32);letter-spacing:.02em">{{ t.exp.note }}</p>
+  </div>
+</section>
+
+<section style="position:relative;overflow:hidden;padding:clamp(84px,11vw,128px) 0 clamp(86px,11vw,132px);text-align:center">
+  <sc-if value="{{ showWatermarks }}" hint-placeholder-val="{{ true }}">
+    <div aria-hidden="true" style="position:absolute;top:56px;left:0;right:0;text-align:center;font:800 clamp(96px,15vw,232px)/0.8 Archivo,sans-serif;letter-spacing:-.05em;color:rgba(26,79,163,.06);white-space:nowrap;pointer-events:none;z-index:0">{{ t.cta.watermark }}</div>
+  </sc-if>
+  <div style="position:relative;z-index:1;max-width:1000px;margin:0 auto;padding:0 clamp(20px,3.4vw,56px)">
+    <h2 style="margin:0 0 32px;font:700 clamp(40px,5.4vw,76px)/1.02 Archivo,sans-serif;letter-spacing:-.035em;text-wrap:balance">{{ t.cta.title }}</h2>
+    <a href="{{ linkedinUrl }}" style="display:inline-flex;align-items:center;gap:9px;background:#14161b;color:#f5f4f1;font:500 15px Inter,sans-serif;padding:16px 26px;border-radius:999px" style-hover="background:#1a4fa3">{{ t.cta.button }}<span aria-hidden="true" style="font-size:12px">↗</span></a>
+    <p data-provenance="machine" style="margin:18px 0 0;font:400 12px 'JetBrains Mono',monospace;color:rgba(20,22,27,.45);letter-spacing:.02em">{{ t.cta.handle }}</p>
+  </div>
+</section>
+
+</main>
+
+<footer style="border-top:1px solid rgba(20,22,27,.12);background:#efedea;padding:clamp(40px,5vw,56px) 0 30px">
+  <div style="max-width:1560px;margin:0 auto;padding:0 clamp(20px,3.4vw,56px)">
+    <div style="display:flex;flex-wrap:wrap;gap:9px;padding-bottom:44px;border-bottom:1px solid rgba(20,22,27,.12)">
+      <sc-for list="{{ socials }}" as="s" hint-placeholder-count="4">
+        <a href="{{ s.url }}" style="display:flex;align-items:center;gap:9px;background:#fff;border:1px solid rgba(20,22,27,.12);border-radius:999px;padding:8px 15px 8px 9px;color:#14161b;font:500 13px Inter,sans-serif" style-hover="border-color:#1a4fa3;color:#1a4fa3">
+          <span aria-hidden="true" style="width:20px;height:20px;border:1px solid rgba(20,22,27,.2);border-radius:5px;display:flex;align-items:center;justify-content:center;font:500 8.5px 'JetBrains Mono',monospace;color:rgba(20,22,27,.55)">{{ s.tag }}</span>{{ s.name }}
+        </a>
+      </sc-for>
+    </div>
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr));gap:32px;padding:40px 0 8px">
+      <sc-for list="{{ sitemap }}" as="col" hint-placeholder-count="4">
+        <div>
+          <h3 style="margin:0 0 16px;font:400 9.5px 'JetBrains Mono',monospace;color:rgba(20,22,27,.42);letter-spacing:.13em;text-transform:uppercase">{{ col.title }}</h3>
+          <div style="display:flex;flex-direction:column;gap:11px">
+            <sc-for list="{{ col.links }}" as="l" hint-placeholder-count="4">
+              <a href="{{ l.href }}" style="color:#14161b;font:500 15px Inter,sans-serif;letter-spacing:-.005em" style-hover="color:#1a4fa3">{{ l.name }}</a>
+            </sc-for>
+          </div>
+        </div>
+      </sc-for>
+    </div>
+  </div>
+</footer>
+
+<sc-if value="{{ showChat }}" hint-placeholder-val="{{ true }}">
+  <div style="position:fixed;right:clamp(14px,2vw,26px);bottom:clamp(14px,2vw,26px);z-index:40;display:flex;flex-direction:column;align-items:flex-end;gap:12px">
+    <sc-if value="{{ chatOpen }}" hint-placeholder-val="{{ false }}">
+      <div role="dialog" aria-label="Chat" style="width:min(352px,calc(100vw - 34px));background:#fff;border:1px solid rgba(20,22,27,.14);border-radius:16px;box-shadow:0 24px 60px rgba(20,22,27,.16);overflow:hidden">
+        <div style="display:flex;align-items:center;gap:10px;padding:15px 16px;border-bottom:1px solid rgba(20,22,27,.1)">
+          <span aria-hidden="true" style="width:7px;height:7px;border-radius:50%;background:{{ chatDot }}"></span>
+          <span data-provenance="machine" style="font:500 10.5px 'JetBrains Mono',monospace;color:rgba(20,22,27,.55);letter-spacing:.09em;text-transform:uppercase">{{ chatStateLabel }}</span>
+          <span style="flex:1"></span>
+          <button onClick="{{ toggleChat }}" aria-label="Fechar" style="background:none;border:none;cursor:pointer;font-size:15px;color:rgba(20,22,27,.5);padding:2px 4px">✕</button>
+        </div>
+        <div style="padding:16px;display:flex;flex-direction:column;gap:12px;max-height:300px;overflow-y:auto">
+          <sc-for list="{{ messages }}" as="m" hint-placeholder-count="2">
+            <div style="align-self:{{ m.align }};max-width:86%;background:{{ m.bg }};color:{{ m.color }};border:1px solid {{ m.border }};border-radius:12px;padding:10px 13px;font:400 13.5px/1.5 Inter,sans-serif;text-wrap:pretty">{{ m.text }}</div>
+          </sc-for>
+        </div>
+        <div style="display:flex;gap:8px;padding:12px 14px;border-top:1px solid rgba(20,22,27,.1)">
+          <input value="{{ draft }}" onChange="{{ onDraft }}" onKeyDown="{{ onKey }}" placeholder="{{ t.chat.placeholder }}" style="flex:1;border:1px solid rgba(20,22,27,.16);border-radius:9px;padding:10px 12px;font:400 13.5px Inter,sans-serif;color:#14161b;outline:none"></input>
+          <button onClick="{{ send }}" style="background:#14161b;color:#f5f4f1;border:none;border-radius:9px;padding:10px 14px;font:500 13px Inter,sans-serif;cursor:pointer">{{ t.chat.send }}</button>
+        </div>
+        <p style="margin:0;padding:0 16px 14px;font:400 10px/1.45 'JetBrains Mono',monospace;color:rgba(20,22,27,.4)">{{ t.chat.disclaimer }}</p>
+      </div>
+    </sc-if>
+    <button onClick="{{ toggleChat }}" style="display:flex;align-items:center;gap:9px;background:#14161b;color:#f5f4f1;border:none;border-radius:999px;padding:14px 20px;font:500 13.5px Inter,sans-serif;cursor:pointer;box-shadow:0 10px 30px rgba(20,22,27,.22)" style-hover="background:#1a4fa3">
+      <span aria-hidden="true" style="width:7px;height:7px;border-radius:50%;background:#7aa6e6"></span>{{ t.chat.fab }}
+    </button>
+  </div>
+</sc-if>
+
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props="{&quot;locale&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;pt&quot;,&quot;en&quot;],&quot;default&quot;:&quot;pt&quot;,&quot;tsType&quot;:&quot;'pt' | 'en'&quot;,&quot;section&quot;:&quot;Conteúdo&quot;},&quot;showWatermarks&quot;:{&quot;editor&quot;:&quot;boolean&quot;,&quot;default&quot;:true,&quot;tsType&quot;:&quot;boolean&quot;,&quot;section&quot;:&quot;Design system&quot;},&quot;showRails&quot;:{&quot;editor&quot;:&quot;boolean&quot;,&quot;default&quot;:true,&quot;tsType&quot;:&quot;boolean&quot;,&quot;section&quot;:&quot;Design system&quot;},&quot;showChat&quot;:{&quot;editor&quot;:&quot;boolean&quot;,&quot;default&quot;:true,&quot;tsType&quot;:&quot;boolean&quot;,&quot;section&quot;:&quot;Componentes&quot;}}">
+class Component extends DCLogic {
+  state = { locale: null, filter: 'all', hover: null, chatOpen: false, chatState: 'idle', draft: '', messages: null };
+
+  strings = {
+    pt: {
+      skip: 'Saltar para o conteúdo',
+      totalShort: '4a7m',
+      nav: { about: 'Sobre', projects: 'Projetos', experience: 'Experiência', colophon: 'Este site', contact: 'Contacto' },
+      hero: {
+        line: 'Mantenho aplicações de pé e construo as ferramentas pequenas que faltam por perto.',
+        cta: 'Ver projetos',
+        provenance: 'retrato: fotografia original, torso estendido por IA'
+      },
+      about: {
+        label: 'SOBRE', watermark: 'SOBRE', more: 'Ver mais sobre mim',
+        p1: 'Trabalho em suporte e desenvolvimento de aplicações — o sítio onde o software encontra as pessoas que dependem dele. Diagnosticar o que falhou, corrigir, e evitar que volte a acontecer.',
+        p2: 'Construo ferramentas pequenas e específicas: APIs, monitorização, automações que poupam horas repetidas. Prefiro sistemas que se explicam a sistemas que impressionam.',
+        p3: 'Este site não é uma página estática. Lê-se a si próprio: projetos, horas e atividade vêm de APIs, não de texto que escrevi há seis meses.'
+      },
+      now: { title: 'AGORA', rail: 'fonte · spotify · wakatime · strava', updated: '⟳ há 4 min' },
+      nowRows: [
+        { label: 'a ouvir', source: 'spotify', value: 'Bicep — Glue', meta: 'álbum Bicep · 3:42 / 6:28' },
+        { label: 'esta semana', source: 'wakatime', value: '14h 22m', meta: 'TypeScript 62% · Go 21% · SQL 11%' },
+        { label: 'última atividade', source: 'strava', value: 'Corrida 8,4 km', meta: 'há 2 dias · 41:07 · 4:53 /km' }
+      ],
+      projects: {
+        label: 'PROJETOS', watermark: 'PROJETOS', all: 'Ver todos', rail: 'fonte · github api',
+        note: 'dados de exemplo · a grelha é preenchida pela base de dados',
+        filters: [['all', 'Todos'], ['done', 'Feitos'], ['wip', 'A explorar']]
+      },
+      exp: {
+        label: 'EXPERIÊNCIA', watermark: 'EXPERIÊNCIA', rail: 'fonte · calculado a partir das datas',
+        total: 'total 4a 7m', nowTag: 'Agora',
+        note: 'dados de exemplo · as entradas vêm da base de dados'
+      },
+      cta: { watermark: 'CONTACTO', title: 'Tens um sistema que precisa de quem o mantenha?', button: 'Falar comigo', handle: 'linkedin.com/in/davidcardoso' },
+      chat: { fab: 'Perguntar sobre mim', placeholder: 'Escreve a tua pergunta…', send: 'Enviar', disclaimer: 'Respostas geradas por IA. Podem estar erradas — confirma o que for importante.' },
+      chatStates: { idle: 'assistente ia · pronto', thinking: 'a pensar…', error: 'erro · fallback ativo', offline: 'offline' },
+      chatSeed: 'Olá. Pergunta-me sobre a stack do David, os projetos ou o percurso — respondo com base no conteúdo deste site.',
+      chatFallback: 'O modelo não respondeu. Enquanto isso: os projetos estão em /projetos e o percurso completo em /sobre. Para falar com o David, LinkedIn.',
+      sitemap: [
+        { title: 'Landing', links: [['Sobre', '#sobre'], ['Projetos', '#projetos'], ['Experiência', '#experiencia'], ['Contacto', '#contacto']] },
+        { title: 'Páginas', links: [['Sobre mim', '/sobre'], ['Todos os projetos', '/projetos'], ['Este site', '/este-site']] },
+        { title: 'Fontes de dados', links: [['GitHub', 'https://github.com'], ['Spotify', 'https://spotify.com'], ['WakaTime', 'https://wakatime.com'], ['Strava', 'https://strava.com']] },
+        { title: 'Idioma', links: [['Português', '/'], ['English', '/en']] }
+      ]
+    },
+    en: {
+      skip: 'Skip to content',
+      totalShort: '4y7m',
+      nav: { about: 'About', projects: 'Projects', experience: 'Experience', colophon: 'This site', contact: 'Contact' },
+      hero: {
+        line: 'I keep applications running and build the small tools missing around them.',
+        cta: 'See projects',
+        provenance: 'portrait: original photograph, torso extended by AI'
+      },
+      about: {
+        label: 'ABOUT', watermark: 'ABOUT', more: 'More about me',
+        p1: 'I work in application support and development — where software meets the people who depend on it. Diagnose what broke, fix it, then stop it happening again.',
+        p2: 'I build small, specific tools: APIs, monitoring, automations that save repeated hours. I prefer systems that explain themselves to systems that impress.',
+        p3: 'This site is not a static page. It reads itself: projects, hours and activity come from APIs, not from copy I wrote six months ago.'
+      },
+      now: { title: 'NOW', rail: 'source · spotify · wakatime · strava', updated: '⟳ 4 min ago' },
+      nowRows: [
+        { label: 'now playing', source: 'spotify', value: 'Bicep — Glue', meta: 'album Bicep · 3:42 / 6:28' },
+        { label: 'this week', source: 'wakatime', value: '14h 22m', meta: 'TypeScript 62% · Go 21% · SQL 11%' },
+        { label: 'last activity', source: 'strava', value: 'Run 8.4 km', meta: '2 days ago · 41:07 · 4:53 /km' }
+      ],
+      projects: {
+        label: 'PROJECTS', watermark: 'PROJECTS', all: 'View all', rail: 'source · github api',
+        note: 'example data · the grid is populated from the database',
+        filters: [['all', 'All'], ['done', 'Shipped'], ['wip', 'Exploring']]
+      },
+      exp: {
+        label: 'EXPERIENCE', watermark: 'EXPERIENCE', rail: 'source · computed from dates',
+        total: 'total 4y 7m', nowTag: 'Now',
+        note: 'example data · entries come from the database'
+      },
+      cta: { watermark: 'CONTACT', title: 'Got a system that needs someone to keep it alive?', button: 'Talk to me', handle: 'linkedin.com/in/davidcardoso' },
+      chat: { fab: 'Ask about me', placeholder: 'Type your question…', send: 'Send', disclaimer: 'AI-generated answers. They can be wrong — verify anything that matters.' },
+      chatStates: { idle: 'ai assistant · ready', thinking: 'thinking…', error: 'error · fallback active', offline: 'offline' },
+      chatSeed: 'Hi. Ask me about David\u2019s stack, his projects or his track record — I answer from this site\u2019s content.',
+      chatFallback: 'The model did not answer. Meanwhile: projects live at /projects and the full track record at /about. To reach David, LinkedIn.',
+      sitemap: [
+        { title: 'Landing', links: [['About', '#sobre'], ['Projects', '#projetos'], ['Experience', '#experiencia'], ['Contact', '#contacto']] },
+        { title: 'Pages', links: [['About me', '/en/about'], ['All projects', '/en/projects'], ['This site', '/en/colophon']] },
+        { title: 'Data sources', links: [['GitHub', 'https://github.com'], ['Spotify', 'https://spotify.com'], ['WakaTime', 'https://wakatime.com'], ['Strava', 'https://strava.com']] },
+        { title: 'Language', links: [['Português', '/'], ['English', '/en']] }
+      ]
+    }
+  };
+
+  projectData = [
+    {
+      id: 'azulejo-api', name: 'azulejo-api', cat: 'done', file: 'handlers/tiles.go',
+      stack: ['Go', 'PostgreSQL', 'Docker'],
+      desc: { pt: 'API REST que cataloga padrões de azulejo português por região e século.', en: 'REST API cataloguing Portuguese tile patterns by region and century.' },
+      updated: { pt: 'atualizado há 3 dias', en: 'updated 3 days ago' },
+      code: 'func (h *Handler) ByRegion(w http.ResponseWriter, r *http.Request) {\n    region := chi.URLParam(r, "region")\n    tiles, err := h.store.TilesByRegion(r.Context(), region)\n    if err != nil {\n        respond(w, 500, errorf("tiles: %v", err))\n        return\n    }\n    respond(w, 200, tiles)\n}'
+    },
+    {
+      id: 'sentinel', name: 'sentinel', cat: 'done', file: 'sentinel/probe.py',
+      stack: ['Python', 'FastAPI', 'Prometheus'],
+      desc: { pt: 'Monitor de disponibilidade dos serviços internos, com alertas no Slack.', en: 'Uptime monitor for internal services, with Slack alerting.' },
+      updated: { pt: 'atualizado há 6 dias', en: 'updated 6 days ago' },
+      code: 'async def probe(target: Target) -> Result:\n    started = time.monotonic()\n    try:\n        async with session.get(target.url, timeout=5) as r:\n            ok = r.status < 400\n    except asyncio.TimeoutError:\n        return Result(target, state="fault", ms=None)\n    return Result(target, state="live" if ok else "stale",\n                  ms=(time.monotonic() - started) * 1000)'
+    },
+    {
+      id: 'ledger-sync', name: 'ledger-sync', cat: 'wip', file: 'sql/unmatched.sql',
+      stack: ['TypeScript', 'Node', 'Postgres'],
+      desc: { pt: 'Reconciliação diária de movimentos entre o ERP e o extrato bancário.', en: 'Daily reconciliation of entries between the ERP and the bank statement.' },
+      updated: { pt: 'atualizado há 12 dias', en: 'updated 12 days ago' },
+      code: 'select l.id, l.amount_cents, l.booked_at\nfrom ledger_entry l\nleft join bank_tx b\n  on b.amount_cents = l.amount_cents\n and b.value_date between l.booked_at - 2\n                      and l.booked_at + 2\nwhere b.id is null\norder by l.booked_at desc;'
+    },
+    {
+      id: 'cardosos', name: 'cardosos', cat: 'wip', file: 'src/i18n/routing.ts',
+      stack: ['Next.js', 'next-intl', 'Hetzner'],
+      desc: { pt: 'Este site. Uma landing que se atualiza a partir das APIs que uso todos os dias.', en: 'This site. A landing page that updates itself from the APIs I use every day.' },
+      updated: { pt: 'atualizado hoje', en: 'updated today' },
+      code: 'export const routing = defineRouting({\n  locales: ["pt", "en"],\n  defaultLocale: "pt",\n  localePrefix: "as-needed",\n  pathnames: {\n    "/projetos": { pt: "/projetos", en: "/projects" },\n  },\n});'
+    }
+  ];
+
+  expData = [
+    { company: 'Sistemas Atlântico', role: { pt: 'Application Support & Development', en: 'Application Support & Development' }, range: { pt: 'Mar 2024 — Agora', en: 'Mar 2024 — Now' }, duration: { pt: '2a 5m', en: '2y 5m' }, current: true },
+    { company: 'Norvia IT Services', role: { pt: 'Analista de Suporte Técnico', en: 'Technical Support Analyst' }, range: { pt: 'Set 2022 — Fev 2024', en: 'Sep 2022 — Feb 2024' }, duration: { pt: '1a 6m', en: '1y 6m' }, current: false },
+    { company: 'Datalis', role: { pt: 'Service Desk', en: 'Service Desk' }, range: { pt: 'Jan 2022 — Ago 2022', en: 'Jan 2022 — Aug 2022' }, duration: { pt: '8m', en: '8m' }, current: false }
+  ];
+
+  loc() { return this.state.locale || this.props.locale || 'pt'; }
+
+  setLocale = (l) => this.setState({ locale: l, messages: null });
+
+  toggleChat = () => this.setState((s) => ({ chatOpen: !s.chatOpen }));
+
+  send = () => {
+    const t = this.strings[this.loc()];
+    const text = (this.state.draft || '').trim();
+    if (!text) return;
+    const asked = (this.state.messages || [{ from: 'ai', text: t.chatSeed }]).concat([{ from: 'me', text }]);
+    this.setState({ messages: asked, draft: '', chatState: 'thinking' });
+    clearTimeout(this._timer);
+    this._timer = setTimeout(() => {
+      this.setState((s) => ({ chatState: 'error', messages: (s.messages || []).concat([{ from: 'ai', text: t.chatFallback }]) }));
+    }, 1100);
+  };
+
+  componentWillUnmount() { clearTimeout(this._timer); }
+
+  renderVals() {
+    const loc = this.loc();
+    const t = this.strings[loc];
+    const showRails = this.props.showRails !== false;
+    const badges = { pt: { done: 'Feito', wip: 'A explorar' }, en: { done: 'Shipped', wip: 'Exploring' } }[loc];
+
+    const projects = this.projectData
+      .filter((p) => this.state.filter === 'all' || p.cat === this.state.filter)
+      .map((p) => ({
+        id: p.id, name: p.name, file: p.file, code: p.code, stack: p.stack,
+        desc: p.desc[loc], updated: p.updated[loc], badge: badges[p.cat],
+        href: loc === 'pt' ? '/projetos/' + p.id : '/en/projects/' + p.id,
+        arrowOpacity: this.state.hover === p.id ? 1 : 0,
+        arrowShift: this.state.hover === p.id ? '0px' : '6px',
+        onEnter: () => this.setState({ hover: p.id }),
+        onLeave: () => this.setState({ hover: null })
+      }));
+
+    const filters = t.projects.filters.map(([key, name]) => ({
+      key, name,
+      bg: this.state.filter === key ? '#14161b' : 'transparent',
+      color: this.state.filter === key ? '#f5f4f1' : 'rgba(20,22,27,.7)',
+      border: this.state.filter === key ? '#14161b' : 'rgba(20,22,27,.18)',
+      onClick: () => this.setState({ filter: key })
+    }));
+
+    const msgs = (this.state.messages || [{ from: 'ai', text: t.chatSeed }]).map((m) => ({
+      text: m.text,
+      align: m.from === 'me' ? 'flex-end' : 'flex-start',
+      bg: m.from === 'me' ? '#14161b' : '#f5f4f1',
+      color: m.from === 'me' ? '#f5f4f1' : '#14161b',
+      border: m.from === 'me' ? '#14161b' : 'rgba(20,22,27,.12)'
+    }));
+
+    return {
+      t: Object.assign({}, t, { totalShort: t.totalShort }),
+      showWatermarks: this.props.showWatermarks !== false,
+      showRails,
+      showChat: this.props.showChat !== false,
+      linkedinUrl: 'https://www.linkedin.com/in/davidcardoso',
+      ptColor: loc === 'pt' ? '#14161b' : 'rgba(20,22,27,.42)',
+      enColor: loc === 'en' ? '#14161b' : 'rgba(20,22,27,.42)',
+      setPt: () => this.setLocale('pt'),
+      setEn: () => this.setLocale('en'),
+      socials: [
+        { tag: 'gh', name: 'GitHub', url: 'https://github.com' },
+        { tag: 'in', name: 'LinkedIn', url: 'https://www.linkedin.com/in/davidcardoso' },
+        { tag: 'sp', name: 'Spotify', url: 'https://spotify.com' },
+        { tag: 'st', name: 'Strava', url: 'https://strava.com' }
+      ],
+      nowRows: t.nowRows,
+      sitemap: t.sitemap.map((c) => ({ title: c.title, links: c.links.map(([name, href]) => ({ name, href })) })),
+      visibleProjects: projects,
+      filters,
+      experience: this.expData.map((j) => ({ company: j.company, role: j.role[loc], range: j.range[loc], duration: j.duration[loc], current: j.current })),
+      chatOpen: this.state.chatOpen,
+      chatDot: { idle: '#1a4fa3', thinking: '#c68a12', error: '#b4402f', offline: 'rgba(20,22,27,.35)' }[this.state.chatState],
+      chatStateLabel: t.chatStates[this.state.chatState],
+      messages: msgs,
+      draft: this.state.draft,
+      onDraft: (e) => this.setState({ draft: e.target.value }),
+      onKey: (e) => { if (e.key === 'Enter') this.send(); },
+      send: this.send,
+      toggleChat: this.toggleChat
+    };
+  }
+}
+</script>
+</body>
+</html>
