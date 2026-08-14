@@ -8,15 +8,20 @@
   --color-nightfall: #0f1218;
   --color-codeblock: #0d1015;
 
-  /* tinta */
+  /* tinta
+     Os valores de opacidade são mais escuros do que os do mockup (que usava .62/.42/.28):
+     a verificação com o Lighthouse mostrou que o texto mono pequeno a .42 e .28 ficava em
+     2.7:1 e 1.9:1 sobre branco, muito abaixo do mínimo de 4.5:1 do WCAG AA. Estes valores
+     são o ponto mais claro que ainda passa nos três fundos (branco, bege, bege-escuro),
+     mantendo a hierarquia de três níveis do desenho original. */
   --color-ink: #14161b;
-  --color-ink-soft: rgba(20, 22, 27, 0.62);
-  --color-ink-faint: rgba(20, 22, 27, 0.42);
-  --color-ink-ghost: rgba(20, 22, 27, 0.28);
+  --color-ink-soft: rgba(20, 22, 27, 0.72);
+  --color-ink-faint: rgba(20, 22, 27, 0.64);
+  --color-ink-ghost: rgba(20, 22, 27, 0.6);
 
-  /* tinta sobre fundo escuro */
-  --color-paper-soft: rgba(245, 244, 241, 0.58);
-  --color-paper-faint: rgba(245, 244, 241, 0.4);
+  /* tinta sobre fundo escuro — mesma correção de contraste */
+  --color-paper-soft: rgba(245, 244, 241, 0.72);
+  --color-paper-faint: rgba(245, 244, 241, 0.58);
 
   /* acento */
   --color-accent: #1a4fa3;

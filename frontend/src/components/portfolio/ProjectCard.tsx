@@ -22,7 +22,7 @@ export function ProjectCard({ project, badges }: ProjectCardProps) {
         <div className="relative aspect-[16/10] overflow-hidden bg-codeblock px-[22px] py-5">
           <div className="flex items-center gap-2">
             <span aria-hidden="true" className="h-px w-3.5 bg-accent/90" />
-            <span className="font-mono text-[9.5px] tracking-[0.07em] text-white/[0.42]">{editorial.file}</span>
+            <span className="font-mono text-[9.5px] tracking-[0.07em] text-white/[0.6]">{editorial.file}</span>
           </div>
           <pre className="mt-3 whitespace-pre font-mono text-mono-code text-white/[0.72]">{editorial.code}</pre>
           <div

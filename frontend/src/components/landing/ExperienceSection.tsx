@@ -48,7 +48,7 @@ export function ExperienceSection() {
         <div className="border-t border-hairline-dark" />
       </div>
 
-      <p className="mt-5 font-mono text-mono-data tracking-[0.02em] text-paper/[0.32]">{t.exp.note}</p>
+      <p className="mt-5 font-mono text-mono-data tracking-[0.02em] text-paper-faint">{t.exp.note}</p>
     </SectionShell>
   );
 }
