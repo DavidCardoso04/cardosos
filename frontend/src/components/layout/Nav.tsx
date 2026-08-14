@@ -1,3 +1,66 @@
+"use client";
+
+import { useLocale } from "@/lib/i18n/LocaleProvider";
+import { LINKEDIN_URL } from "@/lib/data/socials";
+
 export function Nav() {
-  return <nav />;
+  const { locale, setLocale, t } = useLocale();
+
+  return (
+    <>
+      <a
+        href="#conteudo"
+        className="absolute left-[-9999px] top-2 z-[99] rounded-md bg-ink px-4 py-2.5 font-body text-[12px] font-medium text-paper focus:left-4"
+      >
+        {t.skip}
+      </a>
+
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-x-0 top-0 z-[1] h-[180px] bg-gradient-to-b from-ink/[0.09] to-transparent"
+      />
+
+      <nav className="relative z-[3] mx-auto flex max-w-[1560px] flex-wrap items-center gap-x-7 gap-y-3.5 px-[clamp(20px,3.4vw,56px)] pt-[22px]">
+        <div className="flex items-center gap-0.5 font-mono text-[11px] font-medium leading-none">
+          <button
+            type="button"
+            onClick={() => setLocale("pt")}
+            className={`cursor-pointer px-1.5 py-1 tracking-[0.06em] ${locale === "pt" ? "text-ink" : "text-ink-faint"}`}
+          >
+            PT
+          </button>
+          <span className="text-ink-ghost">|</span>
+          <button
+            type="button"
+            onClick={() => setLocale("en")}
+            className={`cursor-pointer px-1.5 py-1 tracking-[0.06em] ${locale === "en" ? "text-ink" : "text-ink-faint"}`}
+          >
+            EN
+          </button>
+        </div>
+
+        <div className="flex-1" />
+
+        <div className="flex flex-wrap items-center gap-x-[clamp(16px,2vw,30px)] gap-y-3">
+          <a href="/#sobre" className="font-body text-nav font-medium text-ink hover:text-accent">
+            {t.nav.about}
+          </a>
+          <a href="/#projetos" className="font-body text-nav font-medium text-ink hover:text-accent">
+            {t.nav.projects}
+          </a>
+          <a href="/#experiencia" className="font-body text-nav font-medium text-ink hover:text-accent">
+            {t.nav.experience}
+          </a>
+          <span aria-hidden="true" className="h-4 w-px bg-hairline-strong" />
+          <a
+            href={LINKEDIN_URL}
+            className="flex items-center gap-2 rounded-pill bg-ink px-[18px] py-[11px] font-body text-[13px] font-medium text-paper hover:bg-accent"
+          >
+            {t.nav.contact}
+            <span aria-hidden="true" className="text-[11px]">↗</span>
+          </a>
+        </div>
+      </nav>
+    </>
+  );
 }
