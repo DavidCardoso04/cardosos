@@ -9,12 +9,18 @@
 - [x] Tarefa 3 — Nav e Footer (`9014b2a`)
 - [x] Tarefa 4 — Hero (`848e993`)
 - [x] Tarefa 5 — Secção Sobre + cartão AGORA (`d944fbb`)
-- [ ] **Tarefa 6 — Secção Projetos (dados editoriais, cartão, filtros) ← continuar aqui**
-- [ ] Tarefa 7 — Secção Experiência
-- [ ] Tarefa 8 — Secção Stack
-- [ ] Tarefa 9 — Secção CTA final
-- [ ] Tarefa 10 — ChatDock
-- [ ] Tarefa 11 — Adaptar /projetos e /projetos/[slug] + verificação final
+- [x] Tarefa 6 — Secção Projetos (`c73b704`)
+- [x] Tarefa 7 — Secção Experiência (`00339fb`)
+- [x] Tarefa 8 — Secção Stack (`7146bdd`)
+- [x] Tarefa 9 — Secção CTA final (`7713eb5`)
+- [x] Tarefa 10 — ChatDock (`125ed00`)
+- [x] Tarefa 11 — Páginas de projetos + verificação final (`a078502` + fix de contraste `20b8942`)
+
+**Redesign completo.** Lighthouse em produção: Performance 95, Accessibility 100, zero falhas de acessibilidade.
+
+Dois achados reais durante a execução, ambos corrigidos:
+1. **Durações da experiência contavam menos um mês.** `end` é o primeiro dia do último mês trabalhado, por isso a contagem tem de ser inclusiva nos dois extremos (Jan 2022 a Ago 2022 são 8 meses, não 7). Corrigido em `monthsBetween`.
+2. **A paleta do mockup falhava o contraste WCAG AA em 27 elementos.** Todo o texto mono pequeno esbatido (`.62`/`.42`/`.28` de opacidade da tinta) ficava entre 1.9:1 e 2.7:1, muito abaixo do mínimo de 4.5:1. Os tokens foram escurecidos para `.72`/`.64`/`.60`, mantendo a hierarquia de três níveis. Foi a decisão certa por a paleta ser nossa e alterável — ao contrário da Semana 3, em que os valores vinham fixos do Documento de Design e a falha teve de ficar.
 
 **Objetivo:** Substituir o front-end atual pelo desenho do mockup `CardosOS Landing.dc (3).html` — nova paleta, nova tipografia, nova estrutura de landing — mantendo intactos o contrato de API (`lib/api/`) e o back-end.
 
