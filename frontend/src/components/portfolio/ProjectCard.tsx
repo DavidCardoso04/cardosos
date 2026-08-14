@@ -1,22 +1,80 @@
+"use client";
+
 import Link from "next/link";
 import type { ProjectSummary } from "@/lib/api/types";
+import { editorialFor } from "@/lib/data/projectEditorial";
 import { LanguageBar } from "./LanguageBar";
 
-export function ProjectCard({ project }: { project: ProjectSummary }) {
+type ProjectCardProps = {
+  project: ProjectSummary;
+  badges: { done: string; wip: string };
+};
+
+export function ProjectCard({ project, badges }: ProjectCardProps) {
+  const editorial = editorialFor(project.slug);
+
   return (
     <Link
       href={`/projetos/${project.slug}`}
-      className="flex flex-col gap-3 rounded-lg border border-hairline bg-surface p-5 transition-colors hover:border-azulejo focus-visible:outline focus-visible:outline-2 focus-visible:outline-azulejo"
+      className="group block overflow-hidden rounded-card border border-hairline bg-surface text-ink hover:border-ink/[0.34] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
     >
-      <h3 className="font-display text-display-md text-ink">{project.name}</h3>
-      {project.description && (
-        <p className="line-clamp-2 text-body-sm text-ink-soft">{project.description}</p>
+      {editorial && (
+        <div className="relative aspect-[16/10] overflow-hidden bg-codeblock px-[22px] py-5">
+          <div className="flex items-center gap-2">
+            <span aria-hidden="true" className="h-px w-3.5 bg-accent/90" />
+            <span className="font-mono text-[9.5px] tracking-[0.07em] text-white/[0.42]">{editorial.file}</span>
+          </div>
+          <pre className="mt-3 whitespace-pre font-mono text-mono-code text-white/[0.72]">{editorial.code}</pre>
+          <div
+            aria-hidden="true"
+            className="absolute inset-x-0 bottom-0 h-16 bg-gradient-to-b from-transparent to-codeblock"
+          />
+          <span className="absolute right-3.5 top-3.5 rounded-chip bg-paper/[0.94] px-2 py-[5px] font-mono text-[9px] font-medium uppercase tracking-[0.1em] text-ink">
+            {badges[editorial.category]}
+          </span>
+          <span
+            aria-hidden="true"
+            className="absolute bottom-4 right-4 flex h-[42px] w-[42px] translate-y-1.5 items-center justify-center rounded-full bg-paper text-base text-ink opacity-0 transition-all duration-200 group-hover:translate-y-0 group-hover:opacity-100"
+          >
+            ↗
+          </span>
+        </div>
       )}
-      <LanguageBar languages={project.languages} />
-      <p className="font-mono text-mono-data text-ink-faint">
-        ★ {project.stars} ⑂ {project.forks}
-        {project.pushedAt && <> · {new Date(project.pushedAt).toLocaleDateString("pt-PT")}</>}
-      </p>
+
+      <div className="px-[22px] pb-[18px] pt-5">
+        <h3 className="mb-[7px] font-display text-card-title">{project.name}</h3>
+        {project.description && (
+          <p className="mb-[15px] font-body text-[14px] leading-[1.5] text-ink-soft text-pretty">
+            {project.description}
+          </p>
+        )}
+
+        <div className="mb-4 flex flex-wrap gap-1.5">
+          {project.languages.slice(0, 3).map((language) => (
+            <span
+              key={language.name}
+              className="rounded-chip border border-hairline px-2 py-1 font-mono text-[10px] uppercase tracking-[0.05em] text-ink-soft"
+            >
+              {language.name}
+            </span>
+          ))}
+        </div>
+
+        <LanguageBar languages={project.languages} />
+
+        <div className="mt-4 flex items-center gap-[7px] border-t border-hairline pt-3.5">
+          <span aria-hidden="true" className="h-[5px] w-[5px] rounded-full bg-accent" />
+          <span className="font-mono text-mono-data text-ink-soft">
+            ★ {project.stars} · ⑂ {project.forks}
+          </span>
+          <span className="flex-1" />
+          {project.pushedAt && (
+            <span className="font-mono text-[10px] text-ink-ghost">
+              {new Date(project.pushedAt).toLocaleDateString("pt-PT")}
+            </span>
+          )}
+        </div>
+      </div>
     </Link>
   );
 }

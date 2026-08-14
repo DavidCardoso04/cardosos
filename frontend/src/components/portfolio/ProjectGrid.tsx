@@ -1,15 +1,21 @@
 import type { ProjectSummary } from "@/lib/api/types";
 import { ProjectCard } from "./ProjectCard";
 
-export function ProjectGrid({ projects }: { projects: ProjectSummary[] }) {
+type ProjectGridProps = {
+  projects: ProjectSummary[];
+  emptyLabel: string;
+  badges: { done: string; wip: string };
+};
+
+export function ProjectGrid({ projects, emptyLabel, badges }: ProjectGridProps) {
   if (projects.length === 0) {
-    return <p className="text-ink-soft">Sem projetos visíveis ainda.</p>;
+    return <p className="font-body text-ink-soft">{emptyLabel}</p>;
   }
 
   return (
-    <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
+    <div className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,340px),1fr))] gap-[26px]">
       {projects.map((project) => (
-        <ProjectCard key={project.slug} project={project} />
+        <ProjectCard key={project.slug} project={project} badges={badges} />
       ))}
     </div>
   );

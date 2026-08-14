@@ -1095,10 +1095,12 @@ git commit -m "feat: secção Sobre com cartão AGORA"
 - Modificar: `frontend/src/components/portfolio/ProjectGrid.tsx` (reescrita completa)
 - Criar: `frontend/src/components/landing/ProjectsSection.tsx`
 - Modificar: `frontend/src/app/page.tsx`
+- Criar: `frontend/src/components/portfolio/ProjectsIndex.tsx` (**divergência encontrada na execução:** estava agendado para a Tarefa 11, mas mudar a assinatura de `ProjectGrid` parte a compilação de `app/projetos/page.tsx` de imediato — tem de vir junto com a mudança de assinatura, não três tarefas depois)
+- Modificar: `frontend/src/app/projetos/page.tsx` (mesma razão)
 
 **Interfaces:**
 - Consome: `getProjects()` (Semana 3, intocado), `ProjectSummary` (Semana 3, intocado), `useLocale()` (Tarefa 2), `SectionShell`/`SourceRail` (Tarefa 5).
-- Produz: `ProjectGrid` com a assinatura `{ projects: ProjectSummary[]; emptyLabel: string; badges: { done: string; wip: string } }`, reutilizado pela Tarefa 11 em `/projetos`.
+- Produz: `ProjectGrid` com a assinatura `{ projects: ProjectSummary[]; emptyLabel: string; badges: { done: string; wip: string } }`, usado pela landing e por `/projetos`.
 
 - [ ] **Passo 1: Criar os dados editoriais por projeto**
 
@@ -1869,10 +1871,9 @@ git commit -m "feat: interface do chat com fallback até haver modelo ligado"
 ### Tarefa 11: Adaptar `/projetos` e `/projetos/[slug]` + verificação final
 
 **Ficheiros:**
-- Modificar: `frontend/src/app/projetos/page.tsx`
 - Modificar: `frontend/src/app/projetos/[slug]/page.tsx`
-- Criar: `frontend/src/components/portfolio/ProjectsIndex.tsx`
 - Modificar: `README.md`
+- (`ProjectsIndex.tsx` e `app/projetos/page.tsx` já foram feitos na Tarefa 6 — ver a nota de divergência lá. Saltar os Passos 1 e 2 abaixo.)
 
 **Interfaces:**
 - Consome: tudo das Tarefas 1-10.
