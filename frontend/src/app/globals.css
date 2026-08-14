@@ -1,145 +1,115 @@
 @import "tailwindcss";
 
 @theme {
-  --color-ink: #0F1620;
-  --color-ink-soft: #46525F;
-  --color-ink-faint: #78848F;
+  /* superfícies — valores exatos do mockup */
+  --color-paper: #f5f4f1;
+  --color-surface: #ffffff;
+  --color-footer: #efedea;
+  --color-nightfall: #0f1218;
+  --color-codeblock: #0d1015;
 
-  --color-panel: #EDF0F4;
-  --color-surface: #FFFFFF;
-  --color-faience: #D5E2F0;
-  --color-hairline: #C6D2DF;
+  /* tinta */
+  --color-ink: #14161b;
+  --color-ink-soft: rgba(20, 22, 27, 0.62);
+  --color-ink-faint: rgba(20, 22, 27, 0.42);
+  --color-ink-ghost: rgba(20, 22, 27, 0.28);
 
-  --color-azulejo: #1F4E8C;
-  --color-azulejo-hi: #2C6BB8;
-  --color-azulejo-lo: #0C2A52;
+  /* tinta sobre fundo escuro */
+  --color-paper-soft: rgba(245, 244, 241, 0.58);
+  --color-paper-faint: rgba(245, 244, 241, 0.4);
 
-  --color-live: #1F8A70;
-  --color-stale: #C8902A;
-  --color-fault: #A8402F;
+  /* acento */
+  --color-accent: #1a4fa3;
+  --color-accent-deep: #12336b;
 
-  /* contrato de tokens do shadcn/ui, mapeado para a paleta acima */
-  --color-background: var(--color-panel);
-  --color-foreground: var(--color-ink);
-  --color-card: var(--color-surface);
-  --color-card-foreground: var(--color-ink);
-  --color-primary: var(--color-azulejo);
-  --color-primary-foreground: #FFFFFF;
-  --color-secondary: var(--color-faience);
-  --color-secondary-foreground: var(--color-ink);
-  --color-muted: var(--color-faience);
-  --color-muted-foreground: var(--color-ink-soft);
-  --color-accent: var(--color-faience);
-  --color-accent-foreground: var(--color-ink);
-  --color-destructive: var(--color-fault);
-  --color-destructive-foreground: #FFFFFF;
-  --color-border: var(--color-hairline);
-  --color-input: var(--color-hairline);
-  --color-ring: var(--color-azulejo);
+  /* linhas */
+  --color-hairline: rgba(20, 22, 27, 0.12);
+  --color-hairline-strong: rgba(20, 22, 27, 0.2);
+  --color-hairline-dark: rgba(245, 244, 241, 0.14);
+
+  /* sinal — mantido do Documento de Design para o chat e estados de dados */
+  --color-live: #1a4fa3;
+  --color-stale: #c68a12;
+  --color-fault: #b4402f;
 
   --font-display: var(--font-archivo);
   --font-body: var(--font-inter);
   --font-mono: var(--font-jetbrains-mono);
 
-  /* escala tipográfica exata do Documento de Design §3.2 — cada text-* traz o seu
-     próprio line-height/tracking/peso, não são só tamanhos soltos como o text-4xl do
-     Tailwind por omissão. Usar sempre esta escala em título/corpo/dados, nunca text-Xl. */
-  --text-display-xl: clamp(2.5rem, 6vw, 4.5rem);
-  --text-display-xl--line-height: 1.05;
-  --text-display-xl--letter-spacing: -0.03em;
-  --text-display-xl--font-weight: 700;
+  /* escala tipográfica do mockup */
+  --text-hero: clamp(34px, 10.6vw, 172px);
+  --text-hero--line-height: 0.86;
+  --text-hero--letter-spacing: -0.045em;
+  --text-hero--font-weight: 800;
 
-  --text-display-lg: clamp(1.75rem, 3.5vw, 2.75rem);
-  --text-display-lg--line-height: 1.1;
-  --text-display-lg--letter-spacing: -0.02em;
-  --text-display-lg--font-weight: 700;
+  --text-watermark: clamp(96px, 15vw, 232px);
+  --text-watermark--line-height: 0.8;
+  --text-watermark--letter-spacing: -0.05em;
+  --text-watermark--font-weight: 800;
 
-  --text-display-md: 1.5rem;
-  --text-display-md--line-height: 1.25;
-  --text-display-md--letter-spacing: -0.01em;
-  --text-display-md--font-weight: 600;
+  --text-section: 34px;
+  --text-section--line-height: 1;
+  --text-section--letter-spacing: -0.02em;
+  --text-section--font-weight: 700;
 
-  --text-body-lg: 1.125rem;
-  --text-body-lg--line-height: 1.6;
+  --text-cta: clamp(40px, 5.4vw, 76px);
+  --text-cta--line-height: 1.02;
+  --text-cta--letter-spacing: -0.035em;
+  --text-cta--font-weight: 700;
 
-  --text-body: 1rem;
-  --text-body--line-height: 1.65;
+  --text-card-title: 20px;
+  --text-card-title--line-height: 1.2;
+  --text-card-title--letter-spacing: -0.015em;
+  --text-card-title--font-weight: 600;
 
-  --text-body-sm: 0.875rem;
-  --text-body-sm--line-height: 1.55;
+  --text-job-title: 23px;
+  --text-job-title--line-height: 1.2;
+  --text-job-title--letter-spacing: -0.015em;
+  --text-job-title--font-weight: 600;
 
-  --text-mono-label: 0.75rem;
+  --text-lead: 16.5px;
+  --text-lead--line-height: 1.62;
+
+  --text-body: 14.5px;
+  --text-body--line-height: 1.55;
+
+  --text-nav: 13.5px;
+
+  --text-mono-label: 9.5px;
   --text-mono-label--line-height: 1.4;
   --text-mono-label--letter-spacing: 0.08em;
-  --text-mono-label--font-weight: 500;
 
-  --text-mono-data: 0.8125rem;
+  --text-mono-data: 10.5px;
   --text-mono-data--line-height: 1.4;
-  --text-mono-data--letter-spacing: 0.02em;
 
-  --radius-sm: 4px;
-  --radius: 8px;
-  --radius-lg: 12px;
+  --text-mono-code: 11px;
+  --text-mono-code--line-height: 1.62;
+  --text-mono-code--letter-spacing: -0.005em;
 
-  --ease-out-cardosos: cubic-bezier(0.16, 1, 0.3, 1);
+  --radius-chip: 5px;
+  --radius-card: 14px;
+  --radius-pill: 999px;
 }
 
-/* Eixo de largura variável do Archivo — grotesca de engenharia expandida, não um
-   peso 700 genérico. display-xl usa 112, display-lg usa 108 (Documento de Design §3.2). */
-.font-width-xl {
-  font-variation-settings: "wdth" 112;
-}
-.font-width-lg {
-  font-variation-settings: "wdth" 108;
-}
-
-:root[data-theme="dark"] {
-  --color-ink: #E8EDF3;
-  --color-ink-soft: #A3B0BD;
-  --color-ink-faint: #6E7C8A;
-  --color-panel: #0C2A52;
-  --color-surface: #123566;
-  --color-faience: #1B4478;
-  --color-hairline: #21518A;
-  --color-live: #3FB894;
-  --color-stale: #E0B14A;
-  --color-fault: #D4705C;
-}
-
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) {
-    --color-ink: #E8EDF3;
-    --color-ink-soft: #A3B0BD;
-    --color-ink-faint: #6E7C8A;
-    --color-panel: #0C2A52;
-    --color-surface: #123566;
-    --color-faience: #1B4478;
-    --color-hairline: #21518A;
-    --color-live: #3FB894;
-    --color-stale: #E0B14A;
-    --color-fault: #D4705C;
-  }
-}
-
-@keyframes status-strip-resolve {
-  from {
-    opacity: 0;
-    transform: translateY(-4px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
+html {
+  scroll-behavior: smooth;
 }
 
 body {
-  background: var(--color-panel);
+  background: var(--color-paper);
   color: var(--color-ink);
   font-family: var(--font-body), system-ui, sans-serif;
-  transition: background-color 220ms, color 220ms;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* pulsação do indicador "ao vivo" — mockup, secção AGORA */
+@keyframes live-pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.35; }
 }
 
 @media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
   *, *::before, *::after {
     animation-duration: 0.01ms !important;
     transition-duration: 0.01ms !important;

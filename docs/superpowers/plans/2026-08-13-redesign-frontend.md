@@ -106,6 +106,7 @@ frontend/src/
 - Modificar: `frontend/src/app/layout.tsx` (reescrita completa)
 - Apagar: `frontend/src/components/layout/ThemeToggle.tsx`
 - Apagar: `frontend/src/components/layout/StatusStrip.tsx`
+- Apagar: `frontend/src/components/layout/Header.tsx` (**divergência encontrada na execução:** o plano original apagava-o só na Tarefa 3, mas `Header.tsx` importa `ThemeToggle`, por isso apagar o `ThemeToggle` aqui parte a compilação de imediato. O `layout.tsx` desta tarefa já deixou de usar `Header`, por isso apagá-lo agora não custa nada.)
 
 **Interfaces:**
 - Produz: tokens `--color-*`, `--font-*` e as classes de tipografia usados por **todas** as tarefas seguintes. Nenhuma tarefa seguinte define cores próprias.
@@ -327,6 +328,7 @@ export function ChatDock() {
 cd frontend
 rm src/components/layout/ThemeToggle.tsx
 rm src/components/layout/StatusStrip.tsx
+rm src/components/layout/Header.tsx
 ```
 
 `StatusStrip` sai porque o mockup não tem tira de estado por baixo do cabeçalho — a proveniência dos dados passa a viver nas calhas (`SourceRail`) de cada secção. A rota `app/api/proxy/system-status/route.ts` **fica** (não custa nada e volta a ser útil quando houver uma página de estado).
@@ -620,7 +622,7 @@ git commit -m "feat: dicionário PT/EN e contexto de locale"
 **Ficheiros:**
 - Modificar: `frontend/src/components/layout/Nav.tsx` (substitui o esboço da Tarefa 1)
 - Modificar: `frontend/src/components/layout/Footer.tsx` (reescrita completa)
-- Apagar: `frontend/src/components/layout/Header.tsx`
+- (`Header.tsx` já foi apagado na Tarefa 1 — ver a nota de divergência lá.)
 
 **Interfaces:**
 - Consome: `useLocale()` (Tarefa 2), `SOCIALS`/`LINKEDIN_URL` (Tarefa 2).
@@ -761,14 +763,7 @@ export function Footer() {
 
 `<h2>` e não `<h3>` nas colunas do mapa do site: o `heading-order` do Lighthouse falhou exatamente por um salto destes na Semana 3 — as colunas do rodapé não estão dentro de nenhuma secção com `<h2>`, por isso `<h2>` é o nível certo aqui.
 
-- [ ] **Passo 3: Apagar o `Header` antigo**
-
-```bash
-cd frontend
-rm src/components/layout/Header.tsx
-```
-
-- [ ] **Passo 4: Compilar e verificar no browser**
+- [ ] **Passo 3: Compilar e verificar no browser**
 
 ```bash
 cd frontend
@@ -777,7 +772,7 @@ npx tsc --noEmit
 
 A `page.tsx` ainda é a antiga (importa `Section`, `StackGrid`, `Timeline`, que ainda existem) — continua a compilar. Arrancar o preview (`preview_start name:"frontend-dev"`) e confirmar em `http://localhost:3000`: fundo bege claro, nav no topo com PT|EN à esquerda e o botão preto "Contacto" à direita, rodapé bege-escuro com os dois chips sociais e as colunas do mapa do site. Clicar em `EN` e confirmar que os textos do nav e do rodapé mudam de idioma.
 
-- [ ] **Passo 5: Commit**
+- [ ] **Passo 4: Commit**
 
 ```bash
 git add frontend/src/components/layout

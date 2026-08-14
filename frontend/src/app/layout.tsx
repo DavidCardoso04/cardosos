@@ -1,36 +1,28 @@
 import type { Metadata } from "next";
 import { archivo, inter, jetbrainsMono } from "@/lib/fonts";
-import { Header } from "@/components/layout/Header";
+import { LocaleProvider } from "@/lib/i18n/LocaleProvider";
+import { Nav } from "@/components/layout/Nav";
 import { Footer } from "@/components/layout/Footer";
-import { StatusStrip } from "@/components/layout/StatusStrip";
+import { ChatDock } from "@/components/chat/ChatDock";
 import "./globals.css";
 
 export const metadata: Metadata = {
   title: "David Cardoso",
-  description: "Portfólio auto-alimentado.",
+  description: "Application Support & Development. Este site atualiza-se sozinho.",
 };
 
-const themeInitScript = `
-(function() {
-  try {
-    var stored = localStorage.getItem('cardosos-theme');
-    var theme = stored || (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
-    document.documentElement.setAttribute('data-theme', theme);
-  } catch (e) {}
-})();
-`;
-
-export default function RootLayout({ children }: LayoutProps<"/">) {
+export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="pt" className={`${archivo.variable} ${inter.variable} ${jetbrainsMono.variable}`} suppressHydrationWarning>
-      <head>
-        <script dangerouslySetInnerHTML={{ __html: themeInitScript }} />
-      </head>
-      <body className="flex min-h-screen flex-col">
-        <Header />
-        <StatusStrip />
-        <main className="flex-1">{children}</main>
-        <Footer />
+    <html lang="pt" className={`${archivo.variable} ${inter.variable} ${jetbrainsMono.variable}`}>
+      <body>
+        <LocaleProvider>
+          <div className="relative overflow-x-hidden">
+            <Nav />
+            <main id="conteudo">{children}</main>
+            <Footer />
+            <ChatDock />
+          </div>
+        </LocaleProvider>
       </body>
     </html>
   );
