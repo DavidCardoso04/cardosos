@@ -25,19 +25,24 @@ export default async function ProjectDetailPage({ params }: { params: Promise<{ 
   const project = result.data;
 
   return (
-    <div className="mx-auto max-w-[1120px] px-6 py-14">
-      <h1 className="font-display text-display-lg text-ink">{project.name}</h1>
-      {project.description && <p className="mt-2 text-body-lg text-ink-soft">{project.description}</p>}
+    <div className="mx-auto max-w-[1120px] px-[clamp(20px,3.4vw,56px)] py-14">
+      <h1 className="font-display text-section">{project.name}</h1>
+      {project.description && (
+        <p className="mt-3 font-body text-lead text-ink-soft text-pretty">{project.description}</p>
+      )}
 
       <p className="mt-4 font-mono text-mono-data text-ink-faint">
         {project.primaryLanguage} · ★ {project.stars} · ⑂ {project.forks}
-        {project.pushedAt && <> · último push {new Date(project.pushedAt).toLocaleDateString("pt-PT")}</>}
+        {project.pushedAt && <> · {new Date(project.pushedAt).toLocaleDateString("pt-PT")}</>}
       </p>
 
       {project.topics.length > 0 && (
         <ul className="mt-4 flex flex-wrap gap-2">
           {project.topics.map((topic) => (
-            <li key={topic} className="rounded-full border border-hairline px-3 py-1 text-xs text-ink-soft">
+            <li
+              key={topic}
+              className="rounded-chip border border-hairline px-2 py-1 font-mono text-[10px] uppercase tracking-[0.05em] text-ink-soft"
+            >
               {topic}
             </li>
           ))}
@@ -50,19 +55,27 @@ export default async function ProjectDetailPage({ params }: { params: Promise<{ 
 
       <div className="mt-6 flex gap-4">
         {project.repoUrl && (
-          <a href={project.repoUrl} className="text-sm font-medium text-azulejo hover:underline">
-            Ver no GitHub
+          <a
+            href={project.repoUrl}
+            className="inline-flex items-center gap-2 rounded-pill bg-ink px-[18px] py-[11px] font-body text-[13px] font-medium text-paper hover:bg-accent"
+          >
+            GitHub
+            <span aria-hidden="true" className="text-[11px]">↗</span>
           </a>
         )}
         {project.homepageUrl && (
-          <a href={project.homepageUrl} className="text-sm font-medium text-azulejo hover:underline">
-            Ver ao vivo
+          <a
+            href={project.homepageUrl}
+            className="inline-flex items-center gap-2 rounded-pill border border-hairline-strong px-[18px] py-[11px] font-body text-[13px] font-medium text-ink hover:border-ink"
+          >
+            Live
+            <span aria-hidden="true" className="text-[11px]">↗</span>
           </a>
         )}
       </div>
 
       {project.readmeMarkdown && (
-        <article className="prose prose-slate mt-10 max-w-[68ch] dark:prose-invert">
+        <article className="prose prose-slate mt-10 max-w-[68ch]">
           <Markdown rehypePlugins={[rehypeSanitize]}>{project.readmeMarkdown}</Markdown>
         </article>
       )}

@@ -7,12 +7,24 @@ Portfólio pessoal auto-alimentado. Ver `CardosOs/CardosOS-Documento-Tecnico.md`
 
 - [x] Semana 1 — Fundações (local — deploy em produção é manual, ver `docs/superpowers/plans/2026-08-04-semana-1-fundacoes.md` §Tarefa 8)
 - [x] Semana 2 — GitHub (sincronização verificada contra a API real — ver `docs/superpowers/plans/2026-08-06-semana-2-github.md` §Tarefa 11)
-- [x] Semana 3 — Front-end de conteúdo (landing, /projetos, /projetos/[slug], dark mode — Lighthouse ≥ 90 confirmado)
+- [x] Semana 3 — Front-end de conteúdo (landing, /projetos, /projetos/[slug] — Lighthouse ≥ 90 confirmado)
 - [ ] Semana 4 — Auth + contactos
 - [ ] Semana 5 — Chatbot
 - [ ] Semana 6 — Robustez
 - [ ] Semana 7 — CI/CD + integrações extra
 - [ ] Semana 8 — Acabamento
+
+O front-end foi redesenhado em 2026-08-13 a partir de um mockup fornecido pelo David
+(`docs/superpowers/plans/2026-08-13-redesign-frontend.md`). O site tem um único tema
+(o modo escuro da Semana 3 foi removido) e um seletor PT/EN que troca texto no cliente —
+a i18n completa com rotas por locale continua agendada para a Semana 8. Lighthouse do
+desenho novo: Performance 95, Accessibility 100.
+
+Duas secções mostram **dados de exemplo** até as integrações existirem, ambas assinaladas
+na própria interface: o cartão "AGORA" (Spotify/WakaTime/Strava, Semana 5+) e o chat, que
+aceita perguntas mas responde sempre que o modelo ainda não está ligado (Semana 5). As
+entradas de `frontend/src/lib/data/experience.ts` vieram do mockup e são fictícias —
+substituir pelo percurso real antes de publicar.
 
 ## Correr localmente
 
