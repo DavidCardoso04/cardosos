@@ -64,7 +64,15 @@ export function entryRange(entry: ExperienceEntry, locale: "pt" | "en"): string 
   return `${label(start)} — ${entry.end ? label(new Date(entry.end)) : now}`;
 }
 
+function totalMonths(): number {
+  return EXPERIENCE.reduce((sum, entry) => sum + monthsBetween(entry.start, entry.end), 0);
+}
+
 export function totalExperience(locale: "pt" | "en"): string {
-  const total = EXPERIENCE.reduce((sum, entry) => sum + monthsBetween(entry.start, entry.end), 0);
-  return "total " + formatDuration(total, locale);
+  return "total " + formatDuration(totalMonths(), locale);
+}
+
+/** Versão sem espaços, para o contador sobrescrito do nav: `4a8m`. */
+export function totalExperienceShort(locale: "pt" | "en"): string {
+  return formatDuration(totalMonths(), locale).replace(" ", "");
 }

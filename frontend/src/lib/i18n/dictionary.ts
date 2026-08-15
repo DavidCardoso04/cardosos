@@ -74,10 +74,18 @@ export const DICTIONARY = {
       seed: "Olá. Pergunta-me sobre a stack do David, os projetos ou o percurso — respondo com base no conteúdo deste site.",
       fallback: "O modelo ainda não está ligado. Enquanto isso: os projetos estão em /projetos. Para falar com o David, LinkedIn.",
     },
+    pages: {
+      backHome: "Voltar à capa",
+      aboutLead: "Suporte e desenvolvimento de aplicações — diagnosticar, corrigir, e evitar que volte a acontecer.",
+      expLead: "Percurso completo, com as durações calculadas a partir das datas de cada entrada.",
+    },
     footer: {
       sitemap: [
-        { title: "Landing", links: [["Sobre", "#sobre"], ["Projetos", "#projetos"], ["Experiência", "#experiencia"]] },
-        { title: "Páginas", links: [["Todos os projetos", "/projetos"]] },
+        { title: "Landing", links: [["Sobre", "/#sobre"], ["Projetos", "/#projetos"], ["Experiência", "/#experiencia"]] },
+        {
+          title: "Páginas",
+          links: [["Sobre mim", "/sobre"], ["Todos os projetos", "/projetos"], ["Percurso", "/experiencia"]],
+        },
         { title: "Fontes de dados", links: [["GitHub", "https://github.com/DavidCardoso04"]] },
       ] as ReadonlyArray<{ title: string; links: ReadonlyArray<readonly [string, string]> }>,
     },
@@ -155,10 +163,18 @@ export const DICTIONARY = {
       seed: "Hi. Ask me about David's stack, his projects or his track record — I answer from this site's content.",
       fallback: "The model is not wired up yet. Meanwhile: projects live at /projetos. To reach David, LinkedIn.",
     },
+    pages: {
+      backHome: "Back to home",
+      aboutLead: "Application support and development — diagnose, fix, then stop it happening again.",
+      expLead: "Full track record, with durations computed from each entry's dates.",
+    },
     footer: {
       sitemap: [
-        { title: "Landing", links: [["About", "#sobre"], ["Projects", "#projetos"], ["Experience", "#experiencia"]] },
-        { title: "Pages", links: [["All projects", "/projetos"]] },
+        { title: "Landing", links: [["About", "/#sobre"], ["Projects", "/#projetos"], ["Experience", "/#experiencia"]] },
+        {
+          title: "Pages",
+          links: [["About me", "/sobre"], ["All projects", "/projetos"], ["Track record", "/experiencia"]],
+        },
         { title: "Data sources", links: [["GitHub", "https://github.com/DavidCardoso04"]] },
       ] as ReadonlyArray<{ title: string; links: ReadonlyArray<readonly [string, string]> }>,
     },

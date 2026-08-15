@@ -1,0 +1,53 @@
+"use client";
+
+import { useLocale } from "@/lib/i18n/LocaleProvider";
+import { PageHeader } from "@/components/layout/PageHeader";
+import { SourceRail } from "@/components/layout/SourceRail";
+import { STACK } from "@/lib/data/stack";
+
+export function AboutDetail() {
+  const { t } = useLocale();
+  const byCategory = Object.groupBy(STACK, (item) => item.category);
+
+  return (
+    <div className="mx-auto max-w-[1120px] px-[clamp(20px,3.4vw,56px)] py-14">
+      <PageHeader label={t.about.label} lead={t.pages.aboutLead} />
+
+      <div className="flex max-w-[68ch] flex-col gap-[18px]">
+        <p className="font-body text-lead text-ink/[0.82] text-pretty">{t.about.p1}</p>
+        <p className="font-body text-lead text-ink/[0.82] text-pretty">{t.about.p2}</p>
+        <p className="font-body text-lead text-ink/[0.82] text-pretty">{t.about.p3}</p>
+      </div>
+
+      <div className="mt-14 border-t border-hairline pt-10">
+        <h2 className="font-display text-section">
+          <span className="text-ink-ghost">/</span>
+          {t.stack.label}
+        </h2>
+        <div className="mt-5">
+          <SourceRail label={t.stack.rail} />
+        </div>
+
+        <div className="mt-8 grid grid-cols-[repeat(auto-fit,minmax(min(100%,220px),1fr))] gap-8">
+          {Object.entries(byCategory).map(([category, items]) => (
+            <div key={category}>
+              <h3 className="mb-3 font-mono text-mono-label uppercase tracking-[0.13em] text-ink-faint">
+                {t.stack.categories[category as keyof typeof t.stack.categories] ?? category}
+              </h3>
+              <ul className="flex flex-wrap gap-2">
+                {items?.map((item) => (
+                  <li
+                    key={item.name}
+                    className="rounded-pill border border-hairline bg-surface px-3.5 py-1.5 font-body text-[13px] font-medium text-ink"
+                  >
+                    {item.name}
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ))}
+        </div>
+      </div>
+    </div>
+  );
+}

@@ -1,7 +1,7 @@
 "use client";
 
 import { useLocale } from "@/lib/i18n/LocaleProvider";
-import { SOCIALS } from "@/lib/data/socials";
+import { SocialChips } from "@/components/layout/SocialChips";
 
 export function Hero() {
   const { t } = useLocale();
@@ -28,21 +28,7 @@ export function Hero() {
         </div>
 
         <div className="flex flex-col items-end gap-[9px]">
-          {SOCIALS.map((social) => (
-            <a
-              key={social.tag}
-              href={social.url}
-              className="flex min-w-[148px] items-center gap-2.5 rounded-pill border border-hairline bg-surface py-2 pl-2.5 pr-[15px] font-body text-[13px] font-medium text-ink hover:border-accent hover:text-accent"
-            >
-              <span
-                aria-hidden="true"
-                className="flex h-5 w-5 items-center justify-center rounded-chip border border-hairline-strong font-mono text-[8.5px] font-medium text-ink-soft"
-              >
-                {social.tag}
-              </span>
-              {social.name}
-            </a>
-          ))}
+          <SocialChips minWidth />
         </div>
       </div>
     </header>

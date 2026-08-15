@@ -1,9 +1,11 @@
 "use client";
 
+import Link from "next/link";
 import { useLocale } from "@/lib/i18n/LocaleProvider";
 import { LINKEDIN_URL } from "@/lib/data/socials";
+import { totalExperienceShort } from "@/lib/data/experience";
 
-export function Nav() {
+export function Nav({ projectCount }: { projectCount: number }) {
   const { locale, setLocale, t } = useLocale();
 
   return (
@@ -42,15 +44,25 @@ export function Nav() {
         <div className="flex-1" />
 
         <div className="flex flex-wrap items-center gap-x-[clamp(16px,2vw,30px)] gap-y-3">
-          <a href="/#sobre" className="font-body text-nav font-medium text-ink hover:text-accent">
+          <Link href="/sobre" className="font-body text-nav font-medium text-ink hover:text-accent">
             {t.nav.about}
-          </a>
-          <a href="/#projetos" className="font-body text-nav font-medium text-ink hover:text-accent">
+          </Link>
+          <Link
+            href="/projetos"
+            className="flex items-start gap-[3px] font-body text-nav font-medium text-ink hover:text-accent"
+          >
             {t.nav.projects}
-          </a>
-          <a href="/#experiencia" className="font-body text-nav font-medium text-ink hover:text-accent">
+            <sup className="font-mono text-[9px] font-medium tracking-[0.02em] text-accent">{projectCount}</sup>
+          </Link>
+          <Link
+            href="/experiencia"
+            className="flex items-start gap-[3px] font-body text-nav font-medium text-ink hover:text-accent"
+          >
             {t.nav.experience}
-          </a>
+            <sup className="font-mono text-[9px] font-medium tracking-[0.02em] text-accent">
+              {totalExperienceShort(locale)}
+            </sup>
+          </Link>
           <span aria-hidden="true" className="h-4 w-px bg-hairline-strong" />
           <a
             href={LINKEDIN_URL}
