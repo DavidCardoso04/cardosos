@@ -12,20 +12,12 @@ export const metadata: Metadata = {
   description: "Application Support & Development. Este site atualiza-se sozinho.",
 };
 
-// O contador do nav mostra o número real de projetos. O try/catch é obrigatório aqui:
-// sem ele, o back-end em baixo derrubaria o layout e com ele o site inteiro, incluindo
-// as páginas que nem dependem da API (P2 — uma falha de API nunca esconde a página).
-async function countProjects(): Promise<number> {
-  try {
-    const result = await getProjects();
-    return result?.data.length ?? 0;
-  } catch {
-    return 0;
-  }
-}
-
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
-  const projectCount = await countProjects();
+  // O contador do nav mostra o número real de projetos. Sem try/catch de propósito:
+  // getProjects() nunca lança (ver lib/api/client.ts) — devolve null se o back-end
+  // não responder, e o contador fica a 0 em vez de derrubar o layout e o site inteiro.
+  const result = await getProjects();
+  const projectCount = result?.data.length ?? 0;
 
   return (
     <html lang="pt" className={`${archivo.variable} ${inter.variable} ${jetbrainsMono.variable}`}>
