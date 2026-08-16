@@ -13,7 +13,13 @@
 - [x] Tarefa 7 — Endpoints de administração (`b6dae37`)
 - [x] Tarefa 8 — Front-end: formulário de contacto (`cd1b301`)
 - [x] Tarefa 9 — Front-end: painel de administração mínimo (`3c29114`)
-- [ ] **Tarefa 10 — Verificação ponta a ponta e fecho da semana ← continuar aqui**
+- [x] Tarefa 10 — Verificação ponta a ponta e fecho da semana
+
+**Semana 4 completa.** Lighthouse em produção, seis páginas: Accessibility **100** em todas, Performance 90–97. 27 testes automáticos passam.
+
+Critério da semana (§12): "mensagem submetida chega ao email" ✓ e "destaque de projeto funciona no admin" ✓, ambos verificados com a aplicação a correr. A parte do segundo canal de notificação fica por cumprir, com a razão nos Desvios.
+
+Corrigido durante a verificação final: `heading-order` em `/projetos`, onde os cartões usavam `h3` logo a seguir ao `h1` da página. `ProjectCard`/`ProjectGrid` passaram a aceitar `headingLevel` — na capa continuam `h3` (dentro de uma secção `h2`), em `/projetos` são `h2`.
 
 **Achado na Tarefa 7, com consequência para o resto do projeto:** o primeiro `AdminPortfolioControllerTest` passava a devolver `200` onde devia dar `401` — um `@WebMvcTest` não carrega o `SecurityConfig`, por isso os testes de autorização não testavam autorização nenhuma. Corrigido com `@Import(SecurityConfig.class)` no teste, `@EnableWebSecurity` no `SecurityConfig` (para ser autossuficiente fora da auto-configuração) e a extração do bean `JwtDecoder` para `JwtDecoderConfig`, de forma a poder ser substituído por mock. **Qualquer teste futuro de "isto está protegido?" tem de importar o `SecurityConfig`, senão dá um falso positivo.**
 

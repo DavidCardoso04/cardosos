@@ -8,7 +8,7 @@ Portfólio pessoal auto-alimentado. Ver `CardosOs/CardosOS-Documento-Tecnico.md`
 - [x] Semana 1 — Fundações (local — deploy em produção é manual, ver `docs/superpowers/plans/2026-08-04-semana-1-fundacoes.md` §Tarefa 8)
 - [x] Semana 2 — GitHub (sincronização verificada contra a API real — ver `docs/superpowers/plans/2026-08-06-semana-2-github.md` §Tarefa 11)
 - [x] Semana 3 — Front-end de conteúdo (landing, /projetos, /projetos/[slug] — Lighthouse ≥ 90 confirmado)
-- [ ] Semana 4 — Auth + contactos
+- [x] Semana 4 — Auth + contactos (JWT com rotação de refresh, painel admin, formulário com honeypot e limite de 3/hora, email via Resend — Lighthouse Accessibility 100 nas seis páginas)
 - [ ] Semana 5 — Chatbot
 - [ ] Semana 6 — Robustez
 - [ ] Semana 7 — CI/CD + integrações extra
@@ -62,4 +62,8 @@ Sobe Postgres + back-end. Ver `docker-compose.yml`.
 - `backend/mvnw` tem de ter fim de linha LF (`.gitattributes` já força isto) — CRLF parte o shebang dentro da imagem Docker Alpine.
 - Para sincronização real do GitHub, define `GITHUB_TOKEN` (fine-grained PAT, scopes `Contents: read` + `Metadata: read`) e `GITHUB_USERNAME` no `.env` da raiz (nunca commitado). Sem token, os endpoints respondem vazios mas sem erro (RNF-05).
 - A sincronização automática corre por cron (`0 0 */6 * * *` — de 6 em 6h), não no arranque da aplicação. Para testar já, corre `GithubLiveSyncSmokeTest` com `GITHUB_TOKEN` definido no ambiente.
+- Variáveis novas na Semana 4: `JWT_SECRET` (gerar com `openssl rand -base64 32` — **a aplicação não arranca sem ele**), `ADMIN_EMAIL`, `ADMIN_PASSWORD`, `RESEND_API_KEY`, `CONTACT_FROM_EMAIL`, `CONTACT_TO_EMAIL`. Sem as três últimas a aplicação arranca à mesma, mas o email de notificação não sai — a mensagem fica guardada e o log avisa.
+- O administrador é criado (ou tem a password reposta) a cada arranque a partir de `ADMIN_EMAIL`/`ADMIN_PASSWORD`. É assim que se recupera o acesso sem mexer na base de dados.
+- **SPF/DKIM/DMARC por configurar:** precisam do domínio `cardosos.dev` registado, que continua pendente desde a Semana 1. Sem domínio verificado, o Resend só envia de `onboarding@resend.dev` para o email da própria conta — chega para desenvolvimento, mas os emails podem cair no spam.
+- **Sem segundo canal de notificação.** O RF-05 prevê Telegram/Discord (requisito "Should"); ficou por fazer. O WhatsApp foi tentado primeiro, mas a conta Meta necessária está restringida do lado deles. O `NotificationListeners` aceita notificadores independentes, por isso acrescentar um canal é escrever uma classe.
 - `rehype-shiki` (realce de sintaxe no README dos projetos) não está instalado — traz `vscode-textmate` como dependência git, bloqueada pela política `allow-git` do npm nesta máquina. README aparece sem realce de código até isso ser resolvido (ver plano da Semana 3, Tarefa 10).
