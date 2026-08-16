@@ -76,6 +76,7 @@ export const DICTIONARY = {
     },
     pages: {
       backHome: "Voltar à capa",
+      backProjects: "Voltar aos projetos",
       aboutLead: "Suporte e desenvolvimento de aplicações — diagnosticar, corrigir, e evitar que volte a acontecer.",
       expLead: "Percurso completo, com as durações calculadas a partir das datas de cada entrada.",
     },
@@ -178,6 +179,7 @@ export const DICTIONARY = {
     },
     pages: {
       backHome: "Back to home",
+      backProjects: "Back to projects",
       aboutLead: "Application support and development — diagnose, fix, then stop it happening again.",
       expLead: "Full track record, with durations computed from each entry's dates.",
     },
