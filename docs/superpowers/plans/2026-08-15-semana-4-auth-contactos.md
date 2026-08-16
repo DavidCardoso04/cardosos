@@ -10,10 +10,12 @@
 - [x] Tarefa 4 — Schema e domínio de contacto (`aca7337`)
 - [x] Tarefa 5 — Endpoint público de contacto (honeypot + rate limiting) (`fb1c06e`)
 - [x] Tarefa 6 — Notificações: email via Resend (`412abbb`) — WhatsApp fora de âmbito, ver Desvios
-- [ ] **Tarefa 7 — Endpoints de administração ← continuar aqui**
-- [ ] Tarefa 8 — Front-end: formulário de contacto
-- [ ] Tarefa 9 — Front-end: painel de administração mínimo
-- [ ] Tarefa 10 — Verificação ponta a ponta e fecho da semana
+- [x] Tarefa 7 — Endpoints de administração (`b6dae37`)
+- [x] Tarefa 8 — Front-end: formulário de contacto (`cd1b301`)
+- [x] Tarefa 9 — Front-end: painel de administração mínimo (`3c29114`)
+- [ ] **Tarefa 10 — Verificação ponta a ponta e fecho da semana ← continuar aqui**
+
+**Achado na Tarefa 7, com consequência para o resto do projeto:** o primeiro `AdminPortfolioControllerTest` passava a devolver `200` onde devia dar `401` — um `@WebMvcTest` não carrega o `SecurityConfig`, por isso os testes de autorização não testavam autorização nenhuma. Corrigido com `@Import(SecurityConfig.class)` no teste, `@EnableWebSecurity` no `SecurityConfig` (para ser autossuficiente fora da auto-configuração) e a extração do bean `JwtDecoder` para `JwtDecoderConfig`, de forma a poder ser substituído por mock. **Qualquer teste futuro de "isto está protegido?" tem de importar o `SecurityConfig`, senão dá um falso positivo.**
 
 Execução: inline, tarefa a tarefa, no branch `Developing`. Padrão de cada tarefa: escrever ficheiro(s) → `./mvnw test` (back-end) ou `npx tsc --noEmit` (front-end) → verificar a sério (`docker compose up --build -d` + `curl`; front-end no browser via `preview_start`) → parar processos → **um commit por tarefa**. No fim da semana: merge para `main` + tag `v0.4.0`.
 
