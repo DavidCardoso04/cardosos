@@ -7,9 +7,9 @@
 - [x] Tarefa 1 — Dependências, chaves e schema de auth (`320bb4a`)
 - [x] Tarefa 2 — Emissão e validação de JWT (`d9b2173`)
 - [x] Tarefa 3 — Login, refresh e SecurityConfig (`7db79b5`)
-- [ ] **Tarefa 4 — Schema e domínio de contacto ← continuar aqui**
-- [ ] Tarefa 5 — Endpoint público de contacto (honeypot + rate limiting)
-- [ ] Tarefa 6 — Notificações: email (Resend) e WhatsApp
+- [x] Tarefa 4 — Schema e domínio de contacto (`aca7337`)
+- [x] Tarefa 5 — Endpoint público de contacto (honeypot + rate limiting) (`fb1c06e`)
+- [ ] **Tarefa 6 — Notificações: email (Resend) e WhatsApp ← continuar aqui**
 - [ ] Tarefa 7 — Endpoints de administração
 - [ ] Tarefa 8 — Front-end: formulário de contacto
 - [ ] Tarefa 9 — Front-end: painel de administração mínimo
@@ -886,6 +886,7 @@ git commit -m "feat: login com JWT, rotacao de refresh token e protecao de /admi
 - Criar: `backend/src/main/java/com/cardosos/contact/domain/ContactMessage.java`
 - Criar: `backend/src/main/java/com/cardosos/contact/domain/ContactMessageRepository.java`
 - Criar: `backend/src/main/java/com/cardosos/contact/events/ContactSubmittedEvent.java`
+- Criar: `backend/src/main/java/com/cardosos/contact/events/package-info.java` (**esquecido no plano original:** sem `@NamedInterface` neste pacote, o `notification` não pode importar o evento e o `ModularityTests` falha. O módulo `integrations` já tinha o equivalente desde a Semana 2 — bastava seguir o mesmo padrão.)
 
 **Interfaces:**
 - Produz: `ContactMessage`, `ContactMessageRepository`, e `ContactSubmittedEvent(UUID id, String name, String email, String subject, String message, Instant submittedAt)` — o evento é consumido pela Tarefa 6.
@@ -1022,6 +1023,15 @@ public record ContactSubmittedEvent(
         String message,
         Instant submittedAt) {
 }
+```
+
+E o `package-info.java` no mesmo pacote, sem o qual a Tarefa 6 não compila:
+
+```java
+@NamedInterface
+package com.cardosos.contact.events;
+
+import org.springframework.modulith.NamedInterface;
 ```
 
 - [ ] **Passo 4: Correr a suite**
