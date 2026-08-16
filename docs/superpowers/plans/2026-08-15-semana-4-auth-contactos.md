@@ -9,8 +9,8 @@
 - [x] Tarefa 3 — Login, refresh e SecurityConfig (`7db79b5`)
 - [x] Tarefa 4 — Schema e domínio de contacto (`aca7337`)
 - [x] Tarefa 5 — Endpoint público de contacto (honeypot + rate limiting) (`fb1c06e`)
-- [ ] **Tarefa 6 — Notificações: email (Resend) e WhatsApp ← continuar aqui**
-- [ ] Tarefa 7 — Endpoints de administração
+- [x] Tarefa 6 — Notificações: email via Resend (`412abbb`) — WhatsApp fora de âmbito, ver Desvios
+- [ ] **Tarefa 7 — Endpoints de administração ← continuar aqui**
 - [ ] Tarefa 8 — Front-end: formulário de contacto
 - [ ] Tarefa 9 — Front-end: painel de administração mínimo
 - [ ] Tarefa 10 — Verificação ponta a ponta e fecho da semana
@@ -25,7 +25,9 @@ Execução: inline, tarefa a tarefa, no branch `Developing`. Padrão de cada tar
 
 ## Desvios ao Documento Técnico
 
-1. **WhatsApp em vez de Telegram.** O RF-05 diz "Telegram/Discord"; o David escolheu WhatsApp (decisão registada em 2026-08-15, depois de lhe serem apresentadas as três opções e o custo de cada uma). O ficheiro previsto em §292, `internal/TelegramNotifier.java`, passa a `internal/WhatsAppNotifier.java`. Consequências reais aceites: obriga a número dedicado (não pode ser um já em WhatsApp normal), a template pré-aprovado pela Meta, e tem cobrança por mensagem.
+1. **Sem segundo canal de notificação.** O RF-05 ("notificação em tempo real por Telegram/Discord") é **Should**, não Must, e fica **por implementar nesta semana**. Percurso da decisão, em 2026-08-16: o David escolheu WhatsApp em vez de Telegram; ao criar a conta, a Meta bloqueou-o — a conta Facebook dele está restringida de funcionalidades de negócio, o que impede criar o portefólio necessário à WhatsApp Cloud API. O bloqueio é do lado da Meta e não tem solução por código. Perante as alternativas (recurso lento e incerto, Telegram, Discord, ou nenhum), o David optou por não acrescentar nenhum canal por agora.
+
+   O canal obrigatório — email — está feito e verificado. O `NotificationListeners` chama notificadores independentes, por isso acrescentar Telegram, Discord ou WhatsApp mais tarde é escrever uma classe e injetá-la, sem tocar no `contact`, no endpoint nem no formulário.
 
 2. **SPF/DKIM/DMARC ficam por fazer.** O domínio `cardosos.dev` ainda não está registado (a Semana 1 ficou só em local — ver README). Sem domínio, o Resend só envia para o endereço da própria conta, em modo de teste, e não há onde pôr os registos DNS. A Tarefa 6 fica funcional e verificável nesse modo; os registos DNS entram quando o domínio existir, junto com o deploy que a Semana 1 deixou pendente. **Não é corte silencioso** — está aqui e no README.
 
@@ -2367,7 +2369,7 @@ Com o front-end em `preview_start`:
 5. Entrar em `/admin`, destacar um projeto, confirmar na landing.
 6. Confirmar que `/api/v1/admin/projects` sem token dá `401`.
 
-**É este o critério de conclusão da semana** (§12): "Mensagem submetida chega ao email e ao WhatsApp; destaque de projeto funciona no admin".
+**É este o critério de conclusão da semana** (§12): "Mensagem submetida chega ao email e ao Telegram; destaque de projeto funciona no admin" — cumprido na parte do email e do admin. A parte do segundo canal fica por cumprir, com a razão documentada nos Desvios: é um requisito "Should" travado por uma restrição da conta Meta, não uma omissão.
 
 - [ ] **Passo 3: Verificação de acessibilidade do formulário**
 
@@ -2411,9 +2413,9 @@ git push origin Developing
 - JWT → Tarefas 2 e 3. ✓
 - Painel admin mínimo → Tarefas 7 e 9. ✓
 - Formulário de contacto → Tarefas 4, 5, 8. ✓
-- Resend → Tarefa 6. ✓
+- Resend → Tarefa 6. ✓ Verificado com envio real, e o caminho degradado (sem chave) também.
 - SPF/DKIM/DMARC → **fora de âmbito**, sem domínio registado. Documentado no topo e no README, não é corte silencioso.
-- Telegram → **substituído por WhatsApp** por decisão do David. Tarefa 6. ✓
+- Telegram/WhatsApp → **fora de âmbito**, ver Desvios ao Documento Técnico. É "Should"; o "Must" (email) está entregue.
 - Rate limiting → Tarefa 5. ✓
 - Honeypot → Tarefas 5 e 8, com teste automático (§743). ✓
 - Critério "mensagem chega ao email e ao WhatsApp; destaque funciona no admin" → Tarefa 10, Passo 2. ✓
