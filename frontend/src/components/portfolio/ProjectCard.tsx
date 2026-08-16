@@ -8,10 +8,16 @@ import { LanguageBar } from "./LanguageBar";
 type ProjectCardProps = {
   project: ProjectSummary;
   badges: { done: string; wip: string };
+  /**
+   * Na capa o cartão vive dentro de uma secção com h2, logo é h3. Em /projetos vem
+   * logo a seguir ao h1 da página, e h3 saltaria o h2 — o Lighthouse apanha isso.
+   */
+  headingLevel?: 2 | 3;
 };
 
-export function ProjectCard({ project, badges }: ProjectCardProps) {
+export function ProjectCard({ project, badges, headingLevel = 3 }: ProjectCardProps) {
   const editorial = editorialFor(project.slug);
+  const Heading = headingLevel === 2 ? "h2" : "h3";
 
   return (
     <Link
@@ -42,7 +48,7 @@ export function ProjectCard({ project, badges }: ProjectCardProps) {
       )}
 
       <div className="px-[22px] pb-[18px] pt-5">
-        <h3 className="mb-[7px] font-display text-card-title">{project.name}</h3>
+        <Heading className="mb-[7px] font-display text-card-title">{project.name}</Heading>
         {project.description && (
           <p className="mb-[15px] font-body text-[14px] leading-[1.5] text-ink-soft text-pretty">
             {project.description}

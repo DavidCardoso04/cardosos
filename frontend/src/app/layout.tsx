@@ -23,9 +23,13 @@ export default async function RootLayout({ children }: { children: React.ReactNo
     <html lang="pt" className={`${archivo.variable} ${inter.variable} ${jetbrainsMono.variable}`}>
       <body>
         <LocaleProvider>
-          <div className="relative overflow-x-hidden">
+          {/* Coluna com a altura do ecrã e o main a esticar: em páginas curtas
+              (/projetos, /contacto) o rodapé encosta ao fundo em vez de ficar a meio
+              com um vazio branco por baixo. Os elementos absolutos do Nav e o ChatDock
+              fixo estão fora do fluxo, por isso não contam como itens do flex. */}
+          <div className="relative flex min-h-dvh flex-col overflow-x-hidden">
             <Nav projectCount={projectCount} />
-            <main id="conteudo">{children}</main>
+            <main id="conteudo" className="flex-1">{children}</main>
             <Footer />
             <ChatDock />
           </div>

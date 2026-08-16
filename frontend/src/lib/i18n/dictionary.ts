@@ -76,15 +76,29 @@ export const DICTIONARY = {
     },
     pages: {
       backHome: "Voltar à capa",
+      backProjects: "Voltar aos projetos",
       aboutLead: "Suporte e desenvolvimento de aplicações — diagnosticar, corrigir, e evitar que volte a acontecer.",
       expLead: "Percurso completo, com as durações calculadas a partir das datas de cada entrada.",
+    },
+    contact: {
+      label: "CONTACTO",
+      lead: "Escreve e respondo. As mensagens vão direitas ao meu email.",
+      name: "Nome",
+      email: "Email",
+      subject: "Assunto",
+      message: "Mensagem",
+      send: "Enviar",
+      sending: "A enviar…",
+      ok: "Mensagem enviada. Obrigado — respondo assim que puder.",
+      error: "Não foi possível enviar. Tenta outra vez, ou fala comigo pelo LinkedIn.",
+      tooMany: "Já enviaste várias mensagens. Espera um pouco antes de tentar de novo.",
     },
     footer: {
       sitemap: [
         { title: "Landing", links: [["Sobre", "/#sobre"], ["Projetos", "/#projetos"], ["Experiência", "/#experiencia"]] },
         {
           title: "Páginas",
-          links: [["Sobre mim", "/sobre"], ["Todos os projetos", "/projetos"], ["Percurso", "/experiencia"]],
+          links: [["Sobre mim", "/sobre"], ["Todos os projetos", "/projetos"], ["Percurso", "/experiencia"], ["Contacto", "/contacto"]],
         },
         { title: "Fontes de dados", links: [["GitHub", "https://github.com/DavidCardoso04"]] },
       ] as ReadonlyArray<{ title: string; links: ReadonlyArray<readonly [string, string]> }>,
@@ -165,15 +179,29 @@ export const DICTIONARY = {
     },
     pages: {
       backHome: "Back to home",
+      backProjects: "Back to projects",
       aboutLead: "Application support and development — diagnose, fix, then stop it happening again.",
       expLead: "Full track record, with durations computed from each entry's dates.",
+    },
+    contact: {
+      label: "CONTACT",
+      lead: "Write and I'll reply. Messages go straight to my inbox.",
+      name: "Name",
+      email: "Email",
+      subject: "Subject",
+      message: "Message",
+      send: "Send",
+      sending: "Sending…",
+      ok: "Message sent. Thanks — I'll reply as soon as I can.",
+      error: "Could not send. Try again, or reach me on LinkedIn.",
+      tooMany: "You've sent several messages already. Please wait a bit before trying again.",
     },
     footer: {
       sitemap: [
         { title: "Landing", links: [["About", "/#sobre"], ["Projects", "/#projetos"], ["Experience", "/#experiencia"]] },
         {
           title: "Pages",
-          links: [["About me", "/sobre"], ["All projects", "/projetos"], ["Track record", "/experiencia"]],
+          links: [["About me", "/sobre"], ["All projects", "/projetos"], ["Track record", "/experiencia"], ["Contact", "/contacto"]],
         },
         { title: "Data sources", links: [["GitHub", "https://github.com/DavidCardoso04"]] },
       ] as ReadonlyArray<{ title: string; links: ReadonlyArray<readonly [string, string]> }>,

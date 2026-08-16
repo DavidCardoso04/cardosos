@@ -129,6 +129,23 @@ public class Project {
         this.featured = featured;
     }
 
+    /**
+     * Campos editoriais — geridos no painel admin e nunca tocados pela sincronização
+     * (§644: uma coluna ou é da sincronização ou é editorial, nunca ambas).
+     * Argumentos a null ficam por alterar: isto serve um PATCH, não um PUT.
+     */
+    public void applyEditorial(Boolean featured, Integer sortOrder, String descriptionPt) {
+        if (featured != null) {
+            this.featured = featured;
+        }
+        if (sortOrder != null) {
+            this.sortOrder = sortOrder;
+        }
+        if (descriptionPt != null) {
+            this.descriptionPt = descriptionPt.isBlank() ? null : descriptionPt;
+        }
+    }
+
     public UUID getId() { return id; }
     public Long getGithubId() { return githubId; }
     public String getSlug() { return slug; }

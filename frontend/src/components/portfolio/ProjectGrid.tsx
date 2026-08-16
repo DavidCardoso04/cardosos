@@ -5,9 +5,11 @@ type ProjectGridProps = {
   projects: ProjectSummary[];
   emptyLabel: string;
   badges: { done: string; wip: string };
+  /** Ver a nota em ProjectCard: depende de haver ou não uma secção h2 por cima. */
+  headingLevel?: 2 | 3;
 };
 
-export function ProjectGrid({ projects, emptyLabel, badges }: ProjectGridProps) {
+export function ProjectGrid({ projects, emptyLabel, badges, headingLevel }: ProjectGridProps) {
   if (projects.length === 0) {
     return <p className="font-body text-ink-soft">{emptyLabel}</p>;
   }
@@ -15,7 +17,7 @@ export function ProjectGrid({ projects, emptyLabel, badges }: ProjectGridProps) 
   return (
     <div className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,340px),1fr))] gap-[26px]">
       {projects.map((project) => (
-        <ProjectCard key={project.slug} project={project} badges={badges} />
+        <ProjectCard key={project.slug} project={project} badges={badges} headingLevel={headingLevel} />
       ))}
     </div>
   );
