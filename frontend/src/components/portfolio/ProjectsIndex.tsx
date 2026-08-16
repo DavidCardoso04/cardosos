@@ -14,7 +14,14 @@ export function ProjectsIndex({ projects }: { projects: ProjectSummary[] }) {
   return (
     <div className="mx-auto max-w-[1560px] px-[clamp(20px,3.4vw,56px)] py-14">
       <PageHeader label={t.projects.label} rail={<SourceRail label={t.projects.rail} />} />
-      <ProjectGrid projects={projects} emptyLabel={t.projects.empty} badges={t.projects.badges} />
+      {/* headingLevel=2: aqui os cartões vêm logo a seguir ao h1 da página, sem secção
+          h2 pelo meio como na capa. */}
+      <ProjectGrid
+        projects={projects}
+        emptyLabel={t.projects.empty}
+        badges={t.projects.badges}
+        headingLevel={2}
+      />
     </div>
   );
 }
