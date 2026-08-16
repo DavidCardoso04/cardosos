@@ -22,7 +22,9 @@ export function Nav({ projectCount }: { projectCount: number }) {
         className="pointer-events-none absolute inset-x-0 top-0 z-[1] h-[180px] bg-gradient-to-b from-ink/[0.09] to-transparent"
       />
 
-      <nav className="relative z-[3] mx-auto flex max-w-[1560px] flex-wrap items-center gap-x-7 gap-y-3.5 px-[clamp(20px,3.4vw,56px)] pt-[22px]">
+      {/* w-full obrigatório: como item de um contentor flex-col (layout.tsx), o mx-auto
+          sozinho encolhe o nav ao tamanho do conteúdo em vez de o centrar a toda a largura. */}
+      <nav className="relative z-[3] mx-auto flex w-full max-w-[1560px] flex-wrap items-center gap-x-7 gap-y-3.5 px-[clamp(20px,3.4vw,56px)] pt-[22px]">
         <div className="flex items-center gap-0.5 font-mono text-[11px] font-medium leading-none">
           <button
             type="button"
