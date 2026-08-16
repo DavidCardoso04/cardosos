@@ -1,4 +1,5 @@
 import { AdminPanel } from "@/components/admin/AdminPanel";
+import { BackLink } from "@/components/layout/BackLink";
 
 export const metadata = {
   title: "Admin — David Cardoso",
@@ -9,6 +10,7 @@ export const metadata = {
 export default function AdminPage() {
   return (
     <div className="mx-auto max-w-[1120px] px-[clamp(20px,3.4vw,56px)] py-14">
+      <BackLink className="mb-6" />
       <h1 className="mb-8 font-display text-section">
         <span className="text-ink-ghost">/</span>ADMIN
       </h1>

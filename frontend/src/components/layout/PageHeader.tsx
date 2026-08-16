@@ -1,8 +1,7 @@
 "use client";
 
-import Link from "next/link";
 import type { ReactNode } from "react";
-import { useLocale } from "@/lib/i18n/LocaleProvider";
+import { BackLink } from "./BackLink";
 
 type PageHeaderProps = {
   label: string;
@@ -12,17 +11,9 @@ type PageHeaderProps = {
 };
 
 export function PageHeader({ label, lead, rail, action }: PageHeaderProps) {
-  const { t } = useLocale();
-
   return (
     <div className="mb-10">
-      <Link
-        href="/"
-        className="mb-6 inline-flex items-center gap-2 font-mono text-mono-label uppercase text-ink-faint hover:text-accent"
-      >
-        <span aria-hidden="true">←</span>
-        {t.pages.backHome}
-      </Link>
+      <BackLink className="mb-6" />
 
       <div className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-3">
         <h1 className="font-display text-section">

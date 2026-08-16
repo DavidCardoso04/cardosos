@@ -2,6 +2,7 @@ import { notFound } from "next/navigation";
 import Markdown from "react-markdown";
 import rehypeSanitize from "rehype-sanitize";
 import { getProjectBySlug, getProjects } from "@/lib/api/client";
+import { BackLink } from "@/components/layout/BackLink";
 import { LanguageBar } from "@/components/portfolio/LanguageBar";
 
 export async function generateStaticParams() {
@@ -26,6 +27,8 @@ export default async function ProjectDetailPage({ params }: { params: Promise<{ 
 
   return (
     <div className="mx-auto max-w-[1120px] px-[clamp(20px,3.4vw,56px)] py-14">
+      {/* De um projeto, o regresso natural é à lista, não à capa. */}
+      <BackLink variant="projects" className="mb-6" />
       <h1 className="font-display text-section">{project.name}</h1>
       {project.description && (
         <p className="mt-3 font-body text-lead text-ink-soft text-pretty">{project.description}</p>
