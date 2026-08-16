@@ -4,10 +4,10 @@
 
 ## Progresso (atualizado 2026-08-15)
 
-- [ ] **Tarefa 1 — Dependências, chaves e schema de auth ← continuar aqui**
-- [ ] Tarefa 2 — Emissão e validação de JWT
-- [ ] Tarefa 3 — Login, refresh e SecurityConfig
-- [ ] Tarefa 4 — Schema e domínio de contacto
+- [x] Tarefa 1 — Dependências, chaves e schema de auth (`320bb4a`)
+- [x] Tarefa 2 — Emissão e validação de JWT (`d9b2173`)
+- [x] Tarefa 3 — Login, refresh e SecurityConfig (`7db79b5`)
+- [ ] **Tarefa 4 — Schema e domínio de contacto ← continuar aqui**
 - [ ] Tarefa 5 — Endpoint público de contacto (honeypot + rate limiting)
 - [ ] Tarefa 6 — Notificações: email (Resend) e WhatsApp
 - [ ] Tarefa 7 — Endpoints de administração
@@ -554,7 +554,7 @@ git commit -m "feat: emissao e validacao de tokens JWT"
 - Criar: `backend/src/main/java/com/cardosos/auth/web/dto/TokenResponse.java`
 - Criar: `backend/src/main/java/com/cardosos/auth/web/AuthController.java`
 - Criar: `backend/src/main/java/com/cardosos/auth/internal/AdminUserBootstrap.java`
-- Criar: `backend/src/main/java/com/cardosos/shared/security/SecurityConfig.java`
+- Criar: `backend/src/main/java/com/cardosos/auth/internal/SecurityConfig.java` (**divergência confirmada na execução:** o plano previa-o em `shared/security`, mas precisa do `JwtService`, que é interno de `auth`, e o Modulith só permite aceder ao pacote raiz ou às interfaces nomeadas de outro módulo. Foi criado logo em `auth.internal`, que é onde pertence de facto. `ModularityTests` passa.)
 
 **Interfaces:**
 - Consome: `JwtService` (Tarefa 2), `AdminUserRepository`/`RefreshTokenRepository` (Tarefa 1).
@@ -758,12 +758,11 @@ class AdminUserBootstrap implements ApplicationRunner {
 
 - [ ] **Passo 5: SecurityConfig**
 
-`backend/src/main/java/com/cardosos/shared/security/SecurityConfig.java`:
+`backend/src/main/java/com/cardosos/auth/internal/SecurityConfig.java`:
 
 ```java
-package com.cardosos.shared.security;
+package com.cardosos.auth.internal;
 
-import com.cardosos.auth.internal.JwtService;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.http.HttpMethod;
@@ -834,7 +833,7 @@ class SecurityConfig {
 }
 ```
 
-`SecurityConfig` vive em `shared` e importa `JwtService` de `auth.internal` — o Modulith vai reclamar. Se `modulith:verify` falhar no Passo 6, mover `SecurityConfig` para dentro de `com.cardosos.auth.internal` (a configuração de segurança pertence de facto ao módulo auth) e voltar a correr.
+Fica em `auth.internal` e não em `shared` — ver a nota na lista de ficheiros acima. `ModularityTests` confirmou que assim passa.
 
 - [ ] **Passo 6: Verificar módulos e testes**
 
@@ -2407,7 +2406,7 @@ git push origin Developing
 
 **Consistência de tipos:** `TokenResponse { accessToken, refreshToken, expiresIn }` é produzido na Tarefa 3 e consumido tal e qual nas Tarefas 9 (`LoginForm`) e 10. `ContactSubmittedEvent` tem a mesma assinatura na Tarefa 4 (definição) e na Tarefa 6 (listener). `ProjectSummary` do front-end já tem `featured: boolean` desde a Semana 3, que é o que a Tarefa 9 usa.
 
-**Risco conhecido:** o `SecurityConfig` em `shared` importa de `auth.internal` e pode fazer `modulith:verify` falhar. A Tarefa 3, Passo 5 diz exatamente o que fazer nesse caso.
+**Risco resolvido:** o `SecurityConfig` foi criado em `auth.internal` (e não em `shared`, como o primeiro rascunho previa) precisamente para não violar a fronteira de módulos. Confirmado com `ModularityTests` verde.
 
 ---
 
