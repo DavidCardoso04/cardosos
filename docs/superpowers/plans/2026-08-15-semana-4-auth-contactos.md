@@ -1470,7 +1470,15 @@ import java.util.Map;
  * funcionar — ver o passo de verificação.
  *
  * Template esperado ({{1}} = nome, {{2}} = email, {{3}} = mensagem):
- *   "Novo contacto no site. Nome: {{1}}. Email: {{2}}. Mensagem: {{3}}"
+ *
+ *   Novo contacto no site.
+ *   Nome: {{1}}
+ *   Email: {{2}}
+ *   Mensagem: {{3}}
+ *   — CardosOS
+ *
+ * O "— CardosOS" final não é decoração: a Meta rejeita templates cujo corpo termina
+ * numa variável. A primeira versão deste plano acabava em {{3}} e teria sido recusada.
  */
 @Component
 class WhatsAppNotifier {
@@ -1612,7 +1620,7 @@ Esperado: `BUILD SUCCESS`, incluindo `ModularityTests` — `notification` import
 Preparação, fora do código:
 
 1. **Resend:** criar conta em resend.com, gerar API key. Sem domínio verificado, o Resend só envia para o email da própria conta — pôr esse endereço em `CONTACT_TO_EMAIL` e `onboarding@resend.dev` em `CONTACT_FROM_EMAIL`.
-2. **WhatsApp:** criar app em developers.facebook.com → produto WhatsApp. A Meta dá um número de teste e um `Phone Number ID`. Verificar o número pessoal como destinatário de teste. Criar o template `contacto_novo` em pt_PT com três variáveis no corpo e esperar aprovação.
+2. **WhatsApp:** criar app em developers.facebook.com (tipo *Business*) → produto WhatsApp. A Meta dá um número de teste grátis e um `Phone Number ID` — o número descartável só é preciso em produção. Verificar o número pessoal como destinatário (máximo 5 no número de teste). Testar com o template `hello_world`, que já vem criado. O token da página de *API Setup* expira em 24h: para o projeto, gerar um permanente em business.facebook.com → Utilizadores do sistema, com a permissão `whatsapp_business_messaging`. Por fim criar o template `contacto_novo`, categoria **Utility**, idioma **Portuguese (PT)**, com o corpo indicado no `WhatsAppNotifier` — incluindo a linha final `— CardosOS`, sem a qual a Meta recusa por o corpo terminar numa variável.
 
 Com as variáveis no `.env`:
 
