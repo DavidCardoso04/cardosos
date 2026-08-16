@@ -1,12 +1,15 @@
 "use client";
 
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { useLocale } from "@/lib/i18n/LocaleProvider";
 import { LINKEDIN_URL } from "@/lib/data/socials";
 import { totalExperienceShort } from "@/lib/data/experience";
 
 export function Nav({ projectCount }: { projectCount: number }) {
   const { locale, setLocale, t } = useLocale();
+  const pathname = usePathname();
+  const isHome = pathname === "/";
 
   return (
     <>
@@ -25,6 +28,18 @@ export function Nav({ projectCount }: { projectCount: number }) {
       {/* w-full obrigatório: como item de um contentor flex-col (layout.tsx), o mx-auto
           sozinho encolhe o nav ao tamanho do conteúdo em vez de o centrar a toda a largura. */}
       <nav className="relative z-[3] mx-auto flex w-full max-w-[1560px] flex-wrap items-center gap-x-7 gap-y-3.5 px-[clamp(20px,3.4vw,56px)] pt-[22px]">
+        {/* Escondido na capa: lá já se está em casa, e o hero mostra o nome em grande.
+            Nas sub-páginas é a única forma óbvia de voltar — e devolve-lhes identidade,
+            que o redesenho tinha tirado ao remover o Header da Semana 3. */}
+        {!isHome && (
+          <Link
+            href="/"
+            className="font-display text-[15px] font-semibold tracking-[-0.01em] text-ink hover:text-accent"
+          >
+            CardosOS
+          </Link>
+        )}
+
         <div className="flex items-center gap-0.5 font-mono text-[11px] font-medium leading-none">
           <button
             type="button"
