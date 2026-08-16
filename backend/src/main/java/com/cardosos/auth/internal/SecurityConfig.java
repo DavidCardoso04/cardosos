@@ -4,6 +4,7 @@ import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.http.HttpMethod;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
+import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
 import org.springframework.security.config.http.SessionCreationPolicy;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
@@ -18,21 +19,23 @@ import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
 import java.util.List;
 
 /**
- * Vive em auth.internal, não em shared: precisa do JwtService, que é interno deste
- * módulo, e o Modulith só deixa outro módulo tocar no pacote raiz ou nas interfaces
- * nomeadas. A configuração de segurança é, de qualquer forma, matéria do módulo auth.
+ * Vive em auth.internal, não em shared: a configuração de segurança é matéria do módulo
+ * auth, e mantê-la aqui evita que outro módulo dependa dos internos deste.
+ *
+ * É pública para os testes de fatia web de outros módulos poderem importá-la e exercer
+ * as regras de autorização a sério — sem isso, um @WebMvcTest não carrega esta cadeia de
+ * filtros e qualquer teste de "isto está protegido?" passa sem testar nada.
  */
+// @EnableWebSecurity explícito para a classe ser autossuficiente: traz o HttpSecurity
+// de que o filterChain precisa. Sem isto, funciona na aplicação (a auto-configuração
+// trata do assunto) mas rebenta quando um @WebMvcTest a importa isolada.
 @Configuration
-class SecurityConfig {
+@EnableWebSecurity
+public class SecurityConfig {
 
     @Bean
     PasswordEncoder passwordEncoder() {
         return new BCryptPasswordEncoder();
-    }
-
-    @Bean
-    JwtDecoder jwtDecoder(JwtService jwtService) {
-        return jwtService.decoder();
     }
 
     @Bean
