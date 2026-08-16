@@ -24,6 +24,12 @@ github:
   token: ${GITHUB_TOKEN:}
   username: ${GITHUB_USERNAME:}
 
+notification:
+  resend:
+    api-key: ${RESEND_API_KEY:}
+    from: ${CONTACT_FROM_EMAIL:}
+    to: ${CONTACT_TO_EMAIL:}
+
 auth:
   # Chave HMAC de 256 bits em base64. Gerar com: openssl rand -base64 32
   # Sem valor por omissão de propósito: um segredo com fallback acaba sempre por ir
