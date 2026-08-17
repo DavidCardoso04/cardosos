@@ -8,9 +8,11 @@ Levantamento feito com ferramentas sobre o código, não de memória. Cada entra
 
 # PARTE 1 — O QUE SE PODE APAGAR
 
-## 1.1 Toda a stack do shadcn/ui está morta
+## 1.1 Stack do shadcn/ui — ✅ REMOVIDA em 2026-08-16
 
-**O maior achado.** O redesenho de 2026-08-13 substituiu todos os botões por Tailwind direto e ninguém reparou que a biblioteca ficou órfã.
+**Feito.** Fica o registo do que era e porquê, para não voltar a entrar por engano.
+
+O redesenho de 2026-08-13 substituiu todos os botões por Tailwind direto e ninguém reparou que a biblioteca ficou órfã.
 
 **Verificado:** `grep` por importações de `@/components/ui` em todo o `src/` devolve zero resultados fora do próprio ficheiro.
 
@@ -37,7 +39,9 @@ button.tsx  (0 consumidores)
 
 > `lucide-react` (38 MB) e `tw-animate-css` nunca foram usados em lado nenhum — o `tw-animate-css` nem sequer é importado no `globals.css`. Só de `node_modules`, isto são **~62 MB**.
 
-**Nota adicional:** o `button.tsx` não está apenas sem uso — está **partido**. Refere tokens (`ring`, `destructive`, `muted`, `foreground`) que o redesenho apagou do `globals.css`. Se alguém o importasse hoje, renderizava sem estilos.
+**Nota adicional:** o `button.tsx` não estava apenas sem uso — estava **partido**. Referia tokens (`ring`, `destructive`, `muted`, `foreground`) que o redesenho apagou do `globals.css`. Se alguém o importasse, renderizava sem estilos.
+
+**Resultado real da remoção:** `node_modules` de **563 MB para 451 MB** (−112 MB, mais do que os 62 MB estimados, porque as dependências transitivas também saíram). `dependencies` de 10 para 5. Verificado com `tsc`, build de produção sem back-end e as sete rotas no browser, sem erros de consola nem alterações visuais.
 
 ## 1.2 Componentes órfãos do heatmap
 
@@ -265,18 +269,18 @@ Se algum dia se retomar o WhatsApp: o corpo não pode acabar em `{{3}}`. Daí o 
 
 # RESUMO POR PRIORIDADE
 
-**Limpeza imediata, sem risco** (~62 MB e 3 ficheiros):
-1. Apagar a stack do shadcn e desinstalar as sete dependências (1.1)
+**Feito:**
+- ~~Apagar a stack do shadcn~~ ✅ 2026-08-16 (−112 MB)
 
 **Decisões de âmbito, a tomar antes da Semana 5:**
-2. RF-03 — reintegrar o heatmap ou mudar o requisito (2.1)
-3. RF-12 — dark mode volta ou sai do documento (2.1)
-4. RF-10 — o "elemento assinatura" volta à interface? (2.1)
+1. RF-03 — reintegrar o heatmap ou mudar o requisito (2.1)
+2. RF-12 — dark mode volta ou sai do documento (2.1)
+3. RF-10 — o "elemento assinatura" volta à interface? (2.1)
 
 **Antes de publicar seja o que for:**
-5. Substituir a experiência fictícia (4.1)
-6. Registar o domínio e fazer o deploy (4.2)
-7. Rodar a chave do Resend e escolher password (4.3)
+4. Substituir a experiência fictícia (4.1)
+5. Registar o domínio e fazer o deploy (4.2)
+6. Rodar a chave do Resend e escolher password (4.3)
 
 **Semana 5:** chatbot (RF-06)
 **Semana 6:** estado degradado honesto (3.1), retentativas e `notified_at`
