@@ -12,15 +12,15 @@ export const DICTIONARY = {
     },
     hero: {
       role: "Application Support & Development",
-      line: "Mantenho aplicações de pé e construo as ferramentas pequenas que faltam por perto.",
+      line: "Mantenho aplicações de pé num banco e construo as ferramentas internas que faltam. Back-end com Java é onde me sinto melhor.",
       cta: "Ver projetos",
     },
     about: {
       label: "SOBRE",
       more: "Ver mais sobre mim",
-      p1: "Trabalho em suporte e desenvolvimento de aplicações — o sítio onde o software encontra as pessoas que dependem dele. Diagnosticar o que falhou, corrigir, e evitar que volte a acontecer.",
-      p2: "Construo ferramentas pequenas e específicas: APIs, monitorização, automações que poupam horas repetidas. Prefiro sistemas que se explicam a sistemas que impressionam.",
-      p3: "Este site não é uma página estática. Lê-se a si próprio: projetos, horas e atividade vêm de APIs, não de texto que escrevi há seis meses.",
+      p1: "Estudante do 3.º ano de Gestão de Sistemas e Computação, em horário pós-laboral. A experiência prática veio do percurso académico, de dois estágios e de uma academia de desenvolvimento.",
+      p2: "Hoje faço suporte e desenvolvimento aplicacional em contexto bancário — diagnosticar o que falhou, corrigir, e perceber porque aconteceu. O meu forte é back-end com Java, e procuro projetos que me obriguem a consolidar o que sei.",
+      p3: "Este site é um desses projetos. Não é uma página estática: lê-se a si próprio — os projetos, as linguagens e o percurso vêm de APIs e da base de dados, não de texto que escrevi há seis meses.",
     },
     now: {
       title: "AGORA",
@@ -85,7 +85,7 @@ export const DICTIONARY = {
     pages: {
       backHome: "Voltar à capa",
       backProjects: "Voltar aos projetos",
-      aboutLead: "Suporte e desenvolvimento de aplicações — diagnosticar, corrigir, e evitar que volte a acontecer.",
+      aboutLead: "Estudante de Gestão de Sistemas e Computação. Back-end com Java, e suporte aplicacional em contexto bancário.",
       expLead: "Percurso completo, com as durações calculadas a partir das datas de cada entrada.",
     },
     contact: {
@@ -123,15 +123,15 @@ export const DICTIONARY = {
     },
     hero: {
       role: "Application Support & Development",
-      line: "I keep applications running and build the small tools missing around them.",
+      line: "I keep applications running at a bank and build the internal tools that are missing. Back-end with Java is where I am most at home.",
       cta: "See projects",
     },
     about: {
       label: "ABOUT",
       more: "More about me",
-      p1: "I work in application support and development — where software meets the people who depend on it. Diagnose what broke, fix it, then stop it happening again.",
-      p2: "I build small, specific tools: APIs, monitoring, automations that save repeated hours. I prefer systems that explain themselves to systems that impress.",
-      p3: "This site is not a static page. It reads itself: projects, hours and activity come from APIs, not from copy I wrote six months ago.",
+      p1: "Third-year student of Systems Management and Computing, studying in the evenings. The hands-on experience came from coursework, two internships and a development academy.",
+      p2: "Today I do application support and development in banking — diagnose what broke, fix it, and understand why it happened. Back-end with Java is my strength, and I look for projects that force me to consolidate what I know.",
+      p3: "This site is one of those projects. It is not a static page: it reads itself — the projects, the languages and the track record come from APIs and the database, not from copy I wrote six months ago.",
     },
     now: {
       title: "NOW",
@@ -196,7 +196,7 @@ export const DICTIONARY = {
     pages: {
       backHome: "Back to home",
       backProjects: "Back to projects",
-      aboutLead: "Application support and development — diagnose, fix, then stop it happening again.",
+      aboutLead: "Systems Management and Computing student. Back-end with Java, and application support in banking.",
       expLead: "Full track record, with durations computed from each entry's dates.",
     },
     contact: {
