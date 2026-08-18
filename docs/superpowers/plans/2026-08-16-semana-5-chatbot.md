@@ -10,8 +10,8 @@
 - [x] Tarefa 4 — Front-end passa a ler percurso e stack da API (`6bc3fbe`)
 - [x] Tarefa 5 — Bio reescrita a partir do texto real (`626c425`)
 - [x] Tarefa 6 — `LlmClient` (DeepSeek) (`7691eca`)
-- [ ] **Tarefa 7 — `PromptBuilder` com cache ← continuar aqui**
-- [ ] Tarefa 8 — `ChatRateLimiter`
+- [x] Tarefa 7 — `PromptBuilder` com cache (`b702140`)
+- [ ] **Tarefa 8 — `ChatRateLimiter` ← continuar aqui**
 - [ ] Tarefa 9 — `ChatController` e persistência de conversas
 - [ ] Tarefa 10 — `ChatDock` ligado a sério
 - [ ] Tarefa 11 — Verificação ponta a ponta e fecho
