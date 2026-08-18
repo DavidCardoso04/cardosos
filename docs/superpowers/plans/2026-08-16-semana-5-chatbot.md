@@ -8,8 +8,8 @@
 - [x] Tarefa 2 — Dados reais do percurso e da stack (`28d7a2b`)
 - [x] Tarefa 3 — `PortfolioApi` e endpoints públicos (`4be40cf`, + V10 a corrigir a ordenação da stack)
 - [x] Tarefa 4 — Front-end passa a ler percurso e stack da API (`6bc3fbe`)
-- [ ] **Tarefa 5 — Bio reescrita a partir do texto real ← continuar aqui**
-- [ ] Tarefa 6 — `LlmClient` (DeepSeek)
+- [x] Tarefa 5 — Bio reescrita a partir do texto real (`626c425`)
+- [ ] **Tarefa 6 — `LlmClient` (DeepSeek) ← continuar aqui**
 - [ ] Tarefa 7 — `PromptBuilder` com cache
 - [ ] Tarefa 8 — `ChatRateLimiter`
 - [ ] Tarefa 9 — `ChatController` e persistência de conversas
