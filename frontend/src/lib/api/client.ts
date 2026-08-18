@@ -4,6 +4,8 @@ import type {
   ProjectDetail,
   ProjectSummary,
   SystemStatus,
+  Experience,
+  TechStack,
 } from "./types";
 
 const API_URL = process.env.INTERNAL_API_URL ?? "http://localhost:8080/api/v1";
@@ -67,4 +69,12 @@ export async function getSystemStatus(): Promise<SystemStatus | null> {
 
 export function getGithubStats() {
   return apiFetch<ContributionCalendar>("/stats/github", 300);
+}
+
+export function getExperience() {
+  return apiFetch<Experience[]>("/experience", 300);
+}
+
+export function getStack() {
+  return apiFetch<TechStack[]>("/stack", 300);
 }

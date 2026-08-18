@@ -3,11 +3,11 @@
 import { useLocale } from "@/lib/i18n/LocaleProvider";
 import { PageHeader } from "@/components/layout/PageHeader";
 import { SourceRail } from "@/components/layout/SourceRail";
-import { STACK } from "@/lib/data/stack";
+import type { TechStack } from "@/lib/api/types";
 
-export function AboutDetail() {
+export function AboutDetail({ stack }: { stack: TechStack[] }) {
   const { t } = useLocale();
-  const byCategory = Object.groupBy(STACK, (item) => item.category);
+  const byCategory = Object.groupBy(stack, (item) => item.category);
 
   return (
     <div className="mx-auto max-w-[1120px] px-[clamp(20px,3.4vw,56px)] py-14">

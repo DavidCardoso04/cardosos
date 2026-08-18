@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { archivo, inter, jetbrainsMono } from "@/lib/fonts";
-import { getProjects } from "@/lib/api/client";
+import { getExperience, getProjects } from "@/lib/api/client";
+import { professionalMonths } from "@/lib/utils/duration";
 import { LocaleProvider } from "@/lib/i18n/LocaleProvider";
 import { Nav } from "@/components/layout/Nav";
 import { Footer } from "@/components/layout/Footer";
@@ -16,8 +17,11 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   // O contador do nav mostra o número real de projetos. Sem try/catch de propósito:
   // getProjects() nunca lança (ver lib/api/client.ts) — devolve null se o back-end
   // não responder, e o contador fica a 0 em vez de derrubar o layout e o site inteiro.
-  const result = await getProjects();
-  const projectCount = result?.data.length ?? 0;
+  const [projectsResult, experienceResult] = await Promise.all([getProjects(), getExperience()]);
+  const projectCount = projectsResult?.data.length ?? 0;
+  // Só WORK e INTERNSHIP contam — ver professionalMonths(). Com formação incluída o
+  // badge diria 8a 8m em vez de 1a 9m.
+  const experienceMonths = professionalMonths(experienceResult?.data ?? []);
 
   return (
     <html lang="pt" className={`${archivo.variable} ${inter.variable} ${jetbrainsMono.variable}`}>
@@ -28,7 +32,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
               com um vazio branco por baixo. Os elementos absolutos do Nav e o ChatDock
               fixo estão fora do fluxo, por isso não contam como itens do flex. */}
           <div className="relative flex min-h-dvh flex-col overflow-x-hidden">
-            <Nav projectCount={projectCount} />
+            <Nav projectCount={projectCount} experienceMonths={experienceMonths} />
             <main id="conteudo" className="flex-1">{children}</main>
             <Footer />
             <ChatDock />

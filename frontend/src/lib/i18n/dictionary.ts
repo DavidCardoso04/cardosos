@@ -44,6 +44,7 @@ export const DICTIONARY = {
     stack: {
       label: "STACK",
       rail: "conteúdo editorial",
+      empty: "Stack indisponível de momento.",
       categories: {
         LANGUAGE: "Linguagens",
         FRAMEWORK: "Frameworks",
@@ -56,7 +57,14 @@ export const DICTIONARY = {
       label: "EXPERIÊNCIA",
       rail: "fonte · calculado a partir das datas",
       nowTag: "Agora",
-      note: "conteúdo editorial · liga-se à base de dados quando o painel de administração existir",
+      empty: "Percurso indisponível de momento.",
+      kinds: {
+        WORK: "trabalho",
+        INTERNSHIP: "estágio",
+        EDUCATION: "formação",
+        CERTIFICATION: "certificação",
+      },
+      note: "conteúdo editorial · gerido na base de dados",
     },
     cta: {
       label: "CONTACTO",
@@ -147,6 +155,7 @@ export const DICTIONARY = {
     stack: {
       label: "STACK",
       rail: "editorial content",
+      empty: "Stack unavailable right now.",
       categories: {
         LANGUAGE: "Languages",
         FRAMEWORK: "Frameworks",
@@ -159,7 +168,14 @@ export const DICTIONARY = {
       label: "EXPERIENCE",
       rail: "source · computed from dates",
       nowTag: "Now",
-      note: "editorial content · wired to the database once the admin panel exists",
+      empty: "Track record unavailable right now.",
+      kinds: {
+        WORK: "work",
+        INTERNSHIP: "internship",
+        EDUCATION: "education",
+        CERTIFICATION: "certification",
+      },
+      note: "editorial content · managed in the database",
     },
     cta: {
       label: "CONTACT",

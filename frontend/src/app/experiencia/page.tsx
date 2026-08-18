@@ -1,7 +1,9 @@
+import { getExperience } from "@/lib/api/client";
 import { ExperienceDetail } from "@/components/experience/ExperienceDetail";
 
 export const metadata = { title: "Percurso — David Cardoso" };
 
-export default function ExperiencePage() {
-  return <ExperienceDetail />;
+export default async function ExperiencePage() {
+  const result = await getExperience();
+  return <ExperienceDetail experiences={result?.data ?? []} />;
 }
