@@ -4,10 +4,10 @@
 
 ## Progresso (atualizado 2026-08-16)
 
-- [ ] **Tarefa 1 — Schema: stack, experiência e chat ← continuar aqui**
-- [ ] Tarefa 2 — Dados reais do percurso e da stack
-- [ ] Tarefa 3 — `PortfolioApi` e endpoints públicos
-- [ ] Tarefa 4 — Front-end passa a ler percurso e stack da API
+- [x] Tarefa 1 — Schema: stack, experiência e chat (`d7925f9`)
+- [x] Tarefa 2 — Dados reais do percurso e da stack (`28d7a2b`)
+- [x] Tarefa 3 — `PortfolioApi` e endpoints públicos (`4be40cf`, + V10 a corrigir a ordenação da stack)
+- [ ] **Tarefa 4 — Front-end passa a ler percurso e stack da API ← continuar aqui**
 - [ ] Tarefa 5 — Bio reescrita a partir do texto real
 - [ ] Tarefa 6 — `LlmClient` (DeepSeek)
 - [ ] Tarefa 7 — `PromptBuilder` com cache
