@@ -12,7 +12,7 @@
 - [x] Tarefa 6 — ETags nos endpoints públicos (`b8555ab`)
 - [x] Tarefa 7 — Healthchecks com estado das dependências (`d804a5d`)
 - [x] Tarefa 8 — Backup e restauro, com ciclo testado (`e7f87a9`)
-- [ ] **Tarefa 9 ← continuar aqui**: verificação ponta a ponta e fecho
+- [x] Tarefa 9 — Verificação ponta a ponta e fecho
 
 Execução: inline, tarefa a tarefa, no branch `Developing`. Padrão de cada tarefa: escrever → `./mvnw test` ou `npx tsc --noEmit` → verificar a sério → parar processos → **um commit por tarefa**. No fim: merge para `main` + tag `v0.6.0`.
 
@@ -407,6 +407,18 @@ Em `docs/RESTAURO.md`: o procedimento passo a passo, e a lista explícita do que
 ---
 
 ### Tarefa 9: Verificação ponta a ponta e fecho
+
+**Resultado da verificação, 2026-08-19:**
+
+- `./mvnw test` — 58 testes, 0 falhas, 1 ignorado (o smoke test que precisa de `GITHUB_TOKEN`)
+- Os quatro testes não negociáveis desta semana, por nome: `GithubClientResilienceTest` (2), `SyncResilienceTest` (1), `SyncIdempotencyTest` (1), `ChatControllerTest` (6) — todos verdes
+- `npx tsc --noEmit` e `npm run build` **com o back-end parado** — ambos a passar, 17 páginas pré-renderizadas
+- Back-end desligado, as quatro rotas (`/`, `/projetos`, `/experiencia`, `/sobre`) mostram o aviso de fonte indisponível; a religar, voltam aos dados reais
+- Ciclo de backup e restauro: dump → base de dados descartável → `TRUNCATE` → restauro → 5 experiências, 4 projetos, 13 itens de stack
+- Lighthouse Accessibility nas seis páginas (`/`, `/projetos`, `/projetos/cardosos`, `/experiencia`, `/sobre`, `/contacto`): **100** em todas, sem auditorias falhadas
+- ETag verificado no container: `200` com `ETag`, depois `304` com corpo vazio; `/api/v1/system/status` sem `ETag`
+- `/actuator/health` anónimo devolve só `{"status":"UP"}`; com token de admin mostra `sync` → `state: stale`, `githubCircuitBreaker: CLOSED`
+
 
 - [ ] Suite completa: `./mvnw test`, `npx tsc --noEmit`, `npm run build` **sem back-end**
 - [ ] **Os quatro testes não negociáveis desta semana passam** — listá-los pelo nome na saída do Maven, não assumir
