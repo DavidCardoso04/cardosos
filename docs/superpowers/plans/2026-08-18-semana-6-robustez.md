@@ -11,8 +11,8 @@
 - [x] Tarefa 5 — Front-end mostra a fonte indisponível em vez de mentir (`6187652`)
 - [x] Tarefa 6 — ETags nos endpoints públicos (`b8555ab`)
 - [x] Tarefa 7 — Healthchecks com estado das dependências (`d804a5d`)
-- [ ] **Tarefa 8 ← continuar aqui**: backup e restauro, com ciclo testado
-- [ ] Tarefa 9 — Verificação ponta a ponta e fecho
+- [x] Tarefa 8 — Backup e restauro, com ciclo testado (`e7f87a9`)
+- [ ] **Tarefa 9 ← continuar aqui**: verificação ponta a ponta e fecho
 
 Execução: inline, tarefa a tarefa, no branch `Developing`. Padrão de cada tarefa: escrever → `./mvnw test` ou `npx tsc --noEmit` → verificar a sério → parar processos → **um commit por tarefa**. No fim: merge para `main` + tag `v0.6.0`.
 
@@ -379,16 +379,21 @@ management:
 
 - [ ] **Passo 2: Testar o ciclo completo a sério**
 
-Não basta correr o dump. O critério da semana diz *restauro testado com sucesso*:
+Não basta correr o dump. O critério da semana diz *restauro testado com sucesso*.
+
+**Corrigido a 2026-08-19:** o ciclo corre numa base de dados descartável, não na que está
+em uso. É a mesma prova — o restauro escreve por cima de tabelas já povoadas — sem pôr os
+dados reais na mão de um erro de dedo:
 
 ```bash
 docker compose up -d
-./scripts/backup.sh
-docker exec cardosos-postgres-1 psql -U cardosos -d cardosos \
-  -c "DELETE FROM portfolio_experience;"
-./scripts/restore.sh backups/<ficheiro>
-docker exec cardosos-postgres-1 psql -U cardosos -d cardosos \
-  -c "SELECT count(*) FROM portfolio_experience;"
+bash scripts/backup.sh
+docker exec cardosos-postgres-1 psql -U cardosos -d postgres -c "CREATE DATABASE cardosos_restore_test;"
+DB_NAME=cardosos_restore_test bash scripts/restore.sh backups/<ficheiro> --sim
+docker exec cardosos-postgres-1 psql -U cardosos -d cardosos_restore_test -c "TRUNCATE portfolio_experience;"
+DB_NAME=cardosos_restore_test bash scripts/restore.sh backups/<ficheiro> --sim
+docker exec cardosos-postgres-1 psql -U cardosos -d cardosos_restore_test -c "SELECT count(*) FROM portfolio_experience;"
+docker exec cardosos-postgres-1 psql -U cardosos -d postgres -c "DROP DATABASE cardosos_restore_test;"
 ```
 
 Tem de devolver **5**. Se não devolver, o backup não presta e a tarefa não está feita.
