@@ -1,6 +1,6 @@
 # CardosOS — Apagar, fazer e corrigir
 
-Estado em **2026-08-18**, fim da Semana 5 (tag `v0.5.0`). Semanas 1 a 5 feitas; 6 a 8 por fazer.
+Estado em **2026-08-19**, fim da Semana 6 (tag `v0.6.0`). Semanas 1 a 6 feitas; 7 e 8 por fazer.
 
 Levantamento feito com ferramentas sobre o código, não de memória. Cada entrada diz o que foi verificado e como.
 
@@ -146,7 +146,7 @@ Falta pouco: setas de subir/descer, ou um campo numérico.
 | Semana | Foco | Notas |
 |---|---|---|
 | ~~**5**~~ | ~~Chatbot~~ | ✅ feito — DeepSeek ligado, contexto real da base de dados |
-| **6** | Robustez | Resilience4j, ETags, backups, e o estado degradado honesto (ver 3.1) |
+| **6** | Robustez | ✅ feita — Resilience4j, ETags, backups (`docs/RESTAURO.md`), health checks e o estado degradado honesto (3.1) |
 | **7** | CI/CD + integrações | GitHub Actions, webhook, WakaTime/Spotify/Strava. Aqui o rate limiter tem de mudar (3.4) |
 | **8** | Acabamento | i18n com rotas por locale, SEO, README com diagramas |
 
@@ -163,7 +163,16 @@ O Documento de Design (§5, P2) pede `○ github indisponível · valores de 30 
 
 **Causa:** o `apiFetch` em `lib/api/client.ts` devolve `null` tanto para 404 como para falha de rede. Quem consome não distingue.
 
-**Correção:** tipo discriminado, `{ ok: true, data } | { ok: false, reason: "missing" | "unreachable" }`. Toca em todos os sítios de chamada. **É âmbito da Semana 6**, não um esquecimento.
+**Correção aplicada** (commits `acbdb96` e `6187652`): `apiFetch` devolve
+`{ ok: true, data, syncedAt } | { ok: false, reason: "missing" | "unreachable" }`, e cada
+secção passou a distinguir os dois casos com o componente `SourceUnavailable` (ícone, cor
+**e** texto). Os números do nav e o total do percurso desaparecem em vez de dizerem "0":
+um zero ali afirmava "zero projetos" e "zero experiência".
+
+**Verificado** com o back-end parado em `/`, `/projetos`, `/experiencia` e `/sobre`, e a
+recuperar depois de religar. Nota para quem repetir: a cache de dados do Next 16 em
+desenvolvimento vive em `.next/dev/cache` — sem a limpar, o site continua a mostrar os
+dados antigos e a verificação não prova nada.
 
 ## 3.2 Quatro eventos por completar — investigado, é resíduo histórico
 
@@ -219,6 +228,16 @@ Um portfólio profissional não pode ir para o ar com percurso falso.
 Trava o deploy, o HTTPS, o SPF/DKIM/DMARC e o webhook do GitHub. A Semana 1 dava isto como entregável e ficou por fazer; os comandos exatos estão no plano dessa semana, Tarefa 8.
 
 Enquanto não existir, o Resend só envia de `onboarding@resend.dev` para o email da própria conta, e os emails podem cair no spam.
+
+**Acrescentado na Semana 6 — o que também fica preso a isto:**
+
+- **fail2ban.** Precisa da VPS. Sem servidor não há sequer logs de SSH para vigiar.
+- **Backups automáticos.** Os scripts existem e o ciclo de restauro está testado
+  (`docs/RESTAURO.md`), mas correm à mão. Faltam o cron, a cifra do dump (`age` ou `gpg`)
+  e o envio para o Cloudflare R2. Um backup no mesmo disco da base de dados não protege
+  do caso que mais interessa: perder o disco.
+- **Restauro periódico de verificação**, num ambiente separado. Um backup nunca
+  restaurado é uma suposição, não uma garantia.
 
 ## 4.3 Segurança
 
@@ -282,6 +301,6 @@ Se algum dia se retomar o WhatsApp: o corpo não pode acabar em `{{3}}`. Daí o 
 5. Rodar as chaves do Resend **e do DeepSeek**, e escolher password de admin (4.3)
 
 **Semana 5:** chatbot (RF-06)
-**Semana 6:** estado degradado honesto (3.1), retentativas e `notified_at`
+**Semana 6:** ✅ feita — estado degradado honesto (3.1), circuit breaker, ETags, health checks, backups. Ficou de fora: retentativas e `notified_at`, e o teste não negociável 3 (webhook), que vai com o webhook na Semana 7
 **Semana 7:** rate limiter partilhado (3.4), integrações do cartão "AGORA"
 **Quando der jeito:** ordenação no admin (2.2), segundo canal de notificação, realce de sintaxe

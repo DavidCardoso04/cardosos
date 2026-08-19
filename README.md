@@ -10,7 +10,7 @@ Portfólio pessoal auto-alimentado. Ver `CardosOs/CardosOS-Documento-Tecnico.md`
 - [x] Semana 3 — Front-end de conteúdo (landing, /projetos, /projetos/[slug] — Lighthouse ≥ 90 confirmado)
 - [x] Semana 4 — Auth + contactos (JWT com rotação de refresh, painel admin, formulário com honeypot e limite de 3/hora, email via Resend — Lighthouse Accessibility 100 nas seis páginas)
 - [x] Semana 5 — Chatbot (assistente ligado ao DeepSeek, com percurso e stack reais na base de dados — Lighthouse Accessibility 100 nas seis páginas)
-- [ ] Semana 6 — Robustez
+- [x] Semana 6 — Robustez (circuit breaker no GitHub, ETags, health check com estado da sincronização, backups com restauro testado, e o site a dizer quando não consegue ler uma fonte — Lighthouse Accessibility 100 nas seis páginas)
 - [ ] Semana 7 — CI/CD + integrações extra
 - [ ] Semana 8 — Acabamento
 
@@ -71,4 +71,8 @@ Sobe Postgres + back-end. Ver `docker-compose.yml`.
 - **O percurso profissional e a stack passaram a vir da base de dados** (`portfolio_experience`, `portfolio_tech_stack`), semeados na migração V9. Os dados fictícios que vinham do mockup de desenho foram removidos. Editar por agora é escrever uma migração nova — o CRUD no painel admin continua por fazer (RF-08 parcial).
 - O contador de experiência no nav conta **só** `WORK` e `INTERNSHIP`. Somar também a formação daria 8a 8m em vez de 1a 9m, o que leria como experiência profissional.
 - Limites de custo do chat: 200 perguntas/dia globais (contadas na base de dados, sobrevivem a reinícios) e 20/hora por IP.
+- **Degradação visível (RNF-05).** Com o back-end em baixo, o site não diz "ainda não há projetos": cada secção diz que não conseguiu ler a fonte. Se precisares de reproduzir isto em desenvolvimento, apaga `frontend/.next/dev/cache` primeiro — a cache de dados do Next 16 continua a servir os valores antigos e a verificação não prova nada.
+- **Backups:** `bash scripts/backup.sh` e `bash scripts/restore.sh <dump>`. O restauro apaga dados e pede confirmação. Procedimento e o que falta para produção (cron, cifra, Cloudflare R2) em `docs/RESTAURO.md`. `backups/` está no `.gitignore`.
+- **Health check:** `/actuator/health` continua público para o Docker, mas os detalhes (última sincronização, estado do disjuntor do GitHub) só aparecem com token de admin. Dados velhos **nunca** põem a aplicação a `DOWN` — isso poria o Docker a reiniciar um serviço que está capaz de servir.
+
 - `rehype-shiki` (realce de sintaxe no README dos projetos) não está instalado — traz `vscode-textmate` como dependência git, bloqueada pela política `allow-git` do npm nesta máquina. README aparece sem realce de código até isso ser resolvido (ver plano da Semana 3, Tarefa 10).
