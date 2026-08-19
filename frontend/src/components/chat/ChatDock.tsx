@@ -4,41 +4,83 @@ import { useEffect, useRef, useState } from "react";
 import { useLocale } from "@/lib/i18n/LocaleProvider";
 
 type Message = { from: "me" | "ai"; text: string };
-type ChatState = "idle" | "thinking" | "error";
+type ChatState = "idle" | "thinking" | "error" | "limited";
 
 const STATE_COLOR: Record<ChatState, string> = {
   idle: "bg-live",
   thinking: "bg-stale",
   error: "bg-fault",
+  limited: "bg-stale",
 };
 
+const SESSION_STORAGE_KEY = "cardosos-chat-session";
+
+/** Reutilizada entre perguntas para o back-end manter o histórico da conversa. */
+function sessionKey(): string {
+  let key = sessionStorage.getItem(SESSION_STORAGE_KEY);
+  if (!key) {
+    key = crypto.randomUUID();
+    sessionStorage.setItem(SESSION_STORAGE_KEY, key);
+  }
+  return key;
+}
+
 export function ChatDock() {
-  const { t } = useLocale();
+  const { locale, t } = useLocale();
   const [open, setOpen] = useState(false);
   const [state, setState] = useState<ChatState>("idle");
   const [draft, setDraft] = useState("");
   const [messages, setMessages] = useState<Message[]>([]);
-  const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
-
-  useEffect(() => {
-    return () => {
-      if (timer.current) clearTimeout(timer.current);
-    };
-  }, []);
+  const logRef = useRef<HTMLDivElement>(null);
 
   const shown: Message[] = messages.length > 0 ? messages : [{ from: "ai", text: t.chat.seed }];
 
-  function send() {
+  // Manter o fim do histórico à vista ao chegar resposta.
+  useEffect(() => {
+    if (logRef.current) {
+      logRef.current.scrollTop = logRef.current.scrollHeight;
+    }
+  }, [messages, state]);
+
+  async function send() {
     const text = draft.trim();
-    if (!text) return;
-    setMessages([...shown, { from: "me", text }]);
+    if (!text || state === "thinking") return;
+
+    const withQuestion: Message[] = [...shown, { from: "me", text }];
+    setMessages(withQuestion);
     setDraft("");
     setState("thinking");
-    if (timer.current) clearTimeout(timer.current);
-    timer.current = setTimeout(() => {
+
+    try {
+      const res = await fetch("/api/proxy/chat", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ sessionKey: sessionKey(), message: text, locale }),
+      });
+
+      if (res.status === 429) {
+        // 429 tanto do teto diário como do limite por IP. A mensagem do back-end
+        // distingue-os; sem ela, fica a do limite por IP, que é a mais provável.
+        const detail = await res.json().catch(() => null);
+        const quotaSpent = typeof detail?.detail === "string" && detail.detail.includes("diário");
+        setMessages([...withQuestion, { from: "ai", text: quotaSpent ? t.chat.quotaSpent : t.chat.tooMany }]);
+        setState("limited");
+        return;
+      }
+
+      if (!res.ok) {
+        setMessages([...withQuestion, { from: "ai", text: t.chat.unavailable }]);
+        setState("error");
+        return;
+      }
+
+      const body = await res.json();
+      setMessages([...withQuestion, { from: "ai", text: body.reply }]);
+      setState("idle");
+    } catch {
+      setMessages([...withQuestion, { from: "ai", text: t.chat.unavailable }]);
       setState("error");
-      setMessages((current) => [...current, { from: "ai", text: t.chat.fallback }]);
-    }, 900);
+    }
   }
 
   return (
@@ -65,19 +107,28 @@ export function ChatDock() {
             </button>
           </div>
 
-          <div role="log" aria-live="polite" className="flex max-h-[300px] flex-col gap-3 overflow-y-auto p-4">
+          <div
+            ref={logRef}
+            role="log"
+            aria-live="polite"
+            className="flex max-h-[300px] flex-col gap-3 overflow-y-auto p-4"
+          >
             {shown.map((message, index) => (
               <div
                 key={index}
-                className={`max-w-[86%] rounded-xl border px-3 py-2.5 font-body text-[13.5px] leading-[1.5] text-pretty ${
+                className={`max-w-[86%] whitespace-pre-wrap rounded-xl border px-3 py-2.5 font-body text-[13.5px] leading-[1.5] text-pretty ${
                   message.from === "me"
                     ? "self-end border-ink bg-ink text-paper"
                     : "self-start border-hairline bg-paper text-ink"
                 }`}
               >
+                {/* Texto simples, nunca HTML (§772): o output do modelo não é de confiança. */}
                 {message.text}
               </div>
             ))}
+            {state === "thinking" && (
+              <div className="self-start font-mono text-mono-data text-ink-faint">{t.chat.states.thinking}</div>
+            )}
           </div>
 
           <div className="flex gap-2 border-t border-hairline px-3.5 py-3">
@@ -87,13 +138,16 @@ export function ChatDock() {
               onKeyDown={(event) => {
                 if (event.key === "Enter") send();
               }}
+              maxLength={1000}
+              disabled={state === "thinking"}
               placeholder={t.chat.placeholder}
-              className="flex-1 rounded-[9px] border border-hairline-strong px-3 py-2.5 font-body text-[13.5px] text-ink outline-none focus-visible:border-accent"
+              className="flex-1 rounded-[9px] border border-hairline-strong px-3 py-2.5 font-body text-[13.5px] text-ink outline-none focus-visible:border-accent disabled:opacity-60"
             />
             <button
               type="button"
               onClick={send}
-              className="cursor-pointer rounded-[9px] bg-ink px-3.5 py-2.5 font-body text-[13px] font-medium text-paper"
+              disabled={state === "thinking"}
+              className="cursor-pointer rounded-[9px] bg-ink px-3.5 py-2.5 font-body text-[13px] font-medium text-paper disabled:opacity-50"
             >
               {t.chat.send}
             </button>
