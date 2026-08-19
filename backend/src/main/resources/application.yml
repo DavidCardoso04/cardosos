@@ -78,4 +78,7 @@ management:
         include: health,info,modulith
   endpoint:
     health:
-      show-details: never
+      # when-authorized: o /actuator/health continua publico (o Docker precisa dele para
+      # o healthcheck), mas os detalhes — ultima sincronizacao, estado do disjuntor —
+      # so aparecem a quem esta autenticado. Sao informacao de dentro do sistema.
+      show-details: when-authorized
