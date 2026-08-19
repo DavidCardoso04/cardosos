@@ -10,8 +10,8 @@
 - [x] Tarefa 4 — Estado degradado honesto: o cliente de API distingue "vazio" de "inacessível" (`acbdb96`)
 - [x] Tarefa 5 — Front-end mostra a fonte indisponível em vez de mentir (`6187652`)
 - [x] Tarefa 6 — ETags nos endpoints públicos (`b8555ab`)
-- [ ] **Tarefa 7 ← continuar aqui**: healthchecks com estado das dependências
-- [ ] Tarefa 8 — Backup e restauro, com ciclo testado
+- [x] Tarefa 7 — Healthchecks com estado das dependências (`d804a5d`)
+- [ ] **Tarefa 8 ← continuar aqui**: backup e restauro, com ciclo testado
 - [ ] Tarefa 9 — Verificação ponta a ponta e fecho
 
 Execução: inline, tarefa a tarefa, no branch `Developing`. Padrão de cada tarefa: escrever → `./mvnw test` ou `npx tsc --noEmit` → verificar a sério → parar processos → **um commit por tarefa**. No fim: merge para `main` + tag `v0.6.0`.
