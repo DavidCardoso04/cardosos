@@ -6,7 +6,15 @@ import { useLocale } from "@/lib/i18n/LocaleProvider";
 import { LINKEDIN_URL } from "@/lib/data/socials";
 import { formatDuration } from "@/lib/utils/duration";
 
-export function Nav({ projectCount, experienceMonths }: { projectCount: number; experienceMonths: number }) {
+// null = a API não respondeu. Um 0 aqui seria uma afirmação falsa ("zero projetos",
+// "zero experiência"); o travessão diz que não se sabe.
+export function Nav({
+  projectCount,
+  experienceMonths,
+}: {
+  projectCount: number | null;
+  experienceMonths: number | null;
+}) {
   const { locale, setLocale, t } = useLocale();
   const pathname = usePathname();
   const isHome = pathname === "/";
@@ -69,7 +77,9 @@ export function Nav({ projectCount, experienceMonths }: { projectCount: number; 
             className="flex items-start gap-[3px] font-body text-nav font-medium text-ink hover:text-accent"
           >
             {t.nav.projects}
-            <sup className="font-mono text-[9px] font-medium tracking-[0.02em] text-accent">{projectCount}</sup>
+            <sup className="font-mono text-[9px] font-medium tracking-[0.02em] text-accent">
+              {projectCount ?? "—"}
+            </sup>
           </Link>
           <Link
             href="/experiencia"
@@ -77,7 +87,7 @@ export function Nav({ projectCount, experienceMonths }: { projectCount: number; 
           >
             {t.nav.experience}
             <sup className="font-mono text-[9px] font-medium tracking-[0.02em] text-accent">
-              {formatDuration(experienceMonths, locale).replace(" ", "")}
+              {experienceMonths === null ? "—" : formatDuration(experienceMonths, locale).replace(" ", "")}
             </sup>
           </Link>
           <span aria-hidden="true" className="h-4 w-px bg-hairline-strong" />

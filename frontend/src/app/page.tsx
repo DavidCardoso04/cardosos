@@ -1,4 +1,4 @@
-import { getExperience, getProjects, getStack } from "@/lib/api/client";
+import { getExperience, getProjects, getStack, isUnreachable } from "@/lib/api/client";
 import { Hero } from "@/components/landing/Hero";
 import { AboutSection } from "@/components/landing/AboutSection";
 import { ProjectsSection } from "@/components/landing/ProjectsSection";
@@ -17,9 +17,18 @@ export default async function HomePage() {
     <>
       <Hero />
       <AboutSection />
-      <ProjectsSection projects={projectsResult?.data ?? []} />
-      <ExperienceSection experiences={experienceResult?.data ?? []} />
-      <StackSection stack={stackResult?.data ?? []} />
+      <ProjectsSection
+        projects={projectsResult.ok ? projectsResult.data : []}
+        unavailable={isUnreachable(projectsResult)}
+      />
+      <ExperienceSection
+        experiences={experienceResult.ok ? experienceResult.data : []}
+        unavailable={isUnreachable(experienceResult)}
+      />
+      <StackSection
+        stack={stackResult.ok ? stackResult.data : []}
+        unavailable={isUnreachable(stackResult)}
+      />
       <CtaSection />
     </>
   );

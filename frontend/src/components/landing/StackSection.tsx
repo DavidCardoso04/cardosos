@@ -4,8 +4,15 @@ import type { TechStack } from "@/lib/api/types";
 import { useLocale } from "@/lib/i18n/LocaleProvider";
 import { SectionShell } from "@/components/layout/SectionShell";
 import { SourceRail } from "@/components/layout/SourceRail";
+import { SourceUnavailable } from "@/components/layout/SourceUnavailable";
 
-export function StackSection({ stack }: { stack: TechStack[] }) {
+export function StackSection({
+  stack,
+  unavailable = false,
+}: {
+  stack: TechStack[];
+  unavailable?: boolean;
+}) {
   const { t } = useLocale();
   // A API já devolve por sort_order global, e o groupBy preserva essa ordem —
   // por isso as linguagens vêm primeiro e o Java à cabeça.
@@ -13,7 +20,9 @@ export function StackSection({ stack }: { stack: TechStack[] }) {
 
   return (
     <SectionShell id="stack" label={t.stack.label} rail={<SourceRail label={t.stack.rail} />}>
-      {stack.length === 0 ? (
+      {unavailable ? (
+        <SourceUnavailable source="api" />
+      ) : stack.length === 0 ? (
         <p className="font-body text-ink-soft">{t.stack.empty}</p>
       ) : (
         <div className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,220px),1fr))] gap-8">

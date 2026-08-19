@@ -3,6 +3,14 @@ export type ApiEnvelope<T> = {
   meta: { source: string; syncedAt: string | null; isStale: boolean };
 };
 
+// Resultado de uma chamada à API do ponto de vista de quem desenha o ecrã. A distinção
+// entre "não há nada" e "não deu para saber" é o que permite ao site dizer a verdade
+// quando o back-end está em baixo, em vez de mostrar "sem projetos ainda" (P2 do
+// Documento de Design).
+export type ApiResult<T> =
+  | { ok: true; data: T; syncedAt: string | null }
+  | { ok: false; reason: "missing" | "unreachable" };
+
 export type LanguageShare = { name: string; percentage: number };
 
 export type ProjectSummary = {

@@ -1,5 +1,7 @@
 package com.cardosos.integrations.github;
 
+import io.github.resilience4j.circuitbreaker.annotation.CircuitBreaker;
+import io.github.resilience4j.retry.annotation.Retry;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.core.ParameterizedTypeReference;
 import org.springframework.http.HttpHeaders;
@@ -24,6 +26,13 @@ public class GithubClient {
                 .build();
     }
 
+    /**
+     * Retry por fora do CircuitBreaker: tres tentativas do mesmo pedido contam como
+     * UMA falha para o disjuntor, e nao como tres. E o Resilience4j que garante essa
+     * ordem — nao depende da ordem em que as anotacoes sao escritas.
+     */
+    @CircuitBreaker(name = "github")
+    @Retry(name = "github")
     public List<GithubRepoDto> listOwnedRepositories() {
         GithubRepoDto[] repos = restClient.get()
                 .uri("/user/repos?sort=pushed&per_page=100&type=owner")
@@ -32,6 +41,8 @@ public class GithubClient {
         return repos == null ? List.of() : List.of(repos);
     }
 
+    @CircuitBreaker(name = "github")
+    @Retry(name = "github")
     public Map<String, Long> listLanguages(String fullName) {
         // fullName vem do próprio GitHub ("owner/repo") — não é input de utilizador. Um único
         // placeholder {fullName} seria escapado pelo RestClient (a barra vira %2F), por isso o
@@ -43,6 +54,11 @@ public class GithubClient {
         return languages == null ? Map.of() : languages;
     }
 
+    /**
+     * Sem @CircuitBreaker de proposito: este metodo engole a excecao e devolve null,
+     * porque um repo sem README e estado valido. Como nunca deixa passar uma falha,
+     * o disjuntor aqui seria decorativo — nunca chegaria a contar nada.
+     */
     public String fetchReadmeMarkdown(String fullName) {
         try {
             return restClient.get()

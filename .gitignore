@@ -17,3 +17,6 @@ frontend/out/
 *.iml
 .DS_Store
 Thumbs.db
+
+# Dumps da base de dados (scripts/backup.sh) — dados reais, nunca no repositorio
+backups/

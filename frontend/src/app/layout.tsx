@@ -15,13 +15,13 @@ export const metadata: Metadata = {
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
   // O contador do nav mostra o número real de projetos. Sem try/catch de propósito:
-  // getProjects() nunca lança (ver lib/api/client.ts) — devolve null se o back-end
-  // não responder, e o contador fica a 0 em vez de derrubar o layout e o site inteiro.
+  // getProjects() nunca lança (ver lib/api/client.ts) — devolve { ok: false } se o
+  // back-end não responder, e o contador fica a 0 em vez de derrubar o layout inteiro.
   const [projectsResult, experienceResult] = await Promise.all([getProjects(), getExperience()]);
-  const projectCount = projectsResult?.data.length ?? 0;
+  const projectCount = projectsResult.ok ? projectsResult.data.length : null;
   // Só WORK e INTERNSHIP contam — ver professionalMonths(). Com formação incluída o
   // badge diria 8a 8m em vez de 1a 9m.
-  const experienceMonths = professionalMonths(experienceResult?.data ?? []);
+  const experienceMonths = experienceResult.ok ? professionalMonths(experienceResult.data) : null;
 
   return (
     <html lang="pt" className={`${archivo.variable} ${inter.variable} ${jetbrainsMono.variable}`}>
