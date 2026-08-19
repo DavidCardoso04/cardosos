@@ -14,7 +14,13 @@
 - [x] Tarefa 8 — `ChatRateLimiter` (`b2a3903`)
 - [x] Tarefa 9 — `ChatController` e persistência de conversas (`d4018df`)
 - [x] Tarefa 10 — `ChatDock` ligado a sério (`79b1e1a`)
-- [ ] **Tarefa 11 — Verificação ponta a ponta e fecho ← continuar aqui**
+- [x] Tarefa 11 — Verificação ponta a ponta e fecho
+
+**Semana 5 completa.** Lighthouse em produção, seis páginas: Accessibility **100** em todas, Performance 90-99. 48 testes automáticos passam.
+
+Critério da semana (§12) — "chat responde com base em dados reais e recusa inventar o que não sabe" — verificado contra o modelo a sério, por curl e pela interface, em PT e EN.
+
+Corrigido na verificação final: layout shift de 0.14 no `/admin`, causado pelo painel devolver `null` enquanto lia o `sessionStorage`. Performance subiu de 89 para 95.
 
 Execução: inline, tarefa a tarefa, no branch `Developing`. Padrão: escrever → `./mvnw test` ou `npx tsc --noEmit` → verificar a sério (`docker compose up --build -d` + `curl`; browser via `preview_start`) → parar processos → **um commit por tarefa**. No fim: merge para `main` + tag `v0.5.0`.
 
