@@ -11,8 +11,8 @@
 - [x] Tarefa 5 — Bio reescrita a partir do texto real (`626c425`)
 - [x] Tarefa 6 — `LlmClient` (DeepSeek) (`7691eca`)
 - [x] Tarefa 7 — `PromptBuilder` com cache (`b702140`)
-- [ ] **Tarefa 8 — `ChatRateLimiter` ← continuar aqui**
-- [ ] Tarefa 9 — `ChatController` e persistência de conversas
+- [x] Tarefa 8 — `ChatRateLimiter` (`b2a3903`)
+- [ ] **Tarefa 9 — `ChatController` e persistência de conversas ← continuar aqui**
 - [ ] Tarefa 10 — `ChatDock` ligado a sério
 - [ ] Tarefa 11 — Verificação ponta a ponta e fecho
 
