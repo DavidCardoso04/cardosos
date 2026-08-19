@@ -7,6 +7,9 @@ import java.time.Duration;
 import java.time.Instant;
 
 /**
+ * Publica para o ChatController lhe chamar. Continua dentro do modulo chat, portanto
+ * a fronteira do Modulith mantem-se — nenhum outro modulo lhe toca.
+ *
  * Constroi o system prompt a partir da base de dados, com cache de 1h.
  *
  * As REGRAS partem do Documento Tecnico §751, com duas acrescentadas depois de testar
@@ -18,7 +21,7 @@ import java.time.Instant;
  *    pergunta em ingles recebia resposta em portugues.
  */
 @Component
-class PromptBuilder {
+public class PromptBuilder {
 
     private static final Duration TTL = Duration.ofHours(1);
 
@@ -52,7 +55,7 @@ class PromptBuilder {
         this.portfolioApi = portfolioApi;
     }
 
-    String systemPrompt() {
+    public String systemPrompt() {
         Instant now = Instant.now();
         String local = cached;
         Instant at = cachedAt;
@@ -68,7 +71,7 @@ class PromptBuilder {
     }
 
     /** Para a base de conhecimento poder ser recarregada sem esperar a hora. */
-    void invalidate() {
+    public void invalidate() {
         cached = null;
         cachedAt = null;
     }
