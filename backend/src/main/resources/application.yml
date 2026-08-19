@@ -24,6 +24,13 @@ github:
   token: ${GITHUB_TOKEN:}
   username: ${GITHUB_USERNAME:}
 
+llm:
+  api-key: ${LLM_API_KEY:}
+  base-url: ${LLM_BASE_URL:https://api.deepseek.com}
+  model: ${LLM_MODEL:deepseek-chat}
+  max-tokens: 500
+  timeout-seconds: 30
+
 notification:
   resend:
     api-key: ${RESEND_API_KEY:}

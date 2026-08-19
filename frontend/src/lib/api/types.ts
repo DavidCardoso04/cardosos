@@ -46,3 +46,24 @@ export type SystemStatus = { sources: SourceStatus[] };
 export type ContributionDay = { date: string; contributionCount: number; color: string; weekday: string };
 export type ContributionWeek = { contributionDays: ContributionDay[] };
 export type ContributionCalendar = { totalContributions: number; weeks: ContributionWeek[] };
+
+export type ExperienceKind = "WORK" | "INTERNSHIP" | "EDUCATION" | "CERTIFICATION";
+
+export type Experience = {
+  kind: ExperienceKind;
+  organization: string;
+  role: string;
+  location: string | null;
+  /** ISO, primeiro dia do mês de início. */
+  startDate: string;
+  /** null = atual. */
+  endDate: string | null;
+  description: string | null;
+  current: boolean;
+  /** true só para WORK e INTERNSHIP — é o que conta para o total de experiência. */
+  professional: boolean;
+  /** Calculado no back-end, que é quem tem as datas. */
+  durationMonths: number;
+};
+
+export type TechStack = { name: string; category: string };

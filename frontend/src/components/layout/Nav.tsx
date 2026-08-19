@@ -4,9 +4,9 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useLocale } from "@/lib/i18n/LocaleProvider";
 import { LINKEDIN_URL } from "@/lib/data/socials";
-import { totalExperienceShort } from "@/lib/data/experience";
+import { formatDuration } from "@/lib/utils/duration";
 
-export function Nav({ projectCount }: { projectCount: number }) {
+export function Nav({ projectCount, experienceMonths }: { projectCount: number; experienceMonths: number }) {
   const { locale, setLocale, t } = useLocale();
   const pathname = usePathname();
   const isHome = pathname === "/";
@@ -77,7 +77,7 @@ export function Nav({ projectCount }: { projectCount: number }) {
           >
             {t.nav.experience}
             <sup className="font-mono text-[9px] font-medium tracking-[0.02em] text-accent">
-              {totalExperienceShort(locale)}
+              {formatDuration(experienceMonths, locale).replace(" ", "")}
             </sup>
           </Link>
           <span aria-hidden="true" className="h-4 w-px bg-hairline-strong" />

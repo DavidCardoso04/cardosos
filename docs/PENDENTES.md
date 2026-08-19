@@ -1,0 +1,287 @@
+# CardosOS — Apagar, fazer e corrigir
+
+Estado em **2026-08-18**, fim da Semana 5 (tag `v0.5.0`). Semanas 1 a 5 feitas; 6 a 8 por fazer.
+
+Levantamento feito com ferramentas sobre o código, não de memória. Cada entrada diz o que foi verificado e como.
+
+---
+
+# PARTE 1 — O QUE SE PODE APAGAR
+
+## 1.1 Stack do shadcn/ui — ✅ REMOVIDA em 2026-08-16
+
+**Feito.** Fica o registo do que era e porquê, para não voltar a entrar por engano.
+
+O redesenho de 2026-08-13 substituiu todos os botões por Tailwind direto e ninguém reparou que a biblioteca ficou órfã.
+
+**Verificado:** `grep` por importações de `@/components/ui` em todo o `src/` devolve zero resultados fora do próprio ficheiro.
+
+Cadeia completa, em que só o `button.tsx` sustenta tudo o resto:
+
+```
+button.tsx  (0 consumidores)
+  ├── @base-ui/react            18 MB
+  ├── class-variance-authority
+  └── lib/utils.ts  (cn)        (0 consumidores fora do button)
+        ├── clsx
+        └── tailwind-merge
+```
+
+**Apagar:**
+
+| O quê | Onde |
+|---|---|
+| `button.tsx` | `frontend/src/components/ui/button.tsx` |
+| `utils.ts` (helper `cn`) | `frontend/src/lib/utils.ts` |
+| configuração do shadcn | `frontend/components.json` |
+
+**Desinstalar:** `@base-ui/react`, `class-variance-authority`, `clsx`, `tailwind-merge`, `shadcn`, `lucide-react`, `tw-animate-css`
+
+> `lucide-react` (38 MB) e `tw-animate-css` nunca foram usados em lado nenhum — o `tw-animate-css` nem sequer é importado no `globals.css`. Só de `node_modules`, isto são **~62 MB**.
+
+**Nota adicional:** o `button.tsx` não estava apenas sem uso — estava **partido**. Referia tokens (`ring`, `destructive`, `muted`, `foreground`) que o redesenho apagou do `globals.css`. Se alguém o importasse, renderizava sem estilos.
+
+**Resultado real da remoção:** `node_modules` de **563 MB para 451 MB** (−112 MB, mais do que os 62 MB estimados, porque as dependências transitivas também saíram). `dependencies` de 10 para 5. Verificado com `tsc`, build de produção sem back-end e as sete rotas no browser, sem erros de consola nem alterações visuais.
+
+## 1.2 Componentes órfãos do heatmap
+
+| Ficheiro | Situação |
+|---|---|
+| `components/stats/ContributionHeatmap.tsx` | Sem consumidores |
+| `components/stats/StatCard.tsx` | Sem consumidores |
+
+**Atenção:** isto liga-se ao **RF-03, que é um requisito "Must"** — ver a Parte 2. Não apagar sem ler essa secção primeiro: a decisão certa pode ser reintegrá-los, não removê-los.
+
+## 1.3 Camada de API sem consumidor
+
+| O quê | Situação |
+|---|---|
+| `lib/api/client.ts` → `getGithubStats()` | Zero chamadas no front-end |
+| `app/api/proxy/system-status/route.ts` | A rota existe; o `StatusStrip` que a consumia foi apagado no redesenho |
+
+Ambos ligados a requisitos por cumprir (RF-03 e RF-10). Mesma advertência da 1.2.
+
+## 1.4 Código morto no back-end
+
+| O quê | Onde | Verificação |
+|---|---|---|
+| `findTop50ByOrderBySubmittedAtDesc()` | `ContactMessageRepository` | 0 chamadas. Escrito a pensar num endpoint de listagem de mensagens que nunca foi feito |
+| `markNotified()` | `ContactMessage.java:58` | 0 chamadas → coluna `notified_at` sempre `NULL` |
+| `AuthApi` (interface vazia) | `auth/AuthApi.java` | Sem implementações e sem uso. Era um marcador de fronteira do Modulith; a validação do token é feita pelo filtro do Spring Security |
+
+O `markNotified()` só ganha sentido quando houver retentativas de notificação — **Semana 6**. Manter, mas saber que está inerte.
+
+## 1.5 Chave de tradução sem uso
+
+`t.nav.colophon` ("Este site" / "This site") está definido nos dois idiomas mas nunca é renderizado. Vinha do mockup, que tinha um link "Este site ↗" no nav.
+
+**Decidir:** implementar a página `/este-site` (o mockup previa-a) ou apagar a chave.
+
+---
+
+# PARTE 2 — O QUE FALTA
+
+Cruzamento com a tabela de requisitos do Documento Técnico (§2.1).
+
+| ID | Requisito | Prio | Estado |
+|---|---|---|---|
+| RF-01 | Listar projetos do GitHub | Must | ✅ |
+| RF-02 | Destacar **e ordenar** via admin | Must | ⚠️ **parcial** |
+| RF-03 | Estatísticas de código (heatmap + WakaTime) | Must | ❌ **regressão** |
+| RF-04 | Formulário de contacto | Must | ✅ |
+| RF-05 | Notificação em tempo real | Should | ❌ bloqueado |
+| RF-06 | Chatbot | Must | ✅ **feito na Semana 5** |
+| RF-07 | Painel admin com JWT | Must | ✅ |
+| RF-08 | Página de experiência gerida | Must | ⚠️ parcial — dados reais na BD, falta CRUD no admin |
+| RF-09 | Widget Spotify/Strava | Should | ❌ fachada |
+| RF-10 | Endpoint de estado do sistema | Should | ⚠️ **sem UI** |
+| RF-11 | Suporte PT/EN | Should | ✅ (rotas por locale na Semana 8) |
+| RF-12 | Dark mode com persistência | Should | ❌ **regressão** |
+| RF-13 | Webhook do GitHub | Could | ❌ Semana 7 |
+
+## 2.1 Duas regressões que o redesenho causou sem ficarem registadas
+
+Isto é o mais importante desta secção. O redesenho de 2026-08-13 **removeu funcionalidade já construída e testada**, e isso nunca foi anotado como perda.
+
+### RF-03 — Estatísticas de código (Must)
+
+O `ContributionHeatmap` e os `StatCard` foram construídos e verificados na Semana 3 (Tarefa 9). O mockup do redesenho não tinha secção "Atividade", e na altura foi decidido "remover por agora". Os componentes ficaram órfãos.
+
+**Um requisito "Must" deixou de estar cumprido.** A parte do WakaTime nunca existiu (Semana 7).
+
+**A fazer:** desenhar uma secção "Atividade" no estilo novo e reintegrar os componentes, ou assumir por escrito que o RF-03 muda de âmbito.
+
+### RF-12 — Dark mode (Should)
+
+Removido de propósito no redesenho — o mockup tinha um único tema, e a decisão foi "sistema todo". O `ThemeToggle`, os tokens `data-theme` e as media queries `prefers-color-scheme` foram todos apagados.
+
+**Verificado:** zero ocorrências de `data-theme`, `prefers-color-scheme` ou `ThemeToggle` no `src/`.
+
+Foi decisão consciente, mas continua a ser um requisito por cumprir. Ou volta, ou o documento muda.
+
+### RF-10 — Estado do sistema sem interface
+
+O endpoint `/api/v1/system/status` funciona e devolve dados reais (`live`/`stale`/`fault` calculados a partir do `integration_sync_log`). Mas o `StatusStrip` que o mostrava foi apagado no redesenho.
+
+O Documento de Design chamava-lhe **"elemento assinatura"** do site (§4.1) — *"o site diz-te, em tempo real, quando é que se atualizou sozinho pela última vez... é a coisa que se recorda"*. Neste momento o site não diz isso a ninguém.
+
+## 2.2 Requisitos parcialmente cumpridos
+
+### RF-02 — falta ordenar
+
+O `applyEditorial()` aceita `sortOrder` e o endpoint `PATCH /admin/projects/{slug}` também. **Mas o painel admin não tem controlo nenhum para isso** — só o botão de destacar.
+
+**Verificado:** zero ocorrências de `sortOrder` em `frontend/src/components/admin/`.
+
+Falta pouco: setas de subir/descer, ou um campo numérico.
+
+### RF-08 — falta o CRUD no admin
+
+**Metade resolvida na Semana 5.** A tabela `portfolio_experience` já existe e tem os dados reais; o front-end lê da API e os ficheiros estáticos foram apagados.
+
+**Falta:** o §782 diz que a tabela é gerida no painel admin. Hoje, editar o percurso exige escrever uma migração nova. Precisa de CRUD em `/admin` — criar, editar e apagar entradas.
+
+## 2.3 Semanas seguintes, por ordem
+
+| Semana | Foco | Notas |
+|---|---|---|
+| ~~**5**~~ | ~~Chatbot~~ | ✅ feito — DeepSeek ligado, contexto real da base de dados |
+| **6** | Robustez | Resilience4j, ETags, backups, e o estado degradado honesto (ver 3.1) |
+| **7** | CI/CD + integrações | GitHub Actions, webhook, WakaTime/Spotify/Strava. Aqui o rate limiter tem de mudar (3.4) |
+| **8** | Acabamento | i18n com rotas por locale, SEO, README com diagramas |
+
+---
+
+# PARTE 3 — ERROS A CORRIGIR
+
+## 3.1 O site mente quando o back-end está em baixo
+**Gravidade: alta** — contradiz o argumento central do projeto.
+
+Com a API inacessível, a landing e o `/projetos` mostram **"Sem projetos visíveis ainda."**. É falso: projetos há, o que falhou foi a ligação.
+
+O Documento de Design (§5, P2) pede `○ github indisponível · valores de 30 jul`, com o último valor conhecido esbatido.
+
+**Causa:** o `apiFetch` em `lib/api/client.ts` devolve `null` tanto para 404 como para falha de rede. Quem consome não distingue.
+
+**Correção:** tipo discriminado, `{ ok: true, data } | { ok: false, reason: "missing" | "unreachable" }`. Toca em todos os sítios de chamada. **É âmbito da Semana 6**, não um esquecimento.
+
+## 3.2 Quatro eventos por completar — investigado, é resíduo histórico
+
+**Resolvido enquanto se investigava.** Fica o registo para não voltar a levantar suspeitas.
+
+```sql
+SELECT count(*) FROM event_publication WHERE completion_date IS NULL;  -- 4
+```
+
+Os quatro são `ProjectProjectionUpdater.on(RepoSyncedEvent)` da sincronização das **12:00 de 2026-08-16**, todos nesse intervalo de dois segundos.
+
+**O que se testou:** forçou-se uma sincronização real (cron temporário de 30s, revertido a seguir) e observou-se o resultado. Todos os eventos das sincronizações novas (21:08, 21:09) **completam sem falha**. Só os das 12:00 ficaram para trás.
+
+**Conclusão:** falha pontual, provavelmente da altura em que o `LazyInitializationException` ainda existia. **Não é bug ativo.** O Modulith também não os reenvia no arranque (`republish-outstanding-events-on-restart` está desligado por omissão), portanto ficam ali sem efeito.
+
+**A fazer:** limpar as quatro linhas, ou deixá-las como registo histórico. Sem urgência.
+
+## 3.3 `champeons` perder o destaque — a sincronização está ilibada
+
+**Investigado a fundo, com reprodução.** Suspeitava-se que a sincronização apagasse o campo editorial, violando o §644.
+
+**O teste feito:** marcou-se `champeons = true` na base de dados, forçou-se uma sincronização real do GitHub, e verificou-se o estado a seguir.
+
+```
+featured ANTES do sync:   champeons=true
+featured DEPOIS do sync:  champeons=true   ✅
+```
+
+**A sincronização não toca em campos editoriais.** Confirma o teste automático `preservesEditorialFieldsOnUpdate`, que já cobria isto com Postgres real.
+
+**Causa real:** por apurar, mas quase de certeza foi desmarcado à mão durante as muitas interações de teste no browser. **Não é defeito do produto.** Se voltar a acontecer sem ninguém lhe tocar, aí sim é bug.
+
+## 3.4 Rate limiter não funciona com mais de uma instância
+**Gravidade: nenhuma hoje, bloqueante na Semana 7.**
+
+`contact/internal/RateLimiter.java` conta num `ConcurrentHashMap` em memória. Com duas instâncias, o limite efetivo duplica. Já está documentado dentro do próprio ficheiro.
+
+**Corrigir quando** o CI/CD da Semana 7 puser mais do que uma instância a correr. Precisa de estado partilhado.
+
+---
+
+# PARTE 4 — ANTES DE PUBLICAR
+
+## 4.1 Experiência profissional é fictícia
+**Crítico.**
+
+`frontend/src/lib/data/experience.ts` — Sistemas Atlântico, Norvia IT Services e Datalis **vieram do mockup e são inventadas**. Aparecem na capa, em `/experiencia`, e alimentam o contador `4a8m` do nav.
+
+Um portfólio profissional não pode ir para o ar com percurso falso.
+
+## 4.2 Domínio `cardosos.dev` não registado
+
+Trava o deploy, o HTTPS, o SPF/DKIM/DMARC e o webhook do GitHub. A Semana 1 dava isto como entregável e ficou por fazer; os comandos exatos estão no plano dessa semana, Tarefa 8.
+
+Enquanto não existir, o Resend só envia de `onboarding@resend.dev` para o email da própria conta, e os emails podem cair no spam.
+
+## 4.3 Segurança
+
+| O quê | Estado |
+|---|---|
+| Rodar a chave do Resend | **A fazer** — foi partilhada em texto simples numa conversa |
+| Password de administrador | **A fazer** — foi gerada automaticamente; muda no `.env` e reinicia |
+| `.env` fora do git | ✅ nunca commitado, confirmado contra a API do GitHub (404) |
+| Repositório privado | ✅ |
+| BCrypt, refresh tokens em hash, IPs em hash com salt | ✅ |
+
+## 4.4 Outros dados de exemplo
+
+| O quê | Onde | Assinalado na UI? |
+|---|---|---|
+| Cartão "AGORA" (Spotify/WakaTime/Strava) | `dictionary.ts` → `now.rows` | Sim |
+| Chat sem modelo ligado | `ChatDock.tsx` | Sim, responde sempre que não está ligado |
+| Só o `cardosos` tem painel de código | `projectEditorial.ts` | N/A — os outros aparecem sem painel, de propósito |
+
+---
+
+# PARTE 5 — ARMADILHAS JÁ ENCONTRADAS
+
+Custaram tempo ou quase passaram despercebidas. Ficam para as Semanas 5 a 8.
+
+### `@WebMvcTest` não carrega a segurança
+Um teste de autorização ingénuo **devolve 200 onde devia dar 401** — sem `SecurityConfig`, não corre filtro nenhum e o teste fica verde sem testar nada.
+**Regra:** todo o teste de "isto está protegido?" precisa de `@Import(SecurityConfig.class)`. Ver `AdminPortfolioControllerTest`.
+
+### `env_file` do Compose ignora variáveis da shell
+`RESEND_API_KEY="" docker compose up` **não** limpa nada: o `env_file: .env` carrega o ficheiro para dentro do container.
+**Para testar degradação:** ficheiro de override do Compose com `environment:`, e confirmar dentro do container antes de concluir.
+
+### Base de dados vazia esconde bugs
+As Semanas 1 a 3 foram verificadas sem dados reais. Ao configurar o `GITHUB_TOKEN`, apareceram logo dois bugs que estavam lá há semanas: `/projects` a dar 500 e o `SystemStatusController` sempre em `fault`.
+**Regra:** sincronizar dados reais pelo menos uma vez antes de dar uma semana como verificada.
+
+### O Modulith exige `@NamedInterface` nos pacotes de eventos
+Sem `package-info.java` anotado, outro módulo não pode importar o evento e o `ModularityTests` falha. Ver `contact/events/package-info.java`.
+
+### `mx-auto` dentro de flex encolhe em vez de centrar
+Ao pôr o layout em `flex flex-col` para encostar o rodapé, o nav encolheu ao tamanho do conteúdo. Margens automáticas comportam-se assim em flex — **precisa de `w-full` ao lado do `max-w`**.
+
+### A Meta recusa templates terminados em variável
+Se algum dia se retomar o WhatsApp: o corpo não pode acabar em `{{3}}`. Daí o `— CardosOS` no fim.
+
+---
+
+# RESUMO POR PRIORIDADE
+
+**Feito:**
+- ~~Apagar a stack do shadcn~~ ✅ 2026-08-16 (−112 MB)
+
+**Decisões de âmbito, a tomar antes da Semana 5:**
+1. RF-03 — reintegrar o heatmap ou mudar o requisito (2.1)
+2. RF-12 — dark mode volta ou sai do documento (2.1)
+3. RF-10 — o "elemento assinatura" volta à interface? (2.1)
+
+**Antes de publicar seja o que for:**
+4. Registar o domínio e fazer o deploy (4.2)
+5. Rodar as chaves do Resend **e do DeepSeek**, e escolher password de admin (4.3)
+
+**Semana 5:** chatbot (RF-06)
+**Semana 6:** estado degradado honesto (3.1), retentativas e `notified_at`
+**Semana 7:** rate limiter partilhado (3.4), integrações do cartão "AGORA"
+**Quando der jeito:** ordenação no admin (2.2), segundo canal de notificação, realce de sintaxe

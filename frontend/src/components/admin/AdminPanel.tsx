@@ -57,13 +57,19 @@ export function AdminPanel() {
     setProjects([]);
   }
 
-  // Evita mostrar o login por um instante antes de ler o sessionStorage.
+  // Evita mostrar o login por um instante antes de ler o sessionStorage. O min-h
+  // reserva o espaco do formulario: sem ele o conteudo aparecia do nada e empurrava
+  // a pagina, o que o Lighthouse media como layout shift de 0.14.
   if (!ready) {
-    return null;
+    return <div className="min-h-[248px]" aria-hidden="true" />;
   }
 
   if (!token) {
-    return <LoginForm onToken={setToken} />;
+    return (
+      <div className="min-h-[248px]">
+        <LoginForm onToken={setToken} />
+      </div>
+    );
   }
 
   return (

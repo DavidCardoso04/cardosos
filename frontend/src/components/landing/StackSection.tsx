@@ -1,35 +1,41 @@
 "use client";
 
+import type { TechStack } from "@/lib/api/types";
 import { useLocale } from "@/lib/i18n/LocaleProvider";
 import { SectionShell } from "@/components/layout/SectionShell";
 import { SourceRail } from "@/components/layout/SourceRail";
-import { STACK } from "@/lib/data/stack";
 
-export function StackSection() {
+export function StackSection({ stack }: { stack: TechStack[] }) {
   const { t } = useLocale();
-  const byCategory = Object.groupBy(STACK, (item) => item.category);
+  // A API já devolve por sort_order global, e o groupBy preserva essa ordem —
+  // por isso as linguagens vêm primeiro e o Java à cabeça.
+  const byCategory = Object.groupBy(stack, (item) => item.category);
 
   return (
     <SectionShell id="stack" label={t.stack.label} rail={<SourceRail label={t.stack.rail} />}>
-      <div className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,220px),1fr))] gap-8">
-        {Object.entries(byCategory).map(([category, items]) => (
-          <div key={category}>
-            <h3 className="mb-3 font-mono text-mono-label uppercase tracking-[0.13em] text-ink-faint">
-              {t.stack.categories[category as keyof typeof t.stack.categories] ?? category}
-            </h3>
-            <ul className="flex flex-wrap gap-2">
-              {items?.map((item) => (
-                <li
-                  key={item.name}
-                  className="rounded-pill border border-hairline bg-surface px-3.5 py-1.5 font-body text-[13px] font-medium text-ink"
-                >
-                  {item.name}
-                </li>
-              ))}
-            </ul>
-          </div>
-        ))}
-      </div>
+      {stack.length === 0 ? (
+        <p className="font-body text-ink-soft">{t.stack.empty}</p>
+      ) : (
+        <div className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,220px),1fr))] gap-8">
+          {Object.entries(byCategory).map(([category, items]) => (
+            <div key={category}>
+              <h3 className="mb-3 font-mono text-mono-label uppercase tracking-[0.13em] text-ink-faint">
+                {t.stack.categories[category as keyof typeof t.stack.categories] ?? category}
+              </h3>
+              <ul className="flex flex-wrap gap-2">
+                {items?.map((item) => (
+                  <li
+                    key={item.name}
+                    className="rounded-pill border border-hairline bg-surface px-3.5 py-1.5 font-body text-[13px] font-medium text-ink"
+                  >
+                    {item.name}
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ))}
+        </div>
+      )}
     </SectionShell>
   );
 }
