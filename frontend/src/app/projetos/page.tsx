@@ -5,5 +5,5 @@ export const metadata = { title: "Projetos — David Cardoso" };
 
 export default async function ProjectsIndexPage() {
   const result = await getProjects();
-  return <ProjectsIndex projects={result?.data ?? []} />;
+  return <ProjectsIndex projects={result.ok ? result.data : []} />;
 }

@@ -5,5 +5,5 @@ export const metadata = { title: "Percurso — David Cardoso" };
 
 export default async function ExperiencePage() {
   const result = await getExperience();
-  return <ExperienceDetail experiences={result?.data ?? []} />;
+  return <ExperienceDetail experiences={result.ok ? result.data : []} />;
 }

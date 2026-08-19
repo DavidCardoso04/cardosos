@@ -1,5 +1,6 @@
 import type {
   ApiEnvelope,
+  ApiResult,
   ContributionCalendar,
   ProjectDetail,
   ProjectSummary,
@@ -10,30 +11,31 @@ import type {
 
 const API_URL = process.env.INTERNAL_API_URL ?? "http://localhost:8080/api/v1";
 
-// Nunca lança. `null` significa sempre "sem dados a mostrar", seja porque o recurso não
-// existe (404) ou porque o back-end não respondeu. Quem chama já trata `null` com
-// `?? []`, por isso não precisa de try/catch próprio.
+// Nunca lança. Devolve um ApiResult que separa "não existe" (404) de "não deu para
+// saber" (rede em baixo, 5xx) — é essa diferença que impede o site de dizer "ainda não
+// há projetos" quando o que há é um back-end em baixo.
 //
 // A razão de não lançar: o `next build` pré-renderiza estas páginas, e uma exceção aqui
 // aborta o build inteiro — o site deixava de poder ser construído sem um back-end vivo
 // com dados sincronizados (impossível de garantir em CI). Com `revalidate`, as páginas
-// pré-renderizadas vazias voltam a buscar sozinhas assim que a API responder, sem deploy novo.
-async function apiFetch<T>(path: string, revalidateSeconds: number): Promise<ApiEnvelope<T> | null> {
+// pré-renderizadas voltam a buscar sozinhas assim que a API responder, sem deploy novo.
+async function apiFetch<T>(path: string, revalidateSeconds: number): Promise<ApiResult<T>> {
   let res: Response;
   try {
     res = await fetch(`${API_URL}${path}`, { next: { revalidate: revalidateSeconds } });
   } catch (cause) {
-    console.warn(`[api] ${path} inacessível — a servir vazio`, cause);
-    return null;
+    console.warn(`[api] ${path} inacessível`, cause);
+    return { ok: false, reason: "unreachable" };
   }
   if (res.status === 404) {
-    return null;
+    return { ok: false, reason: "missing" };
   }
   if (!res.ok) {
-    console.warn(`[api] ${path} respondeu ${res.status} — a servir vazio`);
-    return null;
+    console.warn(`[api] ${path} respondeu ${res.status}`);
+    return { ok: false, reason: "unreachable" };
   }
-  return res.json();
+  const envelope: ApiEnvelope<T> = await res.json();
+  return { ok: true, data: envelope.data, syncedAt: envelope.meta?.syncedAt ?? null };
 }
 
 export function getProjects(params: { featured?: boolean; limit?: number } = {}) {

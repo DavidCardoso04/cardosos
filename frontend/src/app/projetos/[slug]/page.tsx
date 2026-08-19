@@ -7,20 +7,23 @@ import { LanguageBar } from "@/components/portfolio/LanguageBar";
 
 export async function generateStaticParams() {
   const result = await getProjects();
-  return (result?.data ?? []).map((p) => ({ slug: p.slug }));
+  return result.ok ? result.data.map((p) => ({ slug: p.slug })) : [];
 }
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
   const result = await getProjectBySlug(slug);
-  if (!result) return {};
+  if (!result.ok) return {};
   return { title: `${result.data.name} — David Cardoso`, description: result.data.description ?? undefined };
 }
 
 export default async function ProjectDetailPage({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
   const result = await getProjectBySlug(slug);
-  if (!result) {
+  // Tanto "não existe" como "não deu para saber": sem os dados do projeto não há
+  // página nenhuma para mostrar. A diferença entre os dois casos aparece nas listas
+  // (Tarefa 5), onde há sempre algo em volta para enquadrar o aviso.
+  if (!result.ok) {
     notFound();
   }
   const project = result.data;

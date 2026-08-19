@@ -17,9 +17,9 @@ export default async function HomePage() {
     <>
       <Hero />
       <AboutSection />
-      <ProjectsSection projects={projectsResult?.data ?? []} />
-      <ExperienceSection experiences={experienceResult?.data ?? []} />
-      <StackSection stack={stackResult?.data ?? []} />
+      <ProjectsSection projects={projectsResult.ok ? projectsResult.data : []} />
+      <ExperienceSection experiences={experienceResult.ok ? experienceResult.data : []} />
+      <StackSection stack={stackResult.ok ? stackResult.data : []} />
       <CtaSection />
     </>
   );
