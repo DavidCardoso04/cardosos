@@ -7,8 +7,8 @@
 - [x] Tarefa 1 — Resilience4j: circuit breaker e retry no GitHub (`08cb884`)
 - [x] Tarefa 2 — Teste não negociável 1: sincronização falha, site continua a servir (`0a3d52a`)
 - [x] Tarefa 3 — Teste não negociável 4: idempotência de sincronizações (`c5906ee`)
-- [ ] **Tarefa 4 ← continuar aqui**: estado degradado honesto — o cliente de API distingue "vazio" de "inacessível"
-- [ ] Tarefa 5 — Front-end mostra a fonte indisponível em vez de mentir
+- [x] Tarefa 4 — Estado degradado honesto: o cliente de API distingue "vazio" de "inacessível" (`acbdb96`)
+- [ ] **Tarefa 5 ← continuar aqui**: front-end mostra a fonte indisponível em vez de mentir
 - [ ] Tarefa 6 — ETags nos endpoints públicos
 - [ ] Tarefa 7 — Healthchecks com estado das dependências
 - [ ] Tarefa 8 — Backup e restauro, com ciclo testado
