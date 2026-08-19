@@ -1,6 +1,6 @@
 # CardosOS — Apagar, fazer e corrigir
 
-Estado em **2026-08-16**, fim da Semana 4 (tag `v0.4.0`). Semanas 1 a 4 feitas; 5 a 8 por fazer.
+Estado em **2026-08-18**, fim da Semana 5 (tag `v0.5.0`). Semanas 1 a 5 feitas; 6 a 8 por fazer.
 
 Levantamento feito com ferramentas sobre o código, não de memória. Cada entrada diz o que foi verificado e como.
 
@@ -90,9 +90,9 @@ Cruzamento com a tabela de requisitos do Documento Técnico (§2.1).
 | RF-03 | Estatísticas de código (heatmap + WakaTime) | Must | ❌ **regressão** |
 | RF-04 | Formulário de contacto | Must | ✅ |
 | RF-05 | Notificação em tempo real | Should | ❌ bloqueado |
-| RF-06 | Chatbot | Must | ❌ Semana 5 |
+| RF-06 | Chatbot | Must | ✅ **feito na Semana 5** |
 | RF-07 | Painel admin com JWT | Must | ✅ |
-| RF-08 | Página de experiência gerida | Must | ⚠️ **parcial** |
+| RF-08 | Página de experiência gerida | Must | ⚠️ parcial — dados reais na BD, falta CRUD no admin |
 | RF-09 | Widget Spotify/Strava | Should | ❌ fachada |
 | RF-10 | Endpoint de estado do sistema | Should | ⚠️ **sem UI** |
 | RF-11 | Suporte PT/EN | Should | ✅ (rotas por locale na Semana 8) |
@@ -135,17 +135,17 @@ O `applyEditorial()` aceita `sortOrder` e o endpoint `PATCH /admin/projects/{slu
 
 Falta pouco: setas de subir/descer, ou um campo numérico.
 
-### RF-08 — experiência não é gerida no admin
+### RF-08 — falta o CRUD no admin
 
-A página `/experiencia` existe e funciona, mas os dados estão estáticos em `frontend/src/lib/data/experience.ts`. O §782 do Documento Técnico diz que a tabela `portfolio_experience` é gerida no painel admin — essa tabela nunca foi criada.
+**Metade resolvida na Semana 5.** A tabela `portfolio_experience` já existe e tem os dados reais; o front-end lê da API e os ficheiros estáticos foram apagados.
 
-Ligado ao ponto 4.1 (os dados são fictícios).
+**Falta:** o §782 diz que a tabela é gerida no painel admin. Hoje, editar o percurso exige escrever uma migração nova. Precisa de CRUD em `/admin` — criar, editar e apagar entradas.
 
 ## 2.3 Semanas seguintes, por ordem
 
 | Semana | Foco | Notas |
 |---|---|---|
-| **5** | Chatbot | Precisa de chave de API de um modelo (o documento aponta DeepSeek). A UI já existe como fachada |
+| ~~**5**~~ | ~~Chatbot~~ | ✅ feito — DeepSeek ligado, contexto real da base de dados |
 | **6** | Robustez | Resilience4j, ETags, backups, e o estado degradado honesto (ver 3.1) |
 | **7** | CI/CD + integrações | GitHub Actions, webhook, WakaTime/Spotify/Strava. Aqui o rate limiter tem de mudar (3.4) |
 | **8** | Acabamento | i18n com rotas por locale, SEO, README com diagramas |
@@ -278,9 +278,8 @@ Se algum dia se retomar o WhatsApp: o corpo não pode acabar em `{{3}}`. Daí o 
 3. RF-10 — o "elemento assinatura" volta à interface? (2.1)
 
 **Antes de publicar seja o que for:**
-4. Substituir a experiência fictícia (4.1)
-5. Registar o domínio e fazer o deploy (4.2)
-6. Rodar a chave do Resend e escolher password (4.3)
+4. Registar o domínio e fazer o deploy (4.2)
+5. Rodar as chaves do Resend **e do DeepSeek**, e escolher password de admin (4.3)
 
 **Semana 5:** chatbot (RF-06)
 **Semana 6:** estado degradado honesto (3.1), retentativas e `notified_at`

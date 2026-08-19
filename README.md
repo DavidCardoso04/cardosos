@@ -9,7 +9,7 @@ Portfólio pessoal auto-alimentado. Ver `CardosOs/CardosOS-Documento-Tecnico.md`
 - [x] Semana 2 — GitHub (sincronização verificada contra a API real — ver `docs/superpowers/plans/2026-08-06-semana-2-github.md` §Tarefa 11)
 - [x] Semana 3 — Front-end de conteúdo (landing, /projetos, /projetos/[slug] — Lighthouse ≥ 90 confirmado)
 - [x] Semana 4 — Auth + contactos (JWT com rotação de refresh, painel admin, formulário com honeypot e limite de 3/hora, email via Resend — Lighthouse Accessibility 100 nas seis páginas)
-- [ ] Semana 5 — Chatbot
+- [x] Semana 5 — Chatbot (assistente ligado ao DeepSeek, com percurso e stack reais na base de dados — Lighthouse Accessibility 100 nas seis páginas)
 - [ ] Semana 6 — Robustez
 - [ ] Semana 7 — CI/CD + integrações extra
 - [ ] Semana 8 — Acabamento
@@ -20,11 +20,12 @@ O front-end foi redesenhado em 2026-08-13 a partir de um mockup fornecido pelo D
 a i18n completa com rotas por locale continua agendada para a Semana 8. Lighthouse do
 desenho novo: Performance 95, Accessibility 100.
 
-Duas secções mostram **dados de exemplo** até as integrações existirem, ambas assinaladas
-na própria interface: o cartão "AGORA" (Spotify/WakaTime/Strava, Semana 5+) e o chat, que
-aceita perguntas mas responde sempre que o modelo ainda não está ligado (Semana 5). As
-entradas de `frontend/src/lib/data/experience.ts` vieram do mockup e são fictícias —
-substituir pelo percurso real antes de publicar.
+O percurso profissional, a stack e a bio passaram a ser **reais** na Semana 5 — os dados
+fictícios que vieram do mockup foram substituídos pelos verdadeiros, agora na base de dados.
+O chat responde a partir deles e recusa inventar o que não sabe.
+
+Uma secção continua com **dados de exemplo**, assinalada na própria interface: o cartão
+"AGORA" (Spotify/WakaTime/Strava), que só liga às APIs reais na Semana 7.
 
 ## Correr localmente
 
@@ -66,4 +67,8 @@ Sobe Postgres + back-end. Ver `docker-compose.yml`.
 - O administrador é criado (ou tem a password reposta) a cada arranque a partir de `ADMIN_EMAIL`/`ADMIN_PASSWORD`. É assim que se recupera o acesso sem mexer na base de dados.
 - **SPF/DKIM/DMARC por configurar:** precisam do domínio `cardosos.dev` registado, que continua pendente desde a Semana 1. Sem domínio verificado, o Resend só envia de `onboarding@resend.dev` para o email da própria conta — chega para desenvolvimento, mas os emails podem cair no spam.
 - **Sem segundo canal de notificação.** O RF-05 prevê Telegram/Discord (requisito "Should"); ficou por fazer. O WhatsApp foi tentado primeiro, mas a conta Meta necessária está restringida do lado deles. O `NotificationListeners` aceita notificadores independentes, por isso acrescentar um canal é escrever uma classe.
+- Variáveis novas na Semana 5: `LLM_API_KEY`, `LLM_BASE_URL`, `LLM_MODEL` (DeepSeek). Sem chave, o chat responde que está indisponível em vez de rebentar.
+- **O percurso profissional e a stack passaram a vir da base de dados** (`portfolio_experience`, `portfolio_tech_stack`), semeados na migração V9. Os dados fictícios que vinham do mockup de desenho foram removidos. Editar por agora é escrever uma migração nova — o CRUD no painel admin continua por fazer (RF-08 parcial).
+- O contador de experiência no nav conta **só** `WORK` e `INTERNSHIP`. Somar também a formação daria 8a 8m em vez de 1a 9m, o que leria como experiência profissional.
+- Limites de custo do chat: 200 perguntas/dia globais (contadas na base de dados, sobrevivem a reinícios) e 20/hora por IP.
 - `rehype-shiki` (realce de sintaxe no README dos projetos) não está instalado — traz `vscode-textmate` como dependência git, bloqueada pela política `allow-git` do npm nesta máquina. README aparece sem realce de código até isso ser resolvido (ver plano da Semana 3, Tarefa 10).
