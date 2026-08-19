@@ -72,6 +72,22 @@
             <artifactId>spring-modulith-starter-jpa</artifactId>
         </dependency>
 
+        <!-- Resiliencia nas chamadas a APIs externas.
+             O aspectjweaver e obrigatorio: sem AOP, as anotacoes @CircuitBreaker e
+             @Retry sao ignoradas em silencio — compila, mas nao protege nada.
+             Em Spring Boot 4 o spring-boot-starter-aop deixou de existir; o
+             aspectjweaver continua gerido pelo BOM e o spring-aop ja vem
+             transitivamente pelo spring-context. -->
+        <dependency>
+            <groupId>io.github.resilience4j</groupId>
+            <artifactId>resilience4j-spring-boot3</artifactId>
+            <version>2.2.0</version>
+        </dependency>
+        <dependency>
+            <groupId>org.aspectj</groupId>
+            <artifactId>aspectjweaver</artifactId>
+        </dependency>
+
         <dependency>
             <groupId>org.springframework.boot</groupId>
             <artifactId>spring-boot-starter-flyway</artifactId>

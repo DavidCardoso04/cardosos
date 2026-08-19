@@ -24,6 +24,27 @@ github:
   token: ${GITHUB_TOKEN:}
   username: ${GITHUB_USERNAME:}
 
+resilience4j:
+  circuitbreaker:
+    instances:
+      github:
+        sliding-window-type: COUNT_BASED
+        sliding-window-size: 10
+        # 5 chamadas minimas antes de avaliar: uma falha isolada nao abre o disjuntor.
+        minimum-number-of-calls: 5
+        failure-rate-threshold: 50
+        # Curto de proposito: a sincronizacao corre de 6 em 6h, portanto o disjuntor
+        # tem de estar fechado quando a proxima chegar.
+        wait-duration-in-open-state: 60s
+        permitted-number-of-calls-in-half-open-state: 2
+        automatic-transition-from-open-to-half-open-enabled: true
+  retry:
+    instances:
+      github:
+        max-attempts: 3
+        wait-duration: 1s
+        exponential-backoff-multiplier: 2
+
 llm:
   api-key: ${LLM_API_KEY:}
   base-url: ${LLM_BASE_URL:https://api.deepseek.com}
