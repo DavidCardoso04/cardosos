@@ -9,8 +9,8 @@
 - [x] Tarefa 3 — Teste não negociável 4: idempotência de sincronizações (`c5906ee`)
 - [x] Tarefa 4 — Estado degradado honesto: o cliente de API distingue "vazio" de "inacessível" (`acbdb96`)
 - [x] Tarefa 5 — Front-end mostra a fonte indisponível em vez de mentir (`6187652`)
-- [ ] **Tarefa 6 ← continuar aqui**: ETags nos endpoints públicos
-- [ ] Tarefa 7 — Healthchecks com estado das dependências
+- [x] Tarefa 6 — ETags nos endpoints públicos (`b8555ab`)
+- [ ] **Tarefa 7 ← continuar aqui**: healthchecks com estado das dependências
 - [ ] Tarefa 8 — Backup e restauro, com ciclo testado
 - [ ] Tarefa 9 — Verificação ponta a ponta e fecho
 
