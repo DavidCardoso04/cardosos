@@ -38,6 +38,12 @@ async function apiFetch<T>(path: string, revalidateSeconds: number): Promise<Api
   return { ok: true, data: envelope.data, syncedAt: envelope.meta?.syncedAt ?? null };
 }
 
+// "A fonte não respondeu" — o caso em que o ecrã tem de avisar em vez de mostrar vazio.
+// Um 404 não conta: aí a resposta chegou e diz mesmo que não há nada.
+export function isUnreachable(result: ApiResult<unknown>): boolean {
+  return !result.ok && result.reason === "unreachable";
+}
+
 export function getProjects(params: { featured?: boolean; limit?: number } = {}) {
   const query = new URLSearchParams();
   if (params.featured) query.set("featured", "true");

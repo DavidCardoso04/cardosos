@@ -3,9 +3,16 @@
 import { useLocale } from "@/lib/i18n/LocaleProvider";
 import { PageHeader } from "@/components/layout/PageHeader";
 import { SourceRail } from "@/components/layout/SourceRail";
+import { SourceUnavailable } from "@/components/layout/SourceUnavailable";
 import type { TechStack } from "@/lib/api/types";
 
-export function AboutDetail({ stack }: { stack: TechStack[] }) {
+export function AboutDetail({
+  stack,
+  unavailable = false,
+}: {
+  stack: TechStack[];
+  unavailable?: boolean;
+}) {
   const { t } = useLocale();
   const byCategory = Object.groupBy(stack, (item) => item.category);
 
@@ -27,6 +34,12 @@ export function AboutDetail({ stack }: { stack: TechStack[] }) {
         <div className="mt-5">
           <SourceRail label={t.stack.rail} />
         </div>
+
+        {unavailable && (
+          <div className="mt-8">
+            <SourceUnavailable source="api" />
+          </div>
+        )}
 
         <div className="mt-8 grid grid-cols-[repeat(auto-fit,minmax(min(100%,220px),1fr))] gap-8">
           {Object.entries(byCategory).map(([category, items]) => (

@@ -4,9 +4,16 @@ import type { Experience } from "@/lib/api/types";
 import { useLocale } from "@/lib/i18n/LocaleProvider";
 import { PageHeader } from "@/components/layout/PageHeader";
 import { SourceRail } from "@/components/layout/SourceRail";
+import { SourceUnavailable } from "@/components/layout/SourceUnavailable";
 import { entryRange, formatDuration, totalExperience } from "@/lib/utils/duration";
 
-export function ExperienceDetail({ experiences }: { experiences: Experience[] }) {
+export function ExperienceDetail({
+  experiences,
+  unavailable = false,
+}: {
+  experiences: Experience[];
+  unavailable?: boolean;
+}) {
   const { locale, t } = useLocale();
 
   return (
@@ -16,13 +23,18 @@ export function ExperienceDetail({ experiences }: { experiences: Experience[] })
         lead={t.pages.expLead}
         rail={<SourceRail label={t.exp.rail} />}
         action={
-          <span className="font-mono text-[13px] font-medium tracking-[0.02em] text-ink-soft">
-            {totalExperience(experiences, locale)}
-          </span>
+          // Sem dados, o total nao aparece: "total 0m" seria uma afirmacao falsa.
+          unavailable ? undefined : (
+            <span className="font-mono text-[13px] font-medium tracking-[0.02em] text-ink-soft">
+              {totalExperience(experiences, locale)}
+            </span>
+          )
         }
       />
 
-      {experiences.length === 0 ? (
+      {unavailable ? (
+        <SourceUnavailable source="api" />
+      ) : experiences.length === 0 ? (
         <p className="font-body text-ink-soft">{t.exp.empty}</p>
       ) : (
         <div className="flex flex-col">

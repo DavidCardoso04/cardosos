@@ -6,11 +6,18 @@ import { useLocale } from "@/lib/i18n/LocaleProvider";
 import { SectionShell } from "@/components/layout/SectionShell";
 import { SourceRail } from "@/components/layout/SourceRail";
 import { ProjectGrid } from "@/components/portfolio/ProjectGrid";
+import { SourceUnavailable } from "@/components/layout/SourceUnavailable";
 import { editorialFor } from "@/lib/data/projectEditorial";
 
 type Filter = "all" | "done" | "wip";
 
-export function ProjectsSection({ projects }: { projects: ProjectSummary[] }) {
+export function ProjectsSection({
+  projects,
+  unavailable = false,
+}: {
+  projects: ProjectSummary[];
+  unavailable?: boolean;
+}) {
   const { t } = useLocale();
   const [filter, setFilter] = useState<Filter>("all");
 
@@ -53,7 +60,11 @@ export function ProjectsSection({ projects }: { projects: ProjectSummary[] }) {
         <SourceRail label={t.projects.rail} />
       </div>
 
-      <ProjectGrid projects={visible} emptyLabel={t.projects.empty} badges={t.projects.badges} />
+      {unavailable ? (
+        <SourceUnavailable source="github api" />
+      ) : (
+        <ProjectGrid projects={visible} emptyLabel={t.projects.empty} badges={t.projects.badges} />
+      )}
     </SectionShell>
   );
 }

@@ -4,9 +4,16 @@ import type { Experience } from "@/lib/api/types";
 import { useLocale } from "@/lib/i18n/LocaleProvider";
 import { SectionShell } from "@/components/layout/SectionShell";
 import { SourceRail } from "@/components/layout/SourceRail";
+import { SourceUnavailable } from "@/components/layout/SourceUnavailable";
 import { entryRange, formatDuration, totalExperience } from "@/lib/utils/duration";
 
-export function ExperienceSection({ experiences }: { experiences: Experience[] }) {
+export function ExperienceSection({
+  experiences,
+  unavailable = false,
+}: {
+  experiences: Experience[];
+  unavailable?: boolean;
+}) {
   const { locale, t } = useLocale();
 
   return (
@@ -15,14 +22,20 @@ export function ExperienceSection({ experiences }: { experiences: Experience[] }
       label={t.exp.label}
       tone="dark"
       action={
-        <span className="font-mono text-[13px] font-medium tracking-[0.02em] text-paper/[0.7]">
-          {totalExperience(experiences, locale)}
-        </span>
+        // Sem dados, o total nao aparece: "total 0m" seria uma afirmacao falsa.
+        unavailable ? undefined : (
+          <span className="font-mono text-[13px] font-medium tracking-[0.02em] text-paper/[0.7]">
+            {totalExperience(experiences, locale)}
+          </span>
+        )
       }
       rail={<SourceRail label={t.exp.rail} tone="dark" />}
     >
-      {experiences.length === 0 ? (
-        // P2: a secção não desaparece por a API falhar.
+      {unavailable ? (
+        // P2: a secção não desaparece por a API falhar — e diz porquê, em vez de
+        // deixar entender que não há percurso nenhum.
+        <SourceUnavailable source="api" tone="dark" />
+      ) : experiences.length === 0 ? (
         <p className="font-body text-paper-soft">{t.exp.empty}</p>
       ) : (
         <div className="flex flex-col">

@@ -3,6 +3,11 @@ export type Locale = "pt" | "en";
 export const DICTIONARY = {
   pt: {
     skip: "Saltar para o conteúdo",
+    // Estado degradado (P2 do Documento de Design): quando a fonte não responde, a
+    // secção diz isso — não diz que não há nada, que seria mentira.
+    states: {
+      unavailable: "{source} indisponível · o site não conseguiu ler esta secção",
+    },
     nav: {
       about: "Sobre",
       projects: "Projetos",
@@ -121,6 +126,9 @@ export const DICTIONARY = {
   },
   en: {
     skip: "Skip to content",
+    states: {
+      unavailable: "{source} unavailable · the site could not read this section",
+    },
     nav: {
       about: "About",
       projects: "Projects",
