@@ -4,8 +4,8 @@
 
 ## Progresso (atualizado 2026-08-18)
 
-- [ ] **Tarefa 1 — Resilience4j: circuit breaker e retry no GitHub ← continuar aqui**
-- [ ] Tarefa 2 — Teste não negociável 1: sincronização falha, site continua a servir
+- [x] Tarefa 1 — Resilience4j: circuit breaker e retry no GitHub (`08cb884`)
+- [ ] **Tarefa 2 — Teste não negociável 1 ← continuar aqui**: sincronização falha, site continua a servir
 - [ ] Tarefa 3 — Teste não negociável 4: idempotência de sincronizações
 - [ ] Tarefa 4 — Estado degradado honesto: o cliente de API distingue "vazio" de "inacessível"
 - [ ] Tarefa 5 — Front-end mostra a fonte indisponível em vez de mentir
