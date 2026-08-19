@@ -12,8 +12,8 @@
 - [x] Tarefa 6 — `LlmClient` (DeepSeek) (`7691eca`)
 - [x] Tarefa 7 — `PromptBuilder` com cache (`b702140`)
 - [x] Tarefa 8 — `ChatRateLimiter` (`b2a3903`)
-- [ ] **Tarefa 9 — `ChatController` e persistência de conversas ← continuar aqui**
-- [ ] Tarefa 10 — `ChatDock` ligado a sério
+- [x] Tarefa 9 — `ChatController` e persistência de conversas (`d4018df`)
+- [ ] **Tarefa 10 — `ChatDock` ligado a sério ← continuar aqui**
 - [ ] Tarefa 11 — Verificação ponta a ponta e fecho
 
 Execução: inline, tarefa a tarefa, no branch `Developing`. Padrão: escrever → `./mvnw test` ou `npx tsc --noEmit` → verificar a sério (`docker compose up --build -d` + `curl`; browser via `preview_start`) → parar processos → **um commit por tarefa**. No fim: merge para `main` + tag `v0.5.0`.
