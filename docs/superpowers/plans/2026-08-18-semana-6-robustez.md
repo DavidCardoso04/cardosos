@@ -2,11 +2,11 @@
 
 > **Para workers agênticos:** SUB-SKILL OBRIGATÓRIA: usar superpowers:executing-plans para implementar este plano tarefa a tarefa. Os passos usam sintaxe de checkbox (`- [ ]`).
 
-## Progresso (atualizado 2026-08-18)
+## Progresso (atualizado 2026-08-19)
 
 - [x] Tarefa 1 — Resilience4j: circuit breaker e retry no GitHub (`08cb884`)
-- [ ] **Tarefa 2 — Teste não negociável 1 ← continuar aqui**: sincronização falha, site continua a servir
-- [ ] Tarefa 3 — Teste não negociável 4: idempotência de sincronizações
+- [x] Tarefa 2 — Teste não negociável 1: sincronização falha, site continua a servir (`0a3d52a`)
+- [ ] **Tarefa 3 — Teste não negociável 4 ← continuar aqui**: idempotência de sincronizações
 - [ ] Tarefa 4 — Estado degradado honesto: o cliente de API distingue "vazio" de "inacessível"
 - [ ] Tarefa 5 — Front-end mostra a fonte indisponível em vez de mentir
 - [ ] Tarefa 6 — ETags nos endpoints públicos
