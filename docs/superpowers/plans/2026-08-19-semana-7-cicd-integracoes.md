@@ -8,9 +8,9 @@
 - [x] Tarefa 2 — Webhook dispara a sincronização em background, sem duplicar trabalho (`b3c74a7`)
 - [x] Tarefa 3 — Revalidação ISR: a sincronização avisa o Next e o site atualiza-se sem deploy (`5eabaf3`)
 - [x] Tarefa 4 — Rate limiter partilhado na base de dados (item 3.4 do `PENDENTES.md`) (`7a3c701`)
-- [ ] **Tarefa 5 ← continuar aqui**: GitHub Actions — testes do back-end e do front-end em cada push
-- [ ] Tarefa 6 — GitHub Actions: imagens publicadas no GHCR a partir de `main`
-- [ ] Tarefa 7 — WakaTime: cliente, sincronização diária e endpoint público
+- [x] Tarefa 5 — GitHub Actions: testes do back-end e do front-end em cada push (`59c2175`) — **falta confirmar o run: o PAT não tem `Actions: read`**
+- [x] Tarefa 6 — GitHub Actions: imagens publicadas no GHCR a partir de `main` (`784223a`) — imagem do front-end verificada em local; o run fica por confirmar pela mesma razão
+- [ ] **Tarefa 7 ← continuar aqui**: WakaTime — cliente, sincronização diária e endpoint público (precisa de `WAKATIME_API_KEY` para a verificação final)
 - [ ] Tarefa 8 — Cartão "AGORA" com dados reais e fontes por ligar assinaladas
 - [ ] Tarefa 9 — Verificação ponta a ponta e fecho (`v0.7.0`)
 
