@@ -1,10 +1,79 @@
 "use client";
 
+import type { ApiResult, CodingStats } from "@/lib/api/types";
 import { useLocale } from "@/lib/i18n/LocaleProvider";
 import { SourceRail } from "@/components/layout/SourceRail";
+import { SourceUnavailable } from "@/components/layout/SourceUnavailable";
 
-export function NowCard() {
+type Estado = "ligada" | "por-ligar" | "sem-dados" | "indisponivel";
+
+function Linha({
+  label,
+  source,
+  estado,
+  value,
+  meta,
+}: {
+  label: string;
+  source: string;
+  estado: Estado;
+  value?: string;
+  meta?: string;
+}) {
   const { t } = useLocale();
+
+  return (
+    <div className="flex flex-col gap-[5px] border-b border-hairline py-[15px]">
+      <div className="flex items-center gap-[7px]">
+        <span
+          aria-hidden="true"
+          className={`h-[5px] w-[5px] rounded-full ${estado === "ligada" ? "bg-accent" : "bg-ink-ghost"}`}
+        />
+        <span className="font-mono text-[10px] uppercase tracking-[0.09em] text-ink-faint">{label}</span>
+        <span className="flex-1" />
+        <span className="font-mono text-[10px] text-ink-ghost">{source}</span>
+      </div>
+
+      {estado === "indisponivel" ? (
+        <SourceUnavailable source={source} />
+      ) : (
+        <>
+          <span
+            className={`font-mono text-[14px] font-medium tracking-[-0.01em] ${
+              estado === "ligada" ? "text-ink" : "text-ink-ghost"
+            }`}
+          >
+            {estado === "ligada" ? value : estado === "sem-dados" ? t.now.noData : t.now.notConnected}
+          </span>
+          <span className="font-mono text-[11px] text-ink-soft">
+            {estado === "ligada" ? meta : t.now.notConnectedHint}
+          </span>
+        </>
+      )}
+    </div>
+  );
+}
+
+/**
+ * Cartão "AGORA". Até 2026-08-22 mostrava uma música e uma corrida inventadas; agora a
+ * WakaTime vem da API e as duas integrações que faltam dizem que faltam. O site não
+ * afirma nada que não saiba (P2 do Documento de Design).
+ */
+export function NowCard({ coding }: { coding: ApiResult<CodingStats> }) {
+  const { locale, t } = useLocale();
+
+  const codingEstado: Estado = coding.ok
+    ? "ligada"
+    : coding.reason === "unreachable"
+      ? "indisponivel"
+      : "sem-dados";
+
+  const linguagens = coding.ok
+    ? coding.data.languages
+        .slice(0, 3)
+        .map((l) => `${l.name} ${Math.round(l.percentage)}%`)
+        .join(" · ")
+    : undefined;
 
   return (
     <div className="max-w-[440px] flex-[1_1_340px] rounded-card border border-hairline bg-surface px-6 pb-5 pt-[22px]">
@@ -13,10 +82,12 @@ export function NowCard() {
         <span className="flex items-center gap-1.5 font-mono text-[10.5px] text-ink-faint">
           <span
             aria-hidden="true"
-            className="h-1.5 w-1.5 rounded-full bg-accent"
-            style={{ animation: "live-pulse 2.4s ease-in-out infinite" }}
+            className={`h-1.5 w-1.5 rounded-full ${coding.ok && coding.syncedAt ? "bg-accent" : "bg-ink-ghost"}`}
+            style={coding.ok && coding.syncedAt ? { animation: "live-pulse 2.4s ease-in-out infinite" } : undefined}
           />
-          {t.now.updated}
+          {/* Sem sincronização não há hora nenhuma para mostrar — antes dizia sempre
+              "há 4 min", que era texto fixo a fingir de relógio. */}
+          {coding.ok && coding.syncedAt ? `⟳ ${relativo(coding.syncedAt, locale)}` : t.now.neverSynced}
         </span>
       </div>
 
@@ -25,21 +96,27 @@ export function NowCard() {
       </div>
 
       <div className="flex flex-col">
-        {t.now.rows.map((row) => (
-          <div key={row.source} className="flex flex-col gap-[5px] border-b border-hairline py-[15px]">
-            <div className="flex items-center gap-[7px]">
-              <span aria-hidden="true" className="h-[5px] w-[5px] rounded-full bg-accent" />
-              <span className="font-mono text-[10px] uppercase tracking-[0.09em] text-ink-faint">{row.label}</span>
-              <span className="flex-1" />
-              <span className="font-mono text-[10px] text-ink-ghost">{row.source}</span>
-            </div>
-            <span className="font-mono text-[14px] font-medium tracking-[-0.01em] text-ink">{row.value}</span>
-            <span className="font-mono text-[11px] text-ink-soft">{row.meta}</span>
-          </div>
-        ))}
+        <Linha
+          label={t.now.labels.coding}
+          source="wakatime"
+          estado={codingEstado}
+          value={coding.ok ? coding.data.humanReadable : undefined}
+          meta={linguagens}
+        />
+        <Linha label={t.now.labels.music} source="spotify" estado="por-ligar" />
+        <Linha label={t.now.labels.activity} source="strava" estado="por-ligar" />
       </div>
 
       <p className="mt-3.5 font-mono text-mono-data text-ink-ghost">{t.now.note}</p>
     </div>
   );
+}
+
+function relativo(iso: string, locale: string): string {
+  const minutos = Math.round((Date.now() - new Date(iso).getTime()) / 60000);
+  const formatter = new Intl.RelativeTimeFormat(locale === "en" ? "en" : "pt-PT", { numeric: "auto" });
+
+  if (minutos < 60) return formatter.format(-minutos, "minute");
+  if (minutos < 60 * 24) return formatter.format(-Math.round(minutos / 60), "hour");
+  return formatter.format(-Math.round(minutos / (60 * 24)), "day");
 }

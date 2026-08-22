@@ -23,6 +23,9 @@ github:
   graphql-url: https://api.github.com/graphql
   token: ${GITHUB_TOKEN:}
   username: ${GITHUB_USERNAME:}
+  # Sem segredo configurado, o webhook rejeita tudo — um webhook aberto e um botao
+  # de "sincroniza agora" para o mundo inteiro.
+  webhook-secret: ${GITHUB_WEBHOOK_SECRET:}
 
 resilience4j:
   circuitbreaker:
@@ -44,6 +47,12 @@ resilience4j:
         max-attempts: 3
         wait-duration: 1s
         exponential-backoff-multiplier: 2
+
+wakatime:
+  # Sem chave, a sincronizacao nao corre e o cartao AGORA mostra a fonte como
+  # "por ligar" — nao e erro, e integracao por configurar.
+  api-key: ${WAKATIME_API_KEY:}
+  base-url: ${WAKATIME_BASE_URL:https://wakatime.com/api/v1}
 
 llm:
   api-key: ${LLM_API_KEY:}
@@ -67,6 +76,12 @@ auth:
   refresh-token-ttl: P30D
   admin-email: ${ADMIN_EMAIL:}
   admin-password: ${ADMIN_PASSWORD:}
+
+frontend:
+  # Fecha o ciclo push -> site atualizado. Sem estes dois valores a revalidacao
+  # nao acontece e as paginas so mudam quando a cache do Next expira (5 min).
+  revalidate-url: ${FRONTEND_REVALIDATE_URL:http://localhost:3000/api/revalidate}
+  revalidate-secret: ${REVALIDATE_SECRET:}
 
 server:
   port: 8080

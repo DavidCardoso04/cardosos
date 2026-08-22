@@ -1,6 +1,6 @@
 # CardosOS — Apagar, fazer e corrigir
 
-Estado em **2026-08-19**, fim da Semana 6 (tag `v0.6.0`). Semanas 1 a 6 feitas; 7 e 8 por fazer.
+Estado em **2026-08-22**, fim da Semana 7 (tag `v0.7.0`). Semanas 1 a 7 feitas; falta a 8.
 
 Levantamento feito com ferramentas sobre o código, não de memória. Cada entrada diz o que foi verificado e como.
 
@@ -147,7 +147,7 @@ Falta pouco: setas de subir/descer, ou um campo numérico.
 |---|---|---|
 | ~~**5**~~ | ~~Chatbot~~ | ✅ feito — DeepSeek ligado, contexto real da base de dados |
 | **6** | Robustez | ✅ feita — Resilience4j, ETags, backups (`docs/RESTAURO.md`), health checks e o estado degradado honesto (3.1) |
-| **7** | CI/CD + integrações | GitHub Actions, webhook, WakaTime/Spotify/Strava. Aqui o rate limiter tem de mudar (3.4) |
+| **7** | CI/CD + integrações | ✅ feita — Actions (testes + GHCR), webhook com assinatura validada, revalidação ISR, rate limiter partilhado (3.4), WakaTime. Spotify e Strava adiados |
 | **8** | Acabamento | i18n com rotas por locale, SEO, README com diagramas |
 
 ---
@@ -205,12 +205,21 @@ featured DEPOIS do sync:  champeons=true   ✅
 
 **Causa real:** por apurar, mas quase de certeza foi desmarcado à mão durante as muitas interações de teste no browser. **Não é defeito do produto.** Se voltar a acontecer sem ninguém lhe tocar, aí sim é bug.
 
-## 3.4 Rate limiter não funciona com mais de uma instância
-**Gravidade: nenhuma hoje, bloqueante na Semana 7.**
+## 3.4 Rate limiter não funciona com mais de uma instância — ✅ CORRIGIDO na Semana 7 (2026-08-22)
+**Era bloqueante para o CI/CD.** Fica o registo do que era.
 
 `contact/internal/RateLimiter.java` conta num `ConcurrentHashMap` em memória. Com duas instâncias, o limite efetivo duplica. Já está documentado dentro do próprio ficheiro.
 
-**Corrigir quando** o CI/CD da Semana 7 puser mais do que uma instância a correr. Precisa de estado partilhado.
+**Corrigido:** a contagem passou para a tabela `rate_limit_hit` (migração V11), com
+`insert ... on conflict do update ... returning hits` — atómico, sem leitura-e-escrita pelo
+meio, que era onde duas instâncias se atropelavam. O mesmo `PersistentRateLimiter` serve o
+formulário de contacto (3/hora) e o limite por IP do chat (20/hora).
+
+**Verificado no container:** com a quota da hora gasta por uma escrita externa (a fazer de
+segunda instância), o `POST /api/v1/contact` devolveu `429` e não guardou a mensagem.
+Um pedido bloqueado não fica contado — o `429` é lançado dentro do `@Transactional` do
+controlador e o incremento é desfeito. É o comportamento certo: o limite conta pedidos
+aceites.
 
 ---
 
@@ -302,5 +311,6 @@ Se algum dia se retomar o WhatsApp: o corpo não pode acabar em `{{3}}`. Daí o 
 
 **Semana 5:** chatbot (RF-06)
 **Semana 6:** ✅ feita — estado degradado honesto (3.1), circuit breaker, ETags, health checks, backups. Ficou de fora: retentativas e `notified_at`, e o teste não negociável 3 (webhook), que vai com o webhook na Semana 7
-**Semana 7:** rate limiter partilhado (3.4), integrações do cartão "AGORA"
+**Semana 7:** ✅ feita — rate limiter partilhado (3.4), webhook (teste não negociável 3, os cinco estão cumpridos), revalidação ISR, CI/CD até ao GHCR, WakaTime no cartão "AGORA". **Por confirmar:** os runs do GitHub Actions — o PAT não tem `Actions: read` e não dá para ler o estado por API.
+**Adiado para a Semana 8:** Spotify e Strava (OAuth manual, precisa de redirect URI público e das aplicações criadas nas contas do David). O cartão diz "por ligar" em vez de mostrar dados falsos.
 **Quando der jeito:** ordenação no admin (2.2), segundo canal de notificação, realce de sintaxe

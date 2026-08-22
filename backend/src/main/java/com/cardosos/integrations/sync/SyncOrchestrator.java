@@ -1,6 +1,7 @@
 package com.cardosos.integrations.sync;
 
 import com.cardosos.integrations.domain.IntegrationSyncLog;
+import com.cardosos.integrations.internal.FrontendRevalidator;
 import com.cardosos.integrations.domain.IntegrationSyncLogRepository;
 import org.springframework.stereotype.Component;
 
@@ -13,10 +14,13 @@ public class SyncOrchestrator {
 
     private final List<SyncJob> jobs;
     private final IntegrationSyncLogRepository syncLogRepository;
+    private final FrontendRevalidator revalidator;
 
-    public SyncOrchestrator(List<SyncJob> jobs, IntegrationSyncLogRepository syncLogRepository) {
+    public SyncOrchestrator(List<SyncJob> jobs, IntegrationSyncLogRepository syncLogRepository,
+                            FrontendRevalidator revalidator) {
         this.jobs = jobs;
         this.syncLogRepository = syncLogRepository;
+        this.revalidator = revalidator;
     }
 
     public void run(SyncSource source, TriggerType triggerType) {
@@ -31,6 +35,11 @@ public class SyncOrchestrator {
         try {
             int items = job.run();
             log.markSuccess(items, Duration.between(start, Instant.now()).toMillis());
+            // So no caminho de sucesso: uma sincronizacao falhada nao muda dados, e
+            // revalidar ai so apagava cache boa.
+            if (revalidator != null) {
+                revalidator.onSyncSucceeded();
+            }
         } catch (Exception e) {
             log.markFailed(e.getMessage(), Duration.between(start, Instant.now()).toMillis());
         } finally {

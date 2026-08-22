@@ -2,6 +2,8 @@ package com.cardosos.contact.web;
 
 import com.cardosos.contact.domain.ContactMessageRepository;
 import com.cardosos.contact.internal.RateLimiter;
+import com.cardosos.shared.ratelimit.PersistentRateLimiter;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
@@ -12,8 +14,11 @@ import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyInt;
+import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -29,6 +34,16 @@ class ContactControllerTest {
 
     @MockitoBean
     JwtDecoder jwtDecoder;
+
+    // O RateLimiter real delega na contagem em base de dados desde a Semana 7, e num
+    // @WebMvcTest nao ha JdbcClient. O limite em si e testado no PersistentRateLimiterTest.
+    @MockitoBean
+    PersistentRateLimiter persistentRateLimiter;
+
+    @BeforeEach
+    void deixarPassar() {
+        when(persistentRateLimiter.tryAcquire(anyString(), anyInt(), any())).thenReturn(true);
+    }
 
     @Test
     void rejectsInvalidEmail() throws Exception {
