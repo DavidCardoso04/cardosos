@@ -1,6 +1,6 @@
 # CardosOS — Apagar, fazer e corrigir
 
-Estado em **2026-08-19**, fim da Semana 6 (tag `v0.6.0`). Semanas 1 a 6 feitas; 7 e 8 por fazer.
+Estado em **2026-08-22**, fim da Semana 7 (tag `v0.7.0`). Semanas 1 a 7 feitas; falta a 8.
 
 Levantamento feito com ferramentas sobre o código, não de memória. Cada entrada diz o que foi verificado e como.
 
@@ -147,7 +147,7 @@ Falta pouco: setas de subir/descer, ou um campo numérico.
 |---|---|---|
 | ~~**5**~~ | ~~Chatbot~~ | ✅ feito — DeepSeek ligado, contexto real da base de dados |
 | **6** | Robustez | ✅ feita — Resilience4j, ETags, backups (`docs/RESTAURO.md`), health checks e o estado degradado honesto (3.1) |
-| **7** | CI/CD + integrações | GitHub Actions, webhook, WakaTime/Spotify/Strava. Aqui o rate limiter tem de mudar (3.4) |
+| **7** | CI/CD + integrações | ✅ feita — Actions (testes + GHCR), webhook com assinatura validada, revalidação ISR, rate limiter partilhado (3.4), WakaTime. Spotify e Strava adiados |
 | **8** | Acabamento | i18n com rotas por locale, SEO, README com diagramas |
 
 ---
@@ -311,5 +311,6 @@ Se algum dia se retomar o WhatsApp: o corpo não pode acabar em `{{3}}`. Daí o 
 
 **Semana 5:** chatbot (RF-06)
 **Semana 6:** ✅ feita — estado degradado honesto (3.1), circuit breaker, ETags, health checks, backups. Ficou de fora: retentativas e `notified_at`, e o teste não negociável 3 (webhook), que vai com o webhook na Semana 7
-**Semana 7:** rate limiter partilhado (3.4), integrações do cartão "AGORA"
+**Semana 7:** ✅ feita — rate limiter partilhado (3.4), webhook (teste não negociável 3, os cinco estão cumpridos), revalidação ISR, CI/CD até ao GHCR, WakaTime no cartão "AGORA". **Por confirmar:** os runs do GitHub Actions — o PAT não tem `Actions: read` e não dá para ler o estado por API.
+**Adiado para a Semana 8:** Spotify e Strava (OAuth manual, precisa de redirect URI público e das aplicações criadas nas contas do David). O cartão diz "por ligar" em vez de mostrar dados falsos.
 **Quando der jeito:** ordenação no admin (2.2), segundo canal de notificação, realce de sintaxe

@@ -11,7 +11,7 @@ Portfólio pessoal auto-alimentado. Ver `CardosOs/CardosOS-Documento-Tecnico.md`
 - [x] Semana 4 — Auth + contactos (JWT com rotação de refresh, painel admin, formulário com honeypot e limite de 3/hora, email via Resend — Lighthouse Accessibility 100 nas seis páginas)
 - [x] Semana 5 — Chatbot (assistente ligado ao DeepSeek, com percurso e stack reais na base de dados — Lighthouse Accessibility 100 nas seis páginas)
 - [x] Semana 6 — Robustez (circuit breaker no GitHub, ETags, health check com estado da sincronização, backups com restauro testado, e o site a dizer quando não consegue ler uma fonte — Lighthouse Accessibility 100 nas seis páginas)
-- [ ] Semana 7 — CI/CD + integrações extra
+- [x] Semana 7 — CI/CD + integrações extra (webhook do GitHub com assinatura validada, revalidação ISR, rate limiter partilhado na base de dados, GitHub Actions com testes e imagens no GHCR, WakaTime — Lighthouse Accessibility 100 nas seis páginas)
 - [ ] Semana 8 — Acabamento
 
 O front-end foi redesenhado em 2026-08-13 a partir de um mockup fornecido pelo David
@@ -71,6 +71,12 @@ Sobe Postgres + back-end. Ver `docker-compose.yml`.
 - **O percurso profissional e a stack passaram a vir da base de dados** (`portfolio_experience`, `portfolio_tech_stack`), semeados na migração V9. Os dados fictícios que vinham do mockup de desenho foram removidos. Editar por agora é escrever uma migração nova — o CRUD no painel admin continua por fazer (RF-08 parcial).
 - O contador de experiência no nav conta **só** `WORK` e `INTERNSHIP`. Somar também a formação daria 8a 8m em vez de 1a 9m, o que leria como experiência profissional.
 - Limites de custo do chat: 200 perguntas/dia globais (contadas na base de dados, sobrevivem a reinícios) e 20/hora por IP.
+- **Webhook do GitHub:** `POST /webhooks/github` valida `X-Hub-Signature-256` (HMAC-SHA256 do corpo) e responde `202` antes de sincronizar — o GitHub desiste ao fim de 10s. Precisa de `GITHUB_WEBHOOK_SECRET` no `.env`; sem ele o endpoint rejeita tudo. Configuração no GitHub em `docs/DEPLOY.md`.
+- **Revalidação ISR:** terminada a sincronização, o back-end chama `POST /api/revalidate` no Next com `REVALIDATE_SECRET` (o mesmo valor no `.env` da raiz e em `frontend/.env.local`) e as páginas atualizam-se sem deploy. Em local, o container chega ao Next por `host.docker.internal` — daí o `FRONTEND_REVALIDATE_URL`.
+- **Rate limiting** é contado na tabela `rate_limit_hit` desde a Semana 7, não em memória: com duas instâncias, o contador em memória dava o dobro do limite.
+- **WakaTime:** sem `WAKATIME_API_KEY` a sincronização não corre e o cartão "AGORA" mostra a fonte como *por ligar*. Spotify e Strava continuam por ligar — o OAuth é manual e precisa de um redirect URI público.
+- **CI/CD:** `.github/workflows/ci.yml` corre testes em cada push; `publish.yml` publica as imagens no GHCR a partir de `main`. O deploy em si continua por fazer — ver `docs/DEPLOY.md`.
+
 - **Degradação visível (RNF-05).** Com o back-end em baixo, o site não diz "ainda não há projetos": cada secção diz que não conseguiu ler a fonte. Se precisares de reproduzir isto em desenvolvimento, apaga `frontend/.next/dev/cache` primeiro — a cache de dados do Next 16 continua a servir os valores antigos e a verificação não prova nada.
 - **Backups:** `bash scripts/backup.sh` e `bash scripts/restore.sh <dump>`. O restauro apaga dados e pede confirmação. Procedimento e o que falta para produção (cron, cifra, Cloudflare R2) em `docs/RESTAURO.md`. `backups/` está no `.gitignore`.
 - **Health check:** `/actuator/health` continua público para o Docker, mas os detalhes (última sincronização, estado do disjuntor do GitHub) só aparecem com token de admin. Dados velhos **nunca** põem a aplicação a `DOWN` — isso poria o Docker a reiniciar um serviço que está capaz de servir.
