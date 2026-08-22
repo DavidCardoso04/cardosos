@@ -7,8 +7,8 @@
 - [x] Tarefa 1 — Webhook do GitHub com validação de assinatura (teste não negociável 3) (`c449e10`)
 - [x] Tarefa 2 — Webhook dispara a sincronização em background, sem duplicar trabalho (`b3c74a7`)
 - [x] Tarefa 3 — Revalidação ISR: a sincronização avisa o Next e o site atualiza-se sem deploy (`5eabaf3`)
-- [ ] **Tarefa 4 ← continuar aqui**: rate limiter partilhado na base de dados (item 3.4 do `PENDENTES.md`)
-- [ ] Tarefa 5 — GitHub Actions: testes do back-end e do front-end em cada push
+- [x] Tarefa 4 — Rate limiter partilhado na base de dados (item 3.4 do `PENDENTES.md`) (`7a3c701`)
+- [ ] **Tarefa 5 ← continuar aqui**: GitHub Actions — testes do back-end e do front-end em cada push
 - [ ] Tarefa 6 — GitHub Actions: imagens publicadas no GHCR a partir de `main`
 - [ ] Tarefa 7 — WakaTime: cliente, sincronização diária e endpoint público
 - [ ] Tarefa 8 — Cartão "AGORA" com dados reais e fontes por ligar assinaladas
