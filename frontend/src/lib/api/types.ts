@@ -13,6 +13,12 @@ export type ApiResult<T> =
 
 export type LanguageShare = { name: string; percentage: number };
 
+export type CodingStats = {
+  totalSeconds: number;
+  humanReadable: string;
+  languages: LanguageShare[];
+};
+
 export type ProjectSummary = {
   slug: string;
   name: string;

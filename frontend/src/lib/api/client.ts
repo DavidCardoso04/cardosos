@@ -1,6 +1,7 @@
 import type {
   ApiEnvelope,
   ApiResult,
+  CodingStats,
   ContributionCalendar,
   ProjectDetail,
   ProjectSummary,
@@ -77,6 +78,11 @@ export async function getSystemStatus(): Promise<SystemStatus | null> {
 
 export function getGithubStats() {
   return apiFetch<ContributionCalendar>("/stats/github", 300);
+}
+
+// 15 min: a sincronizacao da WakaTime corre uma vez por dia, nao vale a pena pedir mais.
+export function getCodingStats() {
+  return apiFetch<CodingStats>("/stats/coding", 900);
 }
 
 export function getExperience() {

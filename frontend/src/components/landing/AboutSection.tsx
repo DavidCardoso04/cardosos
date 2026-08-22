@@ -1,11 +1,12 @@
 "use client";
 
 import Link from "next/link";
+import type { ApiResult, CodingStats } from "@/lib/api/types";
 import { useLocale } from "@/lib/i18n/LocaleProvider";
 import { SectionShell } from "@/components/layout/SectionShell";
 import { NowCard } from "./NowCard";
 
-export function AboutSection() {
+export function AboutSection({ coding }: { coding: ApiResult<CodingStats> }) {
   const { t } = useLocale();
 
   return (
@@ -25,7 +26,7 @@ export function AboutSection() {
             <span aria-hidden="true">→</span>
           </Link>
         </div>
-        <NowCard />
+        <NowCard coding={coding} />
       </div>
     </SectionShell>
   );

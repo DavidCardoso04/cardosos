@@ -29,14 +29,13 @@ export const DICTIONARY = {
     },
     now: {
       title: "AGORA",
-      rail: "fonte · spotify · wakatime · strava",
-      updated: "⟳ há 4 min",
-      note: "dados de exemplo · ligam-se às APIs reais numa fase posterior",
-      rows: [
-        { label: "a ouvir", source: "spotify", value: "Bicep — Glue", meta: "álbum Bicep · 3:42 / 6:28" },
-        { label: "esta semana", source: "wakatime", value: "14h 22m", meta: "TypeScript 62% · Go 21% · SQL 11%" },
-        { label: "última atividade", source: "strava", value: "Corrida 8,4 km", meta: "há 2 dias · 41:07 · 4:53 /km" },
-      ],
+      rail: "fonte · wakatime · spotify · strava",
+      note: "as fontes por ligar aparecem assinaladas — nunca com dados de exemplo",
+      labels: { coding: "esta semana", music: "a ouvir", activity: "última atividade" },
+      notConnected: "por ligar",
+      notConnectedHint: "integração agendada",
+      noData: "ainda sem dados",
+      neverSynced: "por sincronizar",
     },
     projects: {
       label: "PROJETOS",
@@ -150,14 +149,13 @@ export const DICTIONARY = {
     },
     now: {
       title: "NOW",
-      rail: "source · spotify · wakatime · strava",
-      updated: "⟳ 4 min ago",
-      note: "example data · wired to the real APIs at a later stage",
-      rows: [
-        { label: "now playing", source: "spotify", value: "Bicep — Glue", meta: "album Bicep · 3:42 / 6:28" },
-        { label: "this week", source: "wakatime", value: "14h 22m", meta: "TypeScript 62% · Go 21% · SQL 11%" },
-        { label: "last activity", source: "strava", value: "Run 8.4 km", meta: "2 days ago · 41:07 · 4:53 /km" },
-      ],
+      rail: "source · wakatime · spotify · strava",
+      note: "sources that are not wired up say so — never example data",
+      labels: { coding: "this week", music: "now playing", activity: "last activity" },
+      notConnected: "not wired up",
+      notConnectedHint: "integration scheduled",
+      noData: "no data yet",
+      neverSynced: "not synced yet",
     },
     projects: {
       label: "PROJECTS",
