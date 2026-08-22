@@ -48,6 +48,12 @@ resilience4j:
         wait-duration: 1s
         exponential-backoff-multiplier: 2
 
+wakatime:
+  # Sem chave, a sincronizacao nao corre e o cartao AGORA mostra a fonte como
+  # "por ligar" — nao e erro, e integracao por configurar.
+  api-key: ${WAKATIME_API_KEY:}
+  base-url: ${WAKATIME_BASE_URL:https://wakatime.com/api/v1}
+
 llm:
   api-key: ${LLM_API_KEY:}
   base-url: ${LLM_BASE_URL:https://api.deepseek.com}

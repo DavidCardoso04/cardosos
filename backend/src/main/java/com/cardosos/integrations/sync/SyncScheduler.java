@@ -16,4 +16,10 @@ class SyncScheduler {
     void syncGithub() {
         orchestrator.run(SyncSource.GITHUB, TriggerType.SCHEDULED);
     }
+
+    // Uma vez por dia chega: a janela da WakaTime e de 7 dias e so muda ao dia.
+    @Scheduled(cron = "0 30 3 * * *")
+    void syncWakatime() {
+        orchestrator.run(SyncSource.WAKATIME, TriggerType.SCHEDULED);
+    }
 }
