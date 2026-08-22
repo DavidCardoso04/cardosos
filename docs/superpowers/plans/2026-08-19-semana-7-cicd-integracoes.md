@@ -10,8 +10,8 @@
 - [x] Tarefa 4 — Rate limiter partilhado na base de dados (item 3.4 do `PENDENTES.md`) (`7a3c701`)
 - [x] Tarefa 5 — GitHub Actions: testes do back-end e do front-end em cada push (`59c2175`) — **falta confirmar o run: o PAT não tem `Actions: read`**
 - [x] Tarefa 6 — GitHub Actions: imagens publicadas no GHCR a partir de `main` (`784223a`) — imagem do front-end verificada em local; o run fica por confirmar pela mesma razão
-- [ ] **Tarefa 7 ← continuar aqui**: WakaTime — cliente, sincronização diária e endpoint público (precisa de `WAKATIME_API_KEY` para a verificação final)
-- [ ] Tarefa 8 — Cartão "AGORA" com dados reais e fontes por ligar assinaladas
+- [x] Tarefa 7 — WakaTime: cliente, sincronização diária e endpoint público (`7fdef9e`) — sincronização real por verificar, falta `WAKATIME_API_KEY`
+- [ ] **Tarefa 8 ← continuar aqui**: cartão "AGORA" com dados reais e fontes por ligar assinaladas
 - [ ] Tarefa 9 — Verificação ponta a ponta e fecho (`v0.7.0`)
 
 Execução: inline, tarefa a tarefa, no branch `Developing`. Padrão de cada tarefa: escrever → `./mvnw test` ou `npx tsc --noEmit` → verificar a sério → parar processos → **um commit por tarefa**. No fim: merge para `main` + tag `v0.7.0`.
