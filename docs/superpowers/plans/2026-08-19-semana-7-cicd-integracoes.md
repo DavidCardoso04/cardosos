@@ -4,8 +4,8 @@
 
 ## Progresso (atualizado 2026-08-19)
 
-- [ ] **Tarefa 1 ← começar aqui**: webhook do GitHub com validação de assinatura (teste não negociável 3)
-- [ ] Tarefa 2 — Webhook dispara a sincronização em background, sem duplicar trabalho
+- [x] Tarefa 1 — Webhook do GitHub com validação de assinatura (teste não negociável 3) (`c449e10`)
+- [ ] **Tarefa 2 ← continuar aqui**: webhook dispara a sincronização em background, sem duplicar trabalho
 - [ ] Tarefa 3 — Revalidação ISR: a sincronização avisa o Next e o site atualiza-se sem deploy
 - [ ] Tarefa 4 — Rate limiter partilhado na base de dados (item 3.4 do `PENDENTES.md`)
 - [ ] Tarefa 5 — GitHub Actions: testes do back-end e do front-end em cada push
