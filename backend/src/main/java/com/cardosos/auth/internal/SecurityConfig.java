@@ -56,6 +56,9 @@ public class SecurityConfig {
                         .requestMatchers("/api/v1/admin/**").hasRole("ADMIN")
                         .requestMatchers(HttpMethod.POST, "/api/v1/auth/**").permitAll()
                         .requestMatchers(HttpMethod.POST, "/api/v1/contact", "/api/v1/chat").permitAll()
+                        // O webhook autentica-se pela assinatura HMAC do corpo, nao por token
+                        // (GithubWebhookController). Sem esta linha levava 403 antes de chegar la.
+                        .requestMatchers(HttpMethod.POST, "/webhooks/github").permitAll()
                         .requestMatchers("/api/v1/**", "/actuator/health").permitAll()
                         .anyRequest().denyAll())
                 .oauth2ResourceServer(oauth -> oauth.jwt(jwt -> jwt

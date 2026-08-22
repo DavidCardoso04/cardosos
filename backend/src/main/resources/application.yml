@@ -23,6 +23,9 @@ github:
   graphql-url: https://api.github.com/graphql
   token: ${GITHUB_TOKEN:}
   username: ${GITHUB_USERNAME:}
+  # Sem segredo configurado, o webhook rejeita tudo — um webhook aberto e um botao
+  # de "sincroniza agora" para o mundo inteiro.
+  webhook-secret: ${GITHUB_WEBHOOK_SECRET:}
 
 resilience4j:
   circuitbreaker:
