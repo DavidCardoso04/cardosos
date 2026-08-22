@@ -415,7 +415,10 @@ public class BackgroundSyncRunner {
 }
 ```
 
-O `TaskExecutor` é o `applicationTaskExecutor` que o Spring Boot já regista (o mesmo que serve os `@ApplicationModuleListener`). Não é preciso configurar nada.
+**Corrigido a 2026-08-19:** o `TaskExecutor` tem de levar `@Qualifier("applicationTaskExecutor")`.
+O Spring regista **dois** beans desse tipo (`applicationTaskExecutor` e `taskScheduler`) e, sem o
+qualificador, o contexto nem arranca — e o sintoma não é um erro no ficheiro novo, são doze
+`@SpringBootTest` a falhar com `Failed to load ApplicationContext`.
 
 - [ ] **Passo 2: Ligar ao controlador**
 
