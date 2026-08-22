@@ -205,12 +205,21 @@ featured DEPOIS do sync:  champeons=true   ✅
 
 **Causa real:** por apurar, mas quase de certeza foi desmarcado à mão durante as muitas interações de teste no browser. **Não é defeito do produto.** Se voltar a acontecer sem ninguém lhe tocar, aí sim é bug.
 
-## 3.4 Rate limiter não funciona com mais de uma instância
-**Gravidade: nenhuma hoje, bloqueante na Semana 7.**
+## 3.4 Rate limiter não funciona com mais de uma instância — ✅ CORRIGIDO na Semana 7 (2026-08-22)
+**Era bloqueante para o CI/CD.** Fica o registo do que era.
 
 `contact/internal/RateLimiter.java` conta num `ConcurrentHashMap` em memória. Com duas instâncias, o limite efetivo duplica. Já está documentado dentro do próprio ficheiro.
 
-**Corrigir quando** o CI/CD da Semana 7 puser mais do que uma instância a correr. Precisa de estado partilhado.
+**Corrigido:** a contagem passou para a tabela `rate_limit_hit` (migração V11), com
+`insert ... on conflict do update ... returning hits` — atómico, sem leitura-e-escrita pelo
+meio, que era onde duas instâncias se atropelavam. O mesmo `PersistentRateLimiter` serve o
+formulário de contacto (3/hora) e o limite por IP do chat (20/hora).
+
+**Verificado no container:** com a quota da hora gasta por uma escrita externa (a fazer de
+segunda instância), o `POST /api/v1/contact` devolveu `429` e não guardou a mensagem.
+Um pedido bloqueado não fica contado — o `429` é lançado dentro do `@Transactional` do
+controlador e o incremento é desfeito. É o comportamento certo: o limite conta pedidos
+aceites.
 
 ---
 
