@@ -12,7 +12,7 @@
 - [x] Tarefa 6 — GitHub Actions: imagens publicadas no GHCR a partir de `main` (`784223a`) — imagem do front-end verificada em local; o run fica por confirmar pela mesma razão
 - [x] Tarefa 7 — WakaTime: cliente, sincronização diária e endpoint público (`7fdef9e`) — sincronização real por verificar, falta `WAKATIME_API_KEY`
 - [x] Tarefa 8 — Cartão "AGORA" com dados reais e fontes por ligar assinaladas (`20fe368`)
-- [ ] **Tarefa 9 ← continuar aqui**: verificação ponta a ponta e fecho (`v0.7.0`)
+- [x] Tarefa 9 — Verificação ponta a ponta e fecho (`v0.7.0`)
 
 Execução: inline, tarefa a tarefa, no branch `Developing`. Padrão de cada tarefa: escrever → `./mvnw test` ou `npx tsc --noEmit` → verificar a sério → parar processos → **um commit por tarefa**. No fim: merge para `main` + tag `v0.7.0`.
 
@@ -1432,6 +1432,22 @@ git commit -m "feat: cartao AGORA com dados reais e fontes por ligar assinaladas
 ---
 
 ### Tarefa 9: Verificação ponta a ponta e fecho
+
+**Resultado da verificação, 2026-08-22:**
+
+- `./mvnw test` — 80 testes, 0 falhas, 2 ignorados (os dois smoke tests que precisam de chaves reais)
+- **Os cinco testes não negociáveis, por nome:** `SyncResilienceTest` (1), `GithubClientResilienceTest` (2), `GithubWebhookControllerTest` (3), `SyncIdempotencyTest` (4), `ChatControllerTest` (5) — todos verdes. É esta a semana em que os cinco ficam completos.
+- `npx tsc --noEmit` e `npm run build` **com o back-end parado** — ambos a passar
+- Ciclo real em local: webhook assinado → `202` → sincronização em background → log `Front-end revalidado`; assinatura inválida → `401` sem sincronizar
+- Cache isolada: base de dados a 77 com a página a 77, base de dados a 11 com a página ainda a 77, `POST /api/revalidate` com segredo, página a 11
+- Rate limiter partilhado: quota da hora gasta por uma escrita externa (a fazer de segunda instância) → `POST /api/v1/contact` devolveu `429` e não guardou nada
+- Imagem do front-end: `docker build ./frontend` e container a responder `200` em `/projetos` com dados reais (301 MB)
+- Cartão "AGORA" nos quatro estados: com dados, ainda sem dados, por ligar, indisponível
+- Back-end desligado: `/`, `/projetos`, `/experiencia` e `/sobre` mostram o aviso de fonte indisponível
+- Lighthouse Accessibility nas seis páginas: **100** em todas, sem auditorias falhadas
+
+**Por confirmar:** os runs do GitHub Actions (`ci.yml` e `publish.yml`) e as imagens no GHCR. O `GITHUB_TOKEN` do `.env` é um PAT fine-grained com `Contents: read` e `Metadata: read` — a API responde `Resource not accessible by personal access token` a `/actions/runs`. Para confirmar por aqui é preciso acrescentar **`Actions: read`** ao PAT; em alternativa, ver na página Actions do repositório.
+
 
 - [ ] Suite completa: `./mvnw test`, `npx tsc --noEmit`, `npm run build` **sem back-end**
 - [ ] **Os cinco testes não negociáveis passam** — listá-los pelo nome na saída do Maven: `SyncResilienceTest` (1), `GithubClientResilienceTest` (2), `GithubWebhookControllerTest` (3), `SyncIdempotencyTest` (4), `ChatControllerTest` (5). É esta a semana em que os cinco ficam completos.
