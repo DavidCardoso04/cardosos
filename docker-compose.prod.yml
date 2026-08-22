@@ -1,0 +1,58 @@
+# Para a VPS, quando existir. Nao substitui o docker-compose.yml de desenvolvimento:
+# aqui nao se constroi nada — puxam-se as imagens que o GitHub Actions publicou no GHCR.
+#
+# NADA DISTO FOI CORRIDO NUM SERVIDOR. Ver docs/DEPLOY.md para o que esta verificado e
+# o que continua por verificar.
+services:
+  postgres:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_DB: cardosos
+      POSTGRES_USER: ${DB_USER:-cardosos}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?e preciso definir DB_PASSWORD}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${DB_USER:-cardosos} -d cardosos"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+    restart: unless-stopped
+    labels:
+      - "com.centurylinklabs.watchtower.enable=false"
+
+  backend:
+    image: ghcr.io/davidcardoso04/cardosos-backend:latest
+    env_file: .env
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/cardosos
+      FRONTEND_REVALIDATE_URL: http://frontend:3000/api/revalidate
+    depends_on:
+      postgres:
+        condition: service_healthy
+    restart: unless-stopped
+    labels:
+      - "com.centurylinklabs.watchtower.enable=true"
+
+  frontend:
+    image: ghcr.io/davidcardoso04/cardosos-frontend:latest
+    environment:
+      INTERNAL_API_URL: http://backend:8080/api/v1
+      REVALIDATE_SECRET: ${REVALIDATE_SECRET:?e preciso definir REVALIDATE_SECRET}
+    depends_on: [backend]
+    restart: unless-stopped
+    labels:
+      - "com.centurylinklabs.watchtower.enable=true"
+
+  # Deteta uma tag :latest nova no GHCR e reinicia o container. Escolhido em vez de
+  # deploy por SSH porque nao exige guardar uma chave de producao nos segredos do
+  # GitHub (§1265). Custo: ate 2 min de atraso.
+  watchtower:
+    image: containrrr/watchtower
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
+    command: --interval 120 --cleanup --label-enable
+    restart: unless-stopped
+
+volumes:
+  pgdata:
