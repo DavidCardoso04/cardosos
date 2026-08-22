@@ -15,7 +15,7 @@ class BackgroundSyncRunnerTest {
         final List<TriggerType> chamadas = new ArrayList<>();
 
         OrquestradorFalso() {
-            super(List.of(), null);
+            super(List.of(), null, null);
         }
 
         @Override
