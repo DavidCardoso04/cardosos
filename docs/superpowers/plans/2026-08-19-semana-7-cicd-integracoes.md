@@ -6,8 +6,8 @@
 
 - [x] Tarefa 1 — Webhook do GitHub com validação de assinatura (teste não negociável 3) (`c449e10`)
 - [x] Tarefa 2 — Webhook dispara a sincronização em background, sem duplicar trabalho (`b3c74a7`)
-- [ ] **Tarefa 3 ← continuar aqui**: revalidação ISR — a sincronização avisa o Next e o site atualiza-se sem deploy
-- [ ] Tarefa 4 — Rate limiter partilhado na base de dados (item 3.4 do `PENDENTES.md`)
+- [x] Tarefa 3 — Revalidação ISR: a sincronização avisa o Next e o site atualiza-se sem deploy (`5eabaf3`)
+- [ ] **Tarefa 4 ← continuar aqui**: rate limiter partilhado na base de dados (item 3.4 do `PENDENTES.md`)
 - [ ] Tarefa 5 — GitHub Actions: testes do back-end e do front-end em cada push
 - [ ] Tarefa 6 — GitHub Actions: imagens publicadas no GHCR a partir de `main`
 - [ ] Tarefa 7 — WakaTime: cliente, sincronização diária e endpoint público
@@ -614,7 +614,9 @@ public class FrontendRevalidator {
     FrontendRevalidator(RestClient.Builder builder,
                         @Value("${frontend.revalidate-url:}") String url,
                         @Value("${frontend.revalidate-secret:}") String secret) {
-        this.restClient = builder.build();
+        // Corrigido a 2026-08-22: sem requestFactory explicito, o cliente HTTP do JDK
+        // falha o POST contra o servidor do Next com "header parser received no bytes".
+        this.restClient = builder.requestFactory(new SimpleClientHttpRequestFactory()).build();
         this.url = url;
         this.secret = secret;
     }
