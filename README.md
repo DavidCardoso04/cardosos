@@ -144,7 +144,7 @@ Sobe Postgres + back-end. Ver `docker-compose.yml`.
 - **CI/CD:** `.github/workflows/ci.yml` corre testes em cada push; `publish.yml` publica as imagens no GHCR a partir de `main`. O deploy em si continua por fazer — ver `docs/DEPLOY.md`.
 
 - **Duas línguas com URL próprio:** `/pt` e `/en`. `/` redireciona para `/pt` com 308. Cada página tem canónico e `hreflang`, e o sitemap lista as duas versões — a inglesa deixou de ser um estado do browser e passou a ser indexável.
-- **Estado do sistema visível:** a tira acima do rodapé diz quando cada fonte foi lida pela última vez (RF-10). Se a API não responder, desaparece em vez de inventar um estado.
+- **Estado do sistema visível:** o cartão "AGORA" diz quando o GitHub foi lido pela última vez (RF-10). Se a API não responder, a linha assume que não conseguiu ler, em vez de inventar um estado.
 - **Decisões:** [`docs/adr/`](docs/adr/README.md), oito ADRs. O README explica o essencial em "Porquê assim".
 
 - **Degradação visível (RNF-05).** Com o back-end em baixo, o site não diz "ainda não há projetos": cada secção diz que não conseguiu ler a fonte. Se precisares de reproduzir isto em desenvolvimento, apaga `frontend/.next/dev/cache` primeiro — a cache de dados do Next 16 continua a servir os valores antigos e a verificação não prova nada.

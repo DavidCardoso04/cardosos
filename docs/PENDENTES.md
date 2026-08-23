@@ -131,7 +131,12 @@ O endpoint `/api/v1/system/status` funciona e devolve dados reais (`live`/`stale
 
 O Documento de Design chamava-lhe **"elemento assinatura"** do site (§4.1) — *"o site diz-te, em tempo real, quando é que se atualizou sozinho pela última vez... é a coisa que se recorda"*.
 
-**Resolvido** com o componente `StatusStrip` (commit `c27e6b0`): uma tira acima do rodapé, com um ponto e texto por fonte, o estado (`live`/`stale`/`fault`) e a hora relativa da última sincronização, nas duas línguas. Sem resposta da API a tira desaparece, em vez de afirmar um estado que ninguém conseguiu confirmar.
+**Resolvido** no cartão "AGORA" (commits `c27e6b0` e `676ca7d`): a linha `repositórios · github`
+mostra o estado (`live`/`stale`) e a hora relativa da última sincronização, nas duas línguas, e o
+cabeçalho do cartão segue a mesma hora. Chegou a existir uma tira separada acima do rodapé; foi
+removida a pedido do David — duas zonas a dizer o mesmo estado é uma a mais, e o cartão é onde o
+visitante procura o que está vivo. Sem resposta da API a linha mostra fonte indisponível, em vez de
+afirmar um estado que ninguém conseguiu confirmar.
 
 ## 2.2 Requisitos parcialmente cumpridos
 

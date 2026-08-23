@@ -8,7 +8,7 @@
 - [x] Tarefa 2 — Metadata por locale, `hreflang` e canónico (`40d4cae`)
 - [x] Tarefa 3 — `sitemap.ts` e `robots.ts` (`40d4cae`)
 - [x] Tarefa 4 — Imagem Open Graph e dados estruturados (JSON-LD) (`40d4cae`)
-- [x] Tarefa 5 — StatusStrip de volta (RF-10) (`c27e6b0`)
+- [x] Tarefa 5 — RF-10 de volta: primeiro como tira no rodapé (`c27e6b0`), depois movido para o cartão "AGORA" a pedido do David (`676ca7d`)
 - [x] Tarefa 6 — ADRs publicados em `docs/adr/` (`10c49b7`)
 - [x] Tarefa 7 — README com diagramas de módulos e decisões (`10c49b7`)
 - [x] Tarefa 8 — Revisão de acessibilidade e Lighthouse ≥ 90 nas quatro categorias (`fcbd4c8`)
