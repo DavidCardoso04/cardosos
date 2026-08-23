@@ -4,13 +4,13 @@
 
 ## Progresso (atualizado 2026-08-23)
 
-- [ ] **Tarefa 1 ← começar aqui**: guardar tokens OAuth (`V13`, entidade, repositório, store)
-- [ ] Tarefa 2 — Cliente de tokens OAuth, com a rotação do Strava tratada
-- [ ] Tarefa 3 — Endpoints de administração para a autorização única
-- [ ] Tarefa 4 — Cliente e endpoint do Spotify (a ouvir agora)
-- [ ] Tarefa 5 — Cliente e endpoint do Strava (última atividade)
-- [ ] Tarefa 6 — Cartão "AGORA" com as três fontes reais
-- [ ] Tarefa 7 — Autorizar a sério e verificar ponta a ponta
+- [x] Tarefa 1 — Guardar tokens OAuth (`V13`, entidade, repositório, store) (`b82a7bc`)
+- [x] Tarefa 2 — Cliente de tokens OAuth, com a rotação do Strava tratada (`285aedd`)
+- [x] Tarefa 3 — Endpoints de administração para a autorização única (`0734afd`)
+- [x] Tarefa 4 — Cliente e endpoint do Spotify (`0734afd`)
+- [x] Tarefa 5 — Cliente e endpoint do Strava (`0734afd`)
+- [x] Tarefa 6 — Cartão "AGORA" com as três fontes reais (`c41561d`)
+- [ ] **Tarefa 7 ← falta o David**: autorizar a sério e verificar ponta a ponta
 
 Execução: inline, tarefa a tarefa, no branch `Developing`. Um commit por tarefa.
 
