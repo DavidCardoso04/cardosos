@@ -307,7 +307,7 @@ local (`./mvnw -B verify`, `npm ci` + `tsc` + `build`, `docker build` dos dois c
 
 | O quê | Onde | Assinalado na UI? |
 |---|---|---|
-| Cartão "AGORA" (Spotify/WakaTime/Strava) | `dictionary.ts` → `now.rows` | Sim |
+| Cartão "AGORA" | — | ✅ **resolvido a 2026-08-23**: GitHub e WakaTime ligados, Spotify por autorizar, Strava removido (API paga) |
 | Chat sem modelo ligado | `ChatDock.tsx` | Sim, responde sempre que não está ligado |
 | Só o `cardosos` tem painel de código | `projectEditorial.ts` | N/A — os outros aparecem sem painel, de propósito |
 

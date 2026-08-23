@@ -29,6 +29,19 @@ Execução: inline, tarefa a tarefa, no branch `Developing`. Um commit por taref
 - Segredos novos no `.env` da raiz, nunca no repositório: `SPOTIFY_CLIENT_ID`, `SPOTIFY_CLIENT_SECRET`, `STRAVA_CLIENT_ID`, `STRAVA_CLIENT_SECRET`, `WAKATIME_API_KEY`.
 - Sem credenciais configuradas, **nada rebenta**: os clientes não chegam a chamar a API e os endpoints devolvem `404`, que o front-end já traduz para "por ligar".
 
+## Mudança de âmbito: o Strava sai (2026-08-23)
+
+O acesso que a linha do cartão precisaria passou a exigir **subscrição paga** da API do
+Strava. Decisão do David: sai do site. Não fica como "por ligar" — uma fonte que nunca vai
+ligar é ruído, e código morto para um serviço inutilizável é pior do que não o ter.
+
+Removidos: `StravaClient`, `LastActivityDto`, o endpoint `/api/v1/now/strava`, a configuração,
+o valor `STRAVA` do enum, o chip no rodapé e a linha do cartão. O `OAuthProvider` fica com um
+valor só de propósito — a forma do fluxo mantém-se pronta para o próximo serviço.
+
+O plano abaixo mantém-se como foi escrito e executado; as Tarefas 5 e 6 leem-se agora sem a
+parte do Strava.
+
 ## Correção a uma decisão anterior
 
 O plano da Semana 7 adiou o Spotify e o Strava com esta justificação: *"o OAuth é manual e precisa de um redirect URI público"*. **Está errado, e é o que desbloqueia este trabalho agora:**
