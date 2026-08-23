@@ -14,10 +14,9 @@ export const DICTIONARY = {
     states: {
       unavailable: "{source} indisponível · o site não conseguiu ler esta secção",
     },
-    // RF-10: o site diz quando se atualizou sozinho. O texto é montado no cliente e não
-    // vem da API — o `summary` do back-end existe só em português.
+    // RF-10: o site diz quando se atualizou sozinho, na linha do GitHub do cartão AGORA.
+    // O texto é montado no cliente — o `summary` do back-end existe só em português.
     status: {
-      title: "estado do sistema",
       live: "sincronizado",
       stale: "dados de",
       never: "por sincronizar",
@@ -43,9 +42,10 @@ export const DICTIONARY = {
     },
     now: {
       title: "AGORA",
-      rail: "fonte · wakatime · spotify · strava",
+      rail: "fonte · github · wakatime · spotify · strava",
       note: "as fontes por ligar aparecem assinaladas — nunca com dados de exemplo",
-      labels: { coding: "esta semana", music: "a ouvir", activity: "última atividade" },
+      labels: { repos: "repositórios", coding: "esta semana", music: "a ouvir", activity: "última atividade" },
+      reposMeta: "o site lê o GitHub sozinho, de 6 em 6 horas",
       notConnected: "por ligar",
       notConnectedHint: "integração agendada",
       noData: "ainda sem dados",
@@ -148,7 +148,6 @@ export const DICTIONARY = {
       unavailable: "{source} unavailable · the site could not read this section",
     },
     status: {
-      title: "system status",
       live: "synced",
       stale: "data from",
       never: "not synced yet",
@@ -174,9 +173,10 @@ export const DICTIONARY = {
     },
     now: {
       title: "NOW",
-      rail: "source · wakatime · spotify · strava",
+      rail: "source · github · wakatime · spotify · strava",
       note: "sources that are not wired up say so — never example data",
-      labels: { coding: "this week", music: "now playing", activity: "last activity" },
+      labels: { repos: "repositories", coding: "this week", music: "now playing", activity: "last activity" },
+      reposMeta: "the site reads GitHub on its own, every 6 hours",
       notConnected: "not wired up",
       notConnectedHint: "integration scheduled",
       noData: "no data yet",
