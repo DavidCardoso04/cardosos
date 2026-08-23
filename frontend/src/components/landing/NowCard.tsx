@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import type { ApiResult, CodingStats, SystemStatus } from "@/lib/api/types";
+import type { ApiResult, CodingStats, LastActivity, NowPlaying, SystemStatus } from "@/lib/api/types";
 import { useLocale } from "@/lib/i18n/LocaleProvider";
 import { SourceRail } from "@/components/layout/SourceRail";
 import { SourceUnavailable } from "@/components/layout/SourceUnavailable";
@@ -65,7 +65,15 @@ function Linha({
  * sozinho. Houve uma tira separada acima do rodapé a fazer isto, e foi removida — duas
  * zonas a dizer o mesmo estado é uma a mais, e esta é a que o visitante lê.
  */
-export function NowCard({ coding }: { coding: ApiResult<CodingStats> }) {
+export function NowCard({
+  coding,
+  nowPlaying,
+  lastActivity,
+}: {
+  coding: ApiResult<CodingStats>;
+  nowPlaying: ApiResult<NowPlaying>;
+  lastActivity: ApiResult<LastActivity>;
+}) {
   const { locale, t } = useLocale();
   const [status, setStatus] = useState<SystemStatus | null>(null);
   const [statusFalhou, setStatusFalhou] = useState(false);
@@ -98,6 +106,9 @@ export function NowCard({ coding }: { coding: ApiResult<CodingStats> }) {
     : coding.reason === "unreachable"
       ? "indisponivel"
       : "sem-dados";
+
+  const musicaEstado = estadoDe(nowPlaying);
+  const atividadeEstado = estadoDe(lastActivity);
 
   const linguagens = coding.ok
     ? coding.data.languages
@@ -147,8 +158,39 @@ export function NowCard({ coding }: { coding: ApiResult<CodingStats> }) {
           value={coding.ok ? coding.data.humanReadable : undefined}
           meta={linguagens}
         />
-        <Linha label={t.now.labels.music} source="spotify" estado="por-ligar" />
-        <Linha label={t.now.labels.activity} source="strava" estado="por-ligar" />
+        <Linha
+          label={t.now.labels.music}
+          source="spotify"
+          estado={musicaEstado}
+          value={
+            nowPlaying.ok
+              ? [nowPlaying.data.artist, nowPlaying.data.title].filter(Boolean).join(" — ")
+              : undefined
+          }
+          meta={
+            nowPlaying.ok
+              ? [nowPlaying.data.album, duracao(nowPlaying.data.progressMs, nowPlaying.data.durationMs)]
+                  .filter(Boolean)
+                  .join(" · ")
+              : undefined
+          }
+        />
+        <Linha
+          label={t.now.labels.activity}
+          source="strava"
+          estado={atividadeEstado}
+          value={lastActivity.ok ? descreverAtividade(lastActivity.data, t, locale) : undefined}
+          meta={
+            lastActivity.ok
+              ? [
+                  lastActivity.data.startedAt ? relativo(lastActivity.data.startedAt, locale) : null,
+                  tempo(lastActivity.data.movingTimeSeconds),
+                ]
+                  .filter(Boolean)
+                  .join(" · ")
+              : undefined
+          }
+        />
       </div>
 
       <p className="mt-3.5 font-mono text-mono-data text-ink-ghost">{t.now.note}</p>
@@ -163,4 +205,38 @@ function relativo(iso: string, locale: string): string {
   if (minutos < 60) return formatter.format(-minutos, "minute");
   if (minutos < 60 * 24) return formatter.format(-Math.round(minutos / 60), "hour");
   return formatter.format(-Math.round(minutos / (60 * 24)), "day");
+}
+
+/** 404 é "ainda não há"; falha de rede é "não consegui ler". A diferença vem da
+ *  Semana 6 e é o que evita o cartão afirmar o que não sabe. */
+function estadoDe(resultado: ApiResult<unknown>): Estado {
+  if (resultado.ok) return "ligada";
+  return resultado.reason === "unreachable" ? "indisponivel" : "por-ligar";
+}
+
+function duracao(progressoMs: number, totalMs: number): string | null {
+  if (!totalMs) return null;
+  return `${tempo(Math.round(progressoMs / 1000))} / ${tempo(Math.round(totalMs / 1000))}`;
+}
+
+function tempo(segundos: number): string {
+  const m = Math.floor(segundos / 60);
+  const s = segundos % 60;
+  return `${m}:${String(s).padStart(2, "0")}`;
+}
+
+function descreverAtividade(
+  atividade: LastActivity,
+  t: { now: { activityTypes: Record<string, string> } },
+  locale: string,
+): string {
+  const tipo = t.now.activityTypes[atividade.type] ?? atividade.type;
+  // Metros vêm da API; a formatação é daqui, que é quem sabe a língua. Intl e não
+  // replace(".", ","): em inglês a vírgula decimal lê-se como milhares.
+  const km = atividade.distanceMeters / 1000;
+  if (km < 0.1) return tipo;
+  const numero = new Intl.NumberFormat(locale === "en" ? "en" : "pt-PT", {
+    maximumFractionDigits: 1,
+  }).format(km);
+  return `${tipo} ${numero} km`;
 }

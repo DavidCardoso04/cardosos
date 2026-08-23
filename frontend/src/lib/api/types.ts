@@ -13,6 +13,23 @@ export type ApiResult<T> =
 
 export type LanguageShare = { name: string; percentage: number };
 
+export type NowPlaying = {
+  title: string;
+  artist: string | null;
+  album: string | null;
+  url: string | null;
+  progressMs: number;
+  durationMs: number;
+};
+
+export type LastActivity = {
+  name: string;
+  type: string;
+  distanceMeters: number;
+  movingTimeSeconds: number;
+  startedAt: string | null;
+};
+
 export type CodingStats = {
   totalSeconds: number;
   humanReadable: string;
