@@ -11,8 +11,8 @@
 - [x] Tarefa 5 — StatusStrip de volta (RF-10) (`c27e6b0`)
 - [x] Tarefa 6 — ADRs publicados em `docs/adr/` (`10c49b7`)
 - [x] Tarefa 7 — README com diagramas de módulos e decisões (`10c49b7`)
-- [ ] **Tarefa 8 ← continuar aqui**: revisão de acessibilidade e Lighthouse ≥ 90 nas quatro categorias
-- [ ] Tarefa 9 — Verificação ponta a ponta e fecho (`v0.8.0`)
+- [x] Tarefa 8 — Revisão de acessibilidade e Lighthouse ≥ 90 nas quatro categorias (`fcbd4c8`)
+- [x] Tarefa 9 — Verificação ponta a ponta e fecho (`v0.8.0`)
 
 Execução: inline, tarefa a tarefa, no branch `Developing`. Padrão de cada tarefa: escrever → `npx tsc --noEmit` / `./mvnw test` → verificar a sério → parar processos → **um commit por tarefa**. No fim: merge para `main` + tag `v0.8.0`.
 
@@ -517,6 +517,36 @@ Navegar o site inteiro só com teclado: `Tab` chega ao "saltar para o conteúdo"
 ---
 
 ### Tarefa 9: Verificação ponta a ponta e fecho
+
+**Resultado da verificação, 2026-08-23** (tudo medido no build de produção, `npm run build` + `npm start`):
+
+| Página | Performance | Acessibilidade | Boas práticas | SEO |
+|---|---|---|---|---|
+| `/pt` | 92 | 100 | 100 | 100 |
+| `/en` | 94 | 100 | 100 | 100 |
+| `/pt/projetos` | 90 | 100 | 100 | 100 |
+| `/pt/experiencia` | 94 | 100 | 100 | 100 |
+| `/pt/sobre` | 95 | 100 | 100 | 100 |
+| `/pt/contacto` | 94 | 100 | 100 | 100 |
+| `/pt/projetos/cardosos` | 93 | 100 | 100 | 100 |
+| `/en/projetos/cardosos` | 93 | 100 | 100 | 100 |
+
+- `./mvnw -B test` — 80 testes, 0 falhas, 2 ignorados (os smoke tests que precisam de chaves reais)
+- `npm run build` **com o back-end parado** — passa
+- `/` e `/projetos` redirecionam com 308 para `/pt`; `/xx` dá 404 e não uma página portuguesa com URL inventado
+- Zero links internos sem prefixo de língua, confirmado no DOM das duas versões
+- Trocar de língua em `/en/projetos/cardosos` vai dar ao mesmo projeto em `/pt`
+- `sitemap.xml` com 18 URLs nas duas línguas, `robots.txt` a bloquear `/admin` e `/api/`, imagem OG a devolver `image/png`
+- Tira de estado nas duas línguas com o back-end ligado, e ausente com ele parado
+
+**Duas correções saíram desta verificação**, ambas no commit `fcbd4c8`: a página de detalhe não tinha
+`meta description` quando o repositório não tem descrição no GitHub (SEO 92), e o painel de chat não
+fechava com `Esc`.
+
+**Armadilha para quem repetir:** o `npm start` antigo não morre com `pkill -f next-server` no Windows.
+Duas medições seguidas deram resultados de código diferente — confirmar sempre que o PID que serve a
+porta 3000 é mais recente do que o `.next/BUILD_ID`.
+
 
 - [ ] `./mvnw test` e `npm run build` sem back-end
 - [ ] Os cinco testes não negociáveis, por nome, na saída do Maven
