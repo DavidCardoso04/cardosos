@@ -248,6 +248,33 @@ Enquanto não existir, o Resend só envia de `onboarding@resend.dev` para o emai
 - **Restauro periódico de verificação**, num ambiente separado. Um backup nunca
   restaurado é uma suposição, não uma garantia.
 
+## 4.2b O PAT do GitHub não lê o estado do Actions
+**Gravidade: nenhuma no que corre — é só visibilidade.**
+
+O `GITHUB_TOKEN` do `.env` é um token *fine-grained* (`github_pat_…`) com `Contents: read` e
+`Metadata: read`. Chega para a sincronização (é o que ela usa), mas devolve `403 Resource not
+accessible by personal access token` em:
+
+- `GET /repos/DavidCardoso04/cardosos/actions/runs` e `/actions/workflows`
+- `GET /repos/.../commits/{sha}/check-runs` e `/status`
+- `GET /user/packages?package_type=container` (imagens no GHCR)
+
+**Não afeta o pipeline.** O `publish.yml` autentica-se no GHCR com o `secrets.GITHUB_TOKEN` que o
+próprio Actions gera, não com este PAT. O que fica impedido é *ver por API* se os workflows
+correram e se as imagens saíram.
+
+**Verificado a 2026-08-22:** os dois ficheiros de workflow estão mesmo em `main` (lidos pela API de
+conteúdos, `200`), `actionlint` não encontra problemas, e os comandos exatos dos dois jobs passam em
+local (`./mvnw -B verify`, `npm ci` + `tsc` + `build`, `docker build` dos dois contextos).
+
+**Como resolver, à escolha:**
+1. Editar o token em `github.com/settings/personal-access-tokens`, e acrescentar em *Repository
+   permissions* → **Actions: Read** (e *Checks: Read* para o estado por commit). Se o valor mudar,
+   atualizar `GITHUB_TOKEN` no `.env`.
+2. Ou criar um token clássico com `repo` + `read:packages` só para consulta — os *fine-grained* não
+   listam pacotes do GHCR.
+3. Ou simplesmente abrir `github.com/DavidCardoso04/cardosos/actions` no browser com sessão iniciada.
+
 ## 4.3 Segurança
 
 | O quê | Estado |
