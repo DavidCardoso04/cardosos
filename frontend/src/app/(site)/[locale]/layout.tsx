@@ -9,6 +9,8 @@ import { DEFAULT_LOCALE, LOCALES, isLocale } from "@/lib/i18n/routing";
 import { Nav } from "@/components/layout/Nav";
 import { Footer } from "@/components/layout/Footer";
 import { ChatDock } from "@/components/chat/ChatDock";
+import { StructuredData } from "@/components/seo/StructuredData";
+import { SITE_URL } from "@/lib/seo/metadata";
 import "../../globals.css";
 
 export function generateStaticParams() {
@@ -23,9 +25,27 @@ export async function generateMetadata({
   const { locale } = await params;
   const t = DICTIONARY[isLocale(locale) ? locale : DEFAULT_LOCALE];
 
+  const outro = locale === "en" ? "pt" : "en";
+
   return {
+    metadataBase: new URL(SITE_URL),
     title: t.meta.title,
     description: t.meta.description,
+    alternates: {
+      canonical: `/${locale}`,
+      // hreflang: sem isto, o Google trata as duas versoes como conteudo duplicado e
+      // escolhe uma delas sozinho — normalmente a que menos interessa.
+      languages: { pt: "/pt", en: "/en", "x-default": "/pt" },
+    },
+    openGraph: {
+      type: "website",
+      url: `/${locale}`,
+      title: t.meta.title,
+      description: t.meta.description,
+      locale: locale === "en" ? "en_US" : "pt_PT",
+      alternateLocale: outro === "en" ? "en_US" : "pt_PT",
+    },
+    twitter: { card: "summary_large_image", title: t.meta.title, description: t.meta.description },
   };
 }
 
@@ -55,6 +75,7 @@ export default async function LocaleLayout({
   return (
     <html lang={locale} className={`${archivo.variable} ${inter.variable} ${jetbrainsMono.variable}`}>
       <body>
+        <StructuredData locale={locale} />
         <LocaleProvider locale={locale}>
           {/* Coluna com a altura do ecrã e o main a esticar: em páginas curtas
               (/projetos, /contacto) o rodapé encosta ao fundo em vez de ficar a meio
