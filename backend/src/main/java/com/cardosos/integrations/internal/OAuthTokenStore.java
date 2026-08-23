@@ -24,6 +24,12 @@ public class OAuthTokenStore {
         return repository.findById(provider);
     }
 
+    /** Usado para desligar uma integracao — e pelos testes, para simular conta por ligar. */
+    @Transactional
+    public void apagar(String provider) {
+        repository.deleteById(provider);
+    }
+
     @Transactional
     public void save(String provider, String accessToken, String refreshToken, Instant expiresAt, String scope) {
         IntegrationOAuthToken token = repository.findById(provider)
