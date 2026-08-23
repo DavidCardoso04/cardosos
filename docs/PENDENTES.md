@@ -263,6 +263,10 @@ accessible by personal access token` em:
 próprio Actions gera, não com este PAT. O que fica impedido é *ver por API* se os workflows
 correram e se as imagens saíram.
 
+**Primeiro run real (2026-08-23):** o job `backend` falhou com `exit code 126` — o `backend/mvnw` estava
+commitado com modo `100644` e no runner Linux não é executável. Corrigido com `git update-index --chmod=+x`
+(commit `a2caa99`), mais `.gitattributes` na raiz a forçar LF nos `*.sh` e as ações `checkout`/`setup-java`/
+`setup-node` de v4 para v5 (o runner avisava que o Node 20 está depreciado). O job `frontend` só deu avisos.
 **Verificado a 2026-08-22:** os dois ficheiros de workflow estão mesmo em `main` (lidos pela API de
 conteúdos, `200`), `actionlint` não encontra problemas, e os comandos exatos dos dois jobs passam em
 local (`./mvnw -B verify`, `npm ci` + `tsc` + `build`, `docker build` dos dois contextos).
