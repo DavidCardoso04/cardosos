@@ -10,7 +10,6 @@ export const SOCIALS: Social[] = [
   { tag: "gh", name: "GitHub", url: "https://github.com/DavidCardoso04" },
   { tag: "in", name: "LinkedIn", url: "https://www.linkedin.com/in/davidcardoso" },
   { tag: "sp", name: "Spotify", url: null },
-  { tag: "st", name: "Strava", url: null },
 ];
 
 export const LINKEDIN_URL = "https://www.linkedin.com/in/davidcardoso";

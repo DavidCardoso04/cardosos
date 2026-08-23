@@ -2,7 +2,6 @@ import type {
   ApiEnvelope,
   ApiResult,
   CodingStats,
-  LastActivity,
   NowPlaying,
   ContributionCalendar,
   ProjectDetail,
@@ -86,11 +85,6 @@ export function getGithubStats() {
 // pedido de cada visitante" — o back-end já tem a mesma cache do lado dele.
 export function getNowPlaying() {
   return apiFetch<NowPlaying>("/now/spotify", 60);
-}
-
-// 15 min: uma corrida por semana, com sorte.
-export function getLastActivity() {
-  return apiFetch<LastActivity>("/now/strava", 900);
 }
 
 // 15 min: a sincronizacao da WakaTime corre uma vez por dia, nao vale a pena pedir mais.

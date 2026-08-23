@@ -32,7 +32,6 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 @Import(SecurityConfig.class)
 @TestPropertySource(properties = {
         "spotify.authorize-url=https://accounts.spotify.com/authorize",
-        "strava.authorize-url=https://www.strava.com/oauth/authorize",
 })
 class OAuthAdminControllerTest {
 
@@ -85,13 +84,13 @@ class OAuthAdminControllerTest {
 
     @Test
     void adminExchangesTheCode() throws Exception {
-        mockMvc.perform(post("/api/v1/admin/oauth/strava/exchange")
+        mockMvc.perform(post("/api/v1/admin/oauth/spotify/exchange")
                         .with(jwt().authorities(() -> "ROLE_ADMIN"))
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("{\"code\":\"codigo-do-redirect\"}"))
                 .andExpect(status().isNoContent());
 
-        verify(tokenClient).exchangeCode(OAuthProvider.STRAVA, "codigo-do-redirect");
+        verify(tokenClient).exchangeCode(OAuthProvider.SPOTIFY, "codigo-do-redirect");
     }
 
     @Test

@@ -8,7 +8,7 @@ import jakarta.persistence.Table;
 import java.time.Instant;
 
 /**
- * Tokens de um servico com OAuth manual (Spotify, Strava). Uma linha por provider.
+ * Tokens de um servico com OAuth manual. Uma linha por provider.
  *
  * Guardados em claro: cifra-los exigiria uma chave que viveria no mesmo `.env` que ja
  * guarda os segredos das aplicacoes, portanto nao acrescenta seguranca real contra quem
@@ -48,7 +48,7 @@ public class IntegrationOAuthToken {
         update(accessToken, refreshToken, expiresAt, scope);
     }
 
-    /** O Strava devolve um refresh token novo a cada renovacao — tem de ser gravado. */
+    /** Ha servicos que devolvem um refresh token novo a cada renovacao — tem de ser gravado. */
     public final void update(String accessToken, String refreshToken, Instant expiresAt, String scope) {
         this.accessToken = accessToken;
         this.refreshToken = refreshToken;

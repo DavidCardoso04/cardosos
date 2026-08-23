@@ -33,18 +33,15 @@ public class OAuthTokenClient {
     private final OAuthProperties properties;
     private final OAuthTokenStore store;
     private final String spotifyTokenUrl;
-    private final String stravaTokenUrl;
 
     OAuthTokenClient(RestClient.Builder builder, OAuthProperties properties, OAuthTokenStore store,
-                     @Value("${spotify.token-url}") String spotifyTokenUrl,
-                     @Value("${strava.token-url}") String stravaTokenUrl) {
+                     @Value("${spotify.token-url}") String spotifyTokenUrl) {
         // Factory explicito: o cliente HTTP do JDK ja falhou POSTs contra o WireMock e
         // contra o servidor do Next neste projeto.
         this.restClient = builder.requestFactory(new SimpleClientHttpRequestFactory()).build();
         this.properties = properties;
         this.store = store;
         this.spotifyTokenUrl = spotifyTokenUrl;
-        this.stravaTokenUrl = stravaTokenUrl;
     }
 
     public String authorizeUrl(OAuthProvider provider, String authorizeBase, String scope, String state) {
@@ -53,7 +50,6 @@ public class OAuthTokenClient {
                 + "&response_type=code"
                 + "&redirect_uri=" + enc(properties.redirectUri(provider))
                 + "&scope=" + enc(scope)
-                + (provider == OAuthProvider.STRAVA ? "&approval_prompt=force" : "")
                 + "&state=" + enc(state);
     }
 
@@ -103,23 +99,18 @@ public class OAuthTokenClient {
     }
 
     private OAuthTokens pedirTokens(OAuthProvider provider, MultiValueMap<String, String> corpo) {
-        String url = provider == OAuthProvider.SPOTIFY ? spotifyTokenUrl : stravaTokenUrl;
+        String url = spotifyTokenUrl;
 
         RestClient.RequestBodySpec pedido = restClient.post()
                 .uri(url)
                 .contentType(MediaType.APPLICATION_FORM_URLENCODED);
 
-        if (provider == OAuthProvider.SPOTIFY) {
-            // Spotify: credenciais no cabecalho Basic.
-            String basic = Base64.getEncoder().encodeToString(
-                    (properties.clientId(provider) + ":" + properties.clientSecret(provider))
-                            .getBytes(StandardCharsets.UTF_8));
-            pedido = pedido.header("Authorization", "Basic " + basic);
-        } else {
-            // Strava: credenciais no corpo.
-            corpo.add("client_id", properties.clientId(provider));
-            corpo.add("client_secret", properties.clientSecret(provider));
-        }
+        // Credenciais no cabecalho Basic, como o Spotify quer. Ha servicos que as querem
+        // no corpo — quando entrar um desses, e aqui que a diferenca vive.
+        String basic = Base64.getEncoder().encodeToString(
+                (properties.clientId(provider) + ":" + properties.clientSecret(provider))
+                        .getBytes(StandardCharsets.UTF_8));
+        pedido = pedido.header("Authorization", "Basic " + basic);
 
         @SuppressWarnings("unchecked")
         Map<String, Object> resposta = pedido.body(corpo).retrieve().body(Map.class);
@@ -129,8 +120,8 @@ public class OAuthTokenClient {
 
         String accessToken = String.valueOf(resposta.get("access_token"));
         String refreshToken = resposta.get("refresh_token") == null
-                // O Spotify pode nao devolver refresh token novo na renovacao: mantem-se o
-                // que ja estava. O Strava devolve sempre, e e sempre outro.
+                // O Spotify pode nao devolver refresh token novo na renovacao: mantem-se
+                // o que ja estava, senao gravava-se null e perdia-se o acesso.
                 ? store.find(provider.name()).map(IntegrationOAuthToken::getRefreshToken).orElse(null)
                 : String.valueOf(resposta.get("refresh_token"));
         Instant expiresAt = calcularExpiracao(resposta);
@@ -143,7 +134,7 @@ public class OAuthTokenClient {
     }
 
     private static Instant calcularExpiracao(Map<String, Object> resposta) {
-        // O Spotify devolve expires_in (segundos); o Strava devolve expires_at (epoch).
+        // O Spotify devolve expires_in (segundos); ha servicos que devolvem expires_at.
         if (resposta.get("expires_at") != null) {
             return Instant.ofEpochSecond(Long.parseLong(String.valueOf(resposta.get("expires_at"))));
         }

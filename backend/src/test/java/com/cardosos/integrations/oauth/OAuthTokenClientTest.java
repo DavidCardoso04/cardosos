@@ -25,9 +25,9 @@ import static com.github.tomakehurst.wiremock.client.WireMock.urlPathEqualTo;
 import static org.assertj.core.api.Assertions.assertThat;
 
 /**
- * O caso que mais interessa aqui e a rotacao do refresh token do Strava: eles devolvem um
- * token novo a cada renovacao e invalidam o anterior. Se o novo nao ficar gravado, o
- * acesso perde-se e e preciso reautorizar a mao — e so se descobre dias depois.
+ * O que interessa provar aqui e que o acesso se mantem vivo sozinho: o token expira ao fim
+ * de uma hora, e se a renovacao nao guardar o que recebe, o cartao "AGORA" fica calado sem
+ * ninguem perceber porque.
  */
 @Testcontainers
 @SpringBootTest
@@ -46,9 +46,6 @@ class OAuthTokenClientTest {
         registry.add("spotify.token-url", () -> wireMock.baseUrl() + "/spotify/token");
         registry.add("spotify.client-id", () -> "id-spotify");
         registry.add("spotify.client-secret", () -> "segredo-spotify");
-        registry.add("strava.token-url", () -> wireMock.baseUrl() + "/strava/token");
-        registry.add("strava.client-id", () -> "12345");
-        registry.add("strava.client-secret", () -> "segredo-strava");
     }
 
     @Autowired
@@ -82,58 +79,21 @@ class OAuthTokenClientTest {
     }
 
     @Test
-    void stravaSendsCredentialsInTheBody() {
-        wireMock.stubFor(post(urlPathEqualTo("/strava/token"))
-                .willReturn(aResponse().withHeader("Content-Type", "application/json").withBody("""
-                        { "access_token": "acesso-s", "refresh_token": "renovar-s", "expires_at": 4102444800 }
-                        """)));
+    void refreshesAnExpiredTokenAndStoresTheNewOne() {
+        // Token ja expirado na base de dados: a proxima leitura tem de renovar sozinha,
+        // senao o cartao "AGORA" ficava calado ao fim de uma hora e ninguem sabia porque.
+        store.save("SPOTIFY", "acesso-velho", "renovar-1", Instant.now().minusSeconds(120), "scope");
 
-        client.exchangeCode(OAuthProvider.STRAVA, "codigo");
-
-        wireMock.verify(postRequestedFor(urlPathEqualTo("/strava/token"))
-                .withRequestBody(containing("client_secret=segredo-strava")));
-        assertThat(store.find("STRAVA")).get()
-                .extracting(t -> t.getExpiresAt())
-                .isEqualTo(Instant.ofEpochSecond(4102444800L));
-    }
-
-    @Test
-    void refreshesAnExpiredTokenAndPersistsTheRotatedRefreshToken() {
-        // Token ja expirado na base de dados.
-        store.save("STRAVA", "acesso-velho", "renovar-1", Instant.now().minusSeconds(120), "activity:read");
-
-        wireMock.stubFor(post(urlPathEqualTo("/strava/token"))
+        wireMock.stubFor(post(urlPathEqualTo("/spotify/token"))
                 .withRequestBody(containing("refresh_token=renovar-1"))
                 .willReturn(aResponse().withHeader("Content-Type", "application/json").withBody("""
-                        { "access_token": "acesso-2", "refresh_token": "renovar-2",
-                          "expires_at": 4102444800 }
+                        { "access_token": "acesso-2", "refresh_token": "renovar-2", "expires_in": 3600 }
                         """)));
 
-        assertThat(client.validAccessToken(OAuthProvider.STRAVA)).contains("acesso-2");
-
-        assertThat(store.find("STRAVA")).get().extracting(t -> t.getRefreshToken())
-                .as("o refresh token novo tem de ficar gravado — o anterior ja nao serve")
+        assertThat(client.validAccessToken(OAuthProvider.SPOTIFY)).contains("acesso-2");
+        assertThat(store.find("SPOTIFY")).get().extracting(t -> t.getRefreshToken())
+                .as("quando vem refresh token novo, e o novo que fica guardado")
                 .isEqualTo("renovar-2");
-    }
-
-    @Test
-    void usesTheRotatedTokenOnTheNextRefresh() {
-        store.save("STRAVA", "acesso-velho", "renovar-1", Instant.now().minusSeconds(120), "activity:read");
-
-        wireMock.stubFor(post(urlPathEqualTo("/strava/token")).withRequestBody(containing("refresh_token=renovar-1"))
-                .willReturn(aResponse().withHeader("Content-Type", "application/json")
-                        .withBody("{\"access_token\":\"a2\",\"refresh_token\":\"renovar-2\",\"expires_at\":1}")));
-        wireMock.stubFor(post(urlPathEqualTo("/strava/token")).withRequestBody(containing("refresh_token=renovar-2"))
-                .willReturn(aResponse().withHeader("Content-Type", "application/json")
-                        .withBody("{\"access_token\":\"a3\",\"refresh_token\":\"renovar-3\",\"expires_at\":4102444800}")));
-
-        client.validAccessToken(OAuthProvider.STRAVA); // renova com renovar-1, guarda renovar-2
-        assertThat(client.validAccessToken(OAuthProvider.STRAVA))
-                .as("a segunda renovacao tem de usar o token rodado")
-                .contains("a3");
-
-        wireMock.verify(postRequestedFor(urlPathEqualTo("/strava/token"))
-                .withRequestBody(containing("refresh_token=renovar-2")));
     }
 
     @Test

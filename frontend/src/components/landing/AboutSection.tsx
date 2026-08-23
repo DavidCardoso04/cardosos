@@ -1,7 +1,7 @@
 "use client";
 
 import { LocaleLink } from "@/components/layout/LocaleLink";
-import type { ApiResult, CodingStats, LastActivity, NowPlaying } from "@/lib/api/types";
+import type { ApiResult, CodingStats, NowPlaying } from "@/lib/api/types";
 import { useLocale } from "@/lib/i18n/LocaleProvider";
 import { SectionShell } from "@/components/layout/SectionShell";
 import { NowCard } from "./NowCard";
@@ -9,11 +9,9 @@ import { NowCard } from "./NowCard";
 export function AboutSection({
   coding,
   nowPlaying,
-  lastActivity,
 }: {
   coding: ApiResult<CodingStats>;
   nowPlaying: ApiResult<NowPlaying>;
-  lastActivity: ApiResult<LastActivity>;
 }) {
   const { t } = useLocale();
 
@@ -34,7 +32,7 @@ export function AboutSection({
             <span aria-hidden="true">→</span>
           </LocaleLink>
         </div>
-        <NowCard coding={coding} nowPlaying={nowPlaying} lastActivity={lastActivity} />
+        <NowCard coding={coding} nowPlaying={nowPlaying} />
       </div>
     </SectionShell>
   );

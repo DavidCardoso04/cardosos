@@ -1,13 +1,14 @@
 package com.cardosos.integrations.oauth;
 
 /**
- * Os dois servicos com autorizacao manual. As diferencas entre eles cabem aqui:
+ * Servicos com autorizacao manual, feita uma unica vez (§7.4).
  *
- *  - o Spotify manda as credenciais no cabecalho Basic; o Strava manda-as no corpo;
- *  - o Strava devolve um refresh token NOVO a cada renovacao e invalida o anterior.
+ * O Strava esteve aqui e saiu a 2026-08-23: a API deles passou a exigir subscricao paga
+ * para o acesso que este site precisaria. Fica um enum de um so valor de proposito — a
+ * forma serve para o proximo servico que entre, sem reescrever o fluxo.
  */
 public enum OAuthProvider {
-    SPOTIFY, STRAVA;
+    SPOTIFY;
 
     public static OAuthProvider from(String valor) {
         return valueOf(valor.toUpperCase());

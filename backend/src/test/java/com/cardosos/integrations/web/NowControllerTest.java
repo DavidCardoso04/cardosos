@@ -21,7 +21,6 @@ import java.time.Instant;
 
 import static com.github.tomakehurst.wiremock.client.WireMock.aResponse;
 import static com.github.tomakehurst.wiremock.client.WireMock.get;
-import static com.github.tomakehurst.wiremock.client.WireMock.getRequestedFor;
 import static com.github.tomakehurst.wiremock.client.WireMock.urlPathEqualTo;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
@@ -42,15 +41,11 @@ class NowControllerTest {
     @DynamicPropertySource
     static void properties(DynamicPropertyRegistry registry) {
         registry.add("spotify.api-base-url", () -> wireMock.baseUrl() + "/spotify");
-        registry.add("strava.api-base-url", () -> wireMock.baseUrl() + "/strava");
         registry.add("spotify.client-id", () -> "id");
         registry.add("spotify.client-secret", () -> "segredo");
-        registry.add("strava.client-id", () -> "id");
-        registry.add("strava.client-secret", () -> "segredo");
         // Cache desligada: o controlador e um singleton e o valor de um teste vazava
         // para o seguinte. O comportamento da cache e testado no TtlCacheTest.
         registry.add("now.spotify-cache-seconds", () -> "0");
-        registry.add("now.strava-cache-seconds", () -> "0");
     }
 
     @Autowired
@@ -65,7 +60,6 @@ class NowControllerTest {
         // Tokens validos por uma hora: o caminho da renovacao e testado no
         // OAuthTokenClientTest, aqui interessa o que o endpoint devolve.
         store.save("SPOTIFY", "acesso", "renovar", Instant.now().plusSeconds(3600), "scope");
-        store.save("STRAVA", "acesso", "renovar", Instant.now().plusSeconds(3600), "scope");
     }
 
     @Test
@@ -97,36 +91,11 @@ class NowControllerTest {
     }
 
     @Test
-    void returnsTheLastActivity() throws Exception {
-        wireMock.stubFor(get(urlPathEqualTo("/strava/athlete/activities"))
-                .willReturn(aResponse().withHeader("Content-Type", "application/json").withBody("""
-                        [ { "name": "Corrida ao fim da tarde", "type": "Run", "distance": 8400.0,
-                            "moving_time": 2467, "start_date": "2026-08-21T18:12:00Z" } ]
-                        """)));
-
-        mockMvc.perform(MockMvcRequestBuilders.get("/api/v1/now/strava"))
-                .andExpect(status().isOk())
-                .andExpect(jsonPath("$.data.type").value("Run"))
-                .andExpect(jsonPath("$.data.distanceMeters").value(8400.0))
-                .andExpect(jsonPath("$.data.movingTimeSeconds").value(2467));
-    }
-
-    @Test
-    void answers404WithoutActivities() throws Exception {
-        wireMock.stubFor(get(urlPathEqualTo("/strava/athlete/activities"))
-                .willReturn(aResponse().withHeader("Content-Type", "application/json").withBody("[]")));
-
-        mockMvc.perform(MockMvcRequestBuilders.get("/api/v1/now/strava")).andExpect(status().isNotFound());
-    }
-
-    @Test
     void withoutAuthorizationTheEndpointsAnswer404() throws Exception {
         // Conta por ligar: 404 e nao 500, porque o front-end traduz 404 para "por ligar"
         // e 5xx/rede em baixo para "indisponivel".
         store.apagar("SPOTIFY");
-        store.apagar("STRAVA");
 
         mockMvc.perform(MockMvcRequestBuilders.get("/api/v1/now/spotify")).andExpect(status().isNotFound());
-        mockMvc.perform(MockMvcRequestBuilders.get("/api/v1/now/strava")).andExpect(status().isNotFound());
     }
 }

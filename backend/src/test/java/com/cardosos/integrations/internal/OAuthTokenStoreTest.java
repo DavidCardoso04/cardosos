@@ -37,7 +37,7 @@ class OAuthTokenStoreTest {
 
     @Test
     void savingTheSameProviderTwiceUpdatesInsteadOfFailing() {
-        // E isto que acontece a cada renovacao: o Strava devolve um refresh token novo e
+        // E isto que acontece a cada renovacao: o servico devolve tokens novos e
         // grava-se por cima. Sem o update, a segunda gravacao rebentava por chave duplicada.
         store.save("TESTE_B", "acesso-1", "renovacao-1", Instant.now().plusSeconds(3600), "scope");
         store.save("TESTE_B", "acesso-2", "renovacao-2", Instant.now().plusSeconds(3600), "scope");

@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import type { ApiResult, CodingStats, LastActivity, NowPlaying, SystemStatus } from "@/lib/api/types";
+import type { ApiResult, CodingStats, NowPlaying, SystemStatus } from "@/lib/api/types";
 import { useLocale } from "@/lib/i18n/LocaleProvider";
 import { SourceRail } from "@/components/layout/SourceRail";
 import { SourceUnavailable } from "@/components/layout/SourceUnavailable";
@@ -56,9 +56,12 @@ function Linha({
 }
 
 /**
- * Cartão "AGORA". Até 2026-08-22 mostrava uma música e uma corrida inventadas; agora a
- * WakaTime vem da API e as duas integrações que faltam dizem que faltam. O site não
- * afirma nada que não saiba (P2 do Documento de Design).
+ * Cartão "AGORA". Até 2026-08-22 mostrava uma música e uma corrida inventadas; hoje as
+ * três linhas vêm de APIs reais — e a que não estiver ligada diz que não está. O site
+ * não afirma nada que não saiba (P2 do Documento de Design).
+ *
+ * O Strava esteve aqui e saiu a 2026-08-23: a API deles exige subscrição paga para o
+ * acesso que esta linha precisaria, e uma linha permanentemente "por ligar" é ruído.
  *
  * Desde 2026-08-23 mostra também o GitHub, com a hora da última sincronização. É aqui
  * que vive o RF-10 (§4.1, "elemento assinatura"): o site a dizer quando se atualizou
@@ -68,11 +71,9 @@ function Linha({
 export function NowCard({
   coding,
   nowPlaying,
-  lastActivity,
 }: {
   coding: ApiResult<CodingStats>;
   nowPlaying: ApiResult<NowPlaying>;
-  lastActivity: ApiResult<LastActivity>;
 }) {
   const { locale, t } = useLocale();
   const [status, setStatus] = useState<SystemStatus | null>(null);
@@ -108,7 +109,6 @@ export function NowCard({
       : "sem-dados";
 
   const musicaEstado = estadoDe(nowPlaying);
-  const atividadeEstado = estadoDe(lastActivity);
 
   const linguagens = coding.ok
     ? coding.data.languages
@@ -175,22 +175,6 @@ export function NowCard({
               : undefined
           }
         />
-        <Linha
-          label={t.now.labels.activity}
-          source="strava"
-          estado={atividadeEstado}
-          value={lastActivity.ok ? descreverAtividade(lastActivity.data, t, locale) : undefined}
-          meta={
-            lastActivity.ok
-              ? [
-                  lastActivity.data.startedAt ? relativo(lastActivity.data.startedAt, locale) : null,
-                  tempo(lastActivity.data.movingTimeSeconds),
-                ]
-                  .filter(Boolean)
-                  .join(" · ")
-              : undefined
-          }
-        />
       </div>
 
       <p className="mt-3.5 font-mono text-mono-data text-ink-ghost">{t.now.note}</p>
@@ -223,20 +207,4 @@ function tempo(segundos: number): string {
   const m = Math.floor(segundos / 60);
   const s = segundos % 60;
   return `${m}:${String(s).padStart(2, "0")}`;
-}
-
-function descreverAtividade(
-  atividade: LastActivity,
-  t: { now: { activityTypes: Record<string, string> } },
-  locale: string,
-): string {
-  const tipo = t.now.activityTypes[atividade.type] ?? atividade.type;
-  // Metros vêm da API; a formatação é daqui, que é quem sabe a língua. Intl e não
-  // replace(".", ","): em inglês a vírgula decimal lê-se como milhares.
-  const km = atividade.distanceMeters / 1000;
-  if (km < 0.1) return tipo;
-  const numero = new Intl.NumberFormat(locale === "en" ? "en" : "pt-PT", {
-    maximumFractionDigits: 1,
-  }).format(km);
-  return `${tipo} ${numero} km`;
 }

@@ -30,19 +30,15 @@ import java.util.UUID;
 class OAuthAdminController {
 
     private static final Map<OAuthProvider, String> SCOPES = Map.of(
-            OAuthProvider.SPOTIFY, "user-read-currently-playing user-top-read",
-            OAuthProvider.STRAVA, "activity:read,read");
+            OAuthProvider.SPOTIFY, "user-read-currently-playing user-top-read");
 
     private final OAuthTokenClient tokenClient;
     private final String spotifyAuthorizeUrl;
-    private final String stravaAuthorizeUrl;
 
     OAuthAdminController(OAuthTokenClient tokenClient,
-                         @Value("${spotify.authorize-url}") String spotifyAuthorizeUrl,
-                         @Value("${strava.authorize-url}") String stravaAuthorizeUrl) {
+                         @Value("${spotify.authorize-url}") String spotifyAuthorizeUrl) {
         this.tokenClient = tokenClient;
         this.spotifyAuthorizeUrl = spotifyAuthorizeUrl;
-        this.stravaAuthorizeUrl = stravaAuthorizeUrl;
     }
 
     record ExchangeRequest(@NotBlank String code) {
@@ -51,8 +47,8 @@ class OAuthAdminController {
     @GetMapping("/{provider}/authorize-url")
     Map<String, String> authorizeUrl(@PathVariable String provider) {
         OAuthProvider p = parse(provider);
-        String base = p == OAuthProvider.SPOTIFY ? spotifyAuthorizeUrl : stravaAuthorizeUrl;
-        return Map.of("url", tokenClient.authorizeUrl(p, base, SCOPES.get(p), UUID.randomUUID().toString()));
+        return Map.of("url",
+                tokenClient.authorizeUrl(p, spotifyAuthorizeUrl, SCOPES.get(p), UUID.randomUUID().toString()));
     }
 
     @PostMapping("/{provider}/exchange")

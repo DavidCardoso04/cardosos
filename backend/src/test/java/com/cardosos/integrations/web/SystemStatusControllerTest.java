@@ -35,7 +35,7 @@ class SystemStatusControllerTest {
 
         mockMvc.perform(get("/api/v1/system/status"))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.sources", hasSize(4)))
+                .andExpect(jsonPath("$.sources", hasSize(3)))
                 .andExpect(jsonPath("$.sources[0].source").value("GITHUB"))
                 .andExpect(jsonPath("$.sources[0].state").value("fault"));
     }

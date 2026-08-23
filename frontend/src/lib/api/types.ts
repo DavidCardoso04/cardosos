@@ -22,14 +22,6 @@ export type NowPlaying = {
   durationMs: number;
 };
 
-export type LastActivity = {
-  name: string;
-  type: string;
-  distanceMeters: number;
-  movingTimeSeconds: number;
-  startedAt: string | null;
-};
-
 export type CodingStats = {
   totalSeconds: number;
   humanReadable: string;
