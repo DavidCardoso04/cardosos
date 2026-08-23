@@ -1456,6 +1456,11 @@ git commit -m "feat: cartao AGORA com dados reais e fontes por ligar assinaladas
 - Uso da API da WakaTime conferido contra a documentação oficial: `GET /api/v1/users/current/stats/last_7_days`, `Authorization: Basic <base64(api_key)>`, campos `total_seconds`, `human_readable_total` e `languages[].{name,percent,total_seconds}` — é exatamente o que o `WakatimeClient` e o `WakatimeStatsDto` fazem
 - `frontend/.env.local` está coberto pelo `.gitignore` do front-end (`.env*`), confirmado com `git check-ignore`
 
+**Run real do CI (2026-08-23):** a primeira tentativa falhou no job `backend` com `exit code 126` — o
+`backend/mvnw` ia com modo `100644` e no runner Linux não é executável. Corrigido no commit `a2caa99`
+(bit de execução no índice do git para o `mvnw` e para os `scripts/*.sh`, `.gitattributes` na raiz a forçar
+LF, e as ações `checkout`/`setup-java`/`setup-node` de v4 para v5). **Com essa correção o CI ficou verde**,
+confirmado pelo David.
 **O que continua por confirmar, e porquê:** se o GitHub correu mesmo os workflows e se as imagens chegaram ao GHCR. O PAT do `.env` responde `403` em `/actions/runs`, `/actions/workflows` e `/user/packages` — falta-lhe `Actions: read` (e `read:packages` para listar as imagens). O repositório é privado, por isso a página do Actions também não abre sem sessão iniciada.
 
 

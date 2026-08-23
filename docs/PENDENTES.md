@@ -249,7 +249,8 @@ Enquanto não existir, o Resend só envia de `onboarding@resend.dev` para o emai
   restaurado é uma suposição, não uma garantia.
 
 ## 4.2b O PAT do GitHub não lê o estado do Actions
-**Gravidade: nenhuma no que corre — é só visibilidade.**
+**Gravidade: nenhuma no que corre — é só visibilidade.** O CI em si está **verde desde 2026-08-23**,
+confirmado pelo David na página do Actions.
 
 O `GITHUB_TOKEN` do `.env` é um token *fine-grained* (`github_pat_…`) com `Contents: read` e
 `Metadata: read`. Chega para a sincronização (é o que ela usa), mas devolve `403 Resource not
