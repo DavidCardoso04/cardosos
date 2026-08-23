@@ -8,6 +8,7 @@ import { DICTIONARY } from "@/lib/i18n/dictionary";
 import { DEFAULT_LOCALE, LOCALES, isLocale } from "@/lib/i18n/routing";
 import { Nav } from "@/components/layout/Nav";
 import { Footer } from "@/components/layout/Footer";
+import { StatusStrip } from "@/components/layout/StatusStrip";
 import { ChatDock } from "@/components/chat/ChatDock";
 import { StructuredData } from "@/components/seo/StructuredData";
 import { SITE_URL } from "@/lib/seo/metadata";
@@ -84,6 +85,7 @@ export default async function LocaleLayout({
           <div className="relative flex min-h-dvh flex-col overflow-x-hidden">
             <Nav projectCount={projectCount} experienceMonths={experienceMonths} />
             <main id="conteudo" className="flex-1">{children}</main>
+            <StatusStrip />
             <Footer />
             <ChatDock />
           </div>

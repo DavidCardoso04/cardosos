@@ -14,6 +14,14 @@ export const DICTIONARY = {
     states: {
       unavailable: "{source} indisponível · o site não conseguiu ler esta secção",
     },
+    // RF-10: o site diz quando se atualizou sozinho. O texto é montado no cliente e não
+    // vem da API — o `summary` do back-end existe só em português.
+    status: {
+      title: "estado do sistema",
+      live: "sincronizado",
+      stale: "dados de",
+      never: "por sincronizar",
+    },
     nav: {
       about: "Sobre",
       projects: "Projetos",
@@ -138,6 +146,12 @@ export const DICTIONARY = {
     },
     states: {
       unavailable: "{source} unavailable · the site could not read this section",
+    },
+    status: {
+      title: "system status",
+      live: "synced",
+      stale: "data from",
+      never: "not synced yet",
     },
     nav: {
       about: "About",
