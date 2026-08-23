@@ -4,11 +4,11 @@
 
 ## Progresso (atualizado 2026-08-23)
 
-- [ ] **Tarefa 1 ← começar aqui**: rotas por locale (`/pt`, `/en`) com o dicionário atual
-- [ ] Tarefa 2 — Metadata por locale, `hreflang` e canónico
-- [ ] Tarefa 3 — `sitemap.ts` e `robots.ts`
-- [ ] Tarefa 4 — Imagem Open Graph e dados estruturados (JSON-LD)
-- [ ] Tarefa 5 — StatusStrip de volta (RF-10)
+- [x] Tarefa 1 — Rotas por locale (`/pt`, `/en`) com o dicionário atual (`b853ffb`)
+- [x] Tarefa 2 — Metadata por locale, `hreflang` e canónico (`40d4cae`)
+- [x] Tarefa 3 — `sitemap.ts` e `robots.ts` (`40d4cae`)
+- [x] Tarefa 4 — Imagem Open Graph e dados estruturados (JSON-LD) (`40d4cae`)
+- [ ] **Tarefa 5 ← continuar aqui**: StatusStrip de volta (RF-10)
 - [ ] Tarefa 6 — ADRs publicados em `docs/adr/`
 - [ ] Tarefa 7 — README com diagramas de módulos e decisões
 - [ ] Tarefa 8 — Revisão de acessibilidade e Lighthouse ≥ 90 nas quatro categorias
