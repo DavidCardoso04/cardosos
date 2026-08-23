@@ -8,10 +8,10 @@
 - [x] Tarefa 2 — Metadata por locale, `hreflang` e canónico (`40d4cae`)
 - [x] Tarefa 3 — `sitemap.ts` e `robots.ts` (`40d4cae`)
 - [x] Tarefa 4 — Imagem Open Graph e dados estruturados (JSON-LD) (`40d4cae`)
-- [ ] **Tarefa 5 ← continuar aqui**: StatusStrip de volta (RF-10)
-- [ ] Tarefa 6 — ADRs publicados em `docs/adr/`
-- [ ] Tarefa 7 — README com diagramas de módulos e decisões
-- [ ] Tarefa 8 — Revisão de acessibilidade e Lighthouse ≥ 90 nas quatro categorias
+- [x] Tarefa 5 — StatusStrip de volta (RF-10) (`c27e6b0`)
+- [x] Tarefa 6 — ADRs publicados em `docs/adr/` (`10c49b7`)
+- [x] Tarefa 7 — README com diagramas de módulos e decisões (`10c49b7`)
+- [ ] **Tarefa 8 ← continuar aqui**: revisão de acessibilidade e Lighthouse ≥ 90 nas quatro categorias
 - [ ] Tarefa 9 — Verificação ponta a ponta e fecho (`v0.8.0`)
 
 Execução: inline, tarefa a tarefa, no branch `Developing`. Padrão de cada tarefa: escrever → `npx tsc --noEmit` / `./mvnw test` → verificar a sério → parar processos → **um commit por tarefa**. No fim: merge para `main` + tag `v0.8.0`.
