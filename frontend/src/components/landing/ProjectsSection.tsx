@@ -7,6 +7,7 @@ import { SectionShell } from "@/components/layout/SectionShell";
 import { SourceRail } from "@/components/layout/SourceRail";
 import { ProjectGrid } from "@/components/portfolio/ProjectGrid";
 import { SourceUnavailable } from "@/components/layout/SourceUnavailable";
+import { LocaleLink } from "@/components/layout/LocaleLink";
 import { editorialFor } from "@/lib/data/projectEditorial";
 
 type Filter = "all" | "done" | "wip";
@@ -31,13 +32,13 @@ export function ProjectsSection({
       id="projetos"
       label={t.projects.label}
       action={
-        <a
+        <LocaleLink
           href="/projetos"
           className="inline-flex items-center gap-[7px] border-b border-hairline-strong pb-0.5 font-body text-[13px] font-medium text-ink hover:border-accent hover:text-accent"
         >
           {t.projects.all}
           <span aria-hidden="true" className="text-[11px]">↗</span>
-        </a>
+        </LocaleLink>
       }
     >
       <div className="mb-7 flex flex-wrap items-center justify-between gap-6">

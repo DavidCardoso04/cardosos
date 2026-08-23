@@ -42,6 +42,17 @@ export function ChatDock() {
     }
   }, [messages, state]);
 
+  // Esc fecha o painel. Sem isto, quem navega por teclado ficava com um diálogo aberto
+  // sem saída óbvia — tinha de percorrer o painel todo até ao botão de fechar.
+  useEffect(() => {
+    if (!open) return;
+    function aoTeclar(evento: KeyboardEvent) {
+      if (evento.key === "Escape") setOpen(false);
+    }
+    window.addEventListener("keydown", aoTeclar);
+    return () => window.removeEventListener("keydown", aoTeclar);
+  }, [open]);
+
   async function send() {
     const text = draft.trim();
     if (!text || state === "thinking") return;
@@ -88,7 +99,8 @@ export function ChatDock() {
       {open && (
         <div
           role="dialog"
-          aria-label="Chat"
+          aria-modal="false"
+          aria-label={t.chat.fab}
           className="w-[min(352px,calc(100vw-34px))] overflow-hidden rounded-2xl border border-hairline bg-surface shadow-[0_24px_60px_rgba(20,22,27,0.16)]"
         >
           <div className="flex items-center gap-2.5 border-b border-hairline px-4 py-[15px]">

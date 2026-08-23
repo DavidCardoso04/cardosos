@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import { LocaleLink } from "@/components/layout/LocaleLink";
 import type { ProjectSummary } from "@/lib/api/types";
 import { editorialFor } from "@/lib/data/projectEditorial";
 import { LanguageBar } from "./LanguageBar";
@@ -20,7 +20,7 @@ export function ProjectCard({ project, badges, headingLevel = 3 }: ProjectCardPr
   const Heading = headingLevel === 2 ? "h2" : "h3";
 
   return (
-    <Link
+    <LocaleLink
       href={`/projetos/${project.slug}`}
       className="group block overflow-hidden rounded-card border border-hairline bg-surface text-ink hover:border-ink/[0.34] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
     >
@@ -81,6 +81,6 @@ export function ProjectCard({ project, badges, headingLevel = 3 }: ProjectCardPr
           )}
         </div>
       </div>
-    </Link>
+    </LocaleLink>
   );
 }

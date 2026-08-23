@@ -2,22 +2,53 @@ import { notFound } from "next/navigation";
 import Markdown from "react-markdown";
 import rehypeSanitize from "rehype-sanitize";
 import { getProjectBySlug, getProjects } from "@/lib/api/client";
+import { LOCALES } from "@/lib/i18n/routing";
 import { BackLink } from "@/components/layout/BackLink";
 import { LanguageBar } from "@/components/portfolio/LanguageBar";
 
 export async function generateStaticParams() {
   const result = await getProjects();
-  return result.ok ? result.data.map((p) => ({ slug: p.slug })) : [];
+  const slugs = result.ok ? result.data.map((p) => p.slug) : [];
+  // Uma pagina por projeto E por lingua: sem o locale aqui, /en/projetos/<slug> caia
+  // em renderizacao dinamica e perdia o ISR.
+  return LOCALES.flatMap((locale) => slugs.map((slug) => ({ locale, slug })));
 }
 
-export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }) {
-  const { slug } = await params;
+export async function generateMetadata({ params }: { params: Promise<{ locale: string; slug: string }> }) {
+  const { locale, slug } = await params;
   const result = await getProjectBySlug(slug);
   if (!result.ok) return {};
-  return { title: `${result.data.name} — David Cardoso`, description: result.data.description ?? undefined };
+
+  const p = result.data;
+  // Nem todos os repositórios têm descrição no GitHub, e uma página sem meta description
+  // não é indexada como deve. A alternativa é construída a partir de dados reais do
+  // próprio projeto — nada inventado.
+  const descricao =
+    p.description ??
+    [
+      locale === "en" ? `Project ${p.name}` : `Projeto ${p.name}`,
+      p.primaryLanguage,
+      locale === "en" ? "in David Cardoso's portfolio" : "no portfólio de David Cardoso",
+    ]
+      .filter(Boolean)
+      .join(" · ");
+
+  return {
+    title: `${p.name} — David Cardoso`,
+    description: descricao,
+    alternates: {
+      canonical: `/${locale}/projetos/${slug}`,
+      languages: {
+        pt: `/pt/projetos/${slug}`,
+        en: `/en/projetos/${slug}`,
+        "x-default": `/pt/projetos/${slug}`,
+      },
+    },
+    openGraph: { type: "article", title: `${p.name} — David Cardoso`, description: descricao },
+  };
 }
 
-export default async function ProjectDetailPage({ params }: { params: Promise<{ slug: string }> }) {
+export default async function ProjectDetailPage({ params }: { params: Promise<{ locale: string; slug: string }> }) {
   const { slug } = await params;
   const result = await getProjectBySlug(slug);
   // Tanto "não existe" como "não deu para saber": sem os dados do projeto não há

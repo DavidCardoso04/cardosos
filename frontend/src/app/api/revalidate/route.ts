@@ -1,8 +1,9 @@
 import { revalidatePath } from "next/cache";
+import { LOCALES } from "@/lib/i18n/routing";
 
-// As páginas que dependem de dados sincronizados. A de detalhe leva "page" como tipo
-// porque é uma rota dinâmica — sem isso o Next revalidaria só o layout.
-const PAGINAS = ["/", "/projetos", "/experiencia", "/sobre"] as const;
+// As páginas que dependem de dados sincronizados, em cada língua. A de detalhe leva
+// "page" como tipo porque é uma rota dinâmica — sem isso o Next revalidaria só o layout.
+const ROTAS = ["", "/projetos", "/experiencia", "/sobre"] as const;
 
 export async function POST(request: Request) {
   const segredo = process.env.REVALIDATE_SECRET;
@@ -16,10 +17,15 @@ export async function POST(request: Request) {
     return Response.json({ error: "não autorizado" }, { status: 401 });
   }
 
-  for (const pagina of PAGINAS) {
-    revalidatePath(pagina);
+  const revalidadas: string[] = [];
+  for (const locale of LOCALES) {
+    for (const rota of ROTAS) {
+      const caminho = `/${locale}${rota}`;
+      revalidatePath(caminho);
+      revalidadas.push(caminho);
+    }
+    revalidatePath(`/${locale}/projetos/[slug]`, "page");
   }
-  revalidatePath("/projetos/[slug]", "page");
 
-  return Response.json({ revalidated: true, at: new Date().toISOString() });
+  return Response.json({ revalidated: true, paths: revalidadas, at: new Date().toISOString() });
 }

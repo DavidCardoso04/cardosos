@@ -1,6 +1,6 @@
 # CardosOS — Apagar, fazer e corrigir
 
-Estado em **2026-08-22**, fim da Semana 7 (tag `v0.7.0`). Semanas 1 a 7 feitas; falta a 8.
+Estado em **2026-08-23**, fim da Semana 8 (tag `v0.8.0`). **As oito semanas estão feitas.** O que falta para publicar está na Parte 4.
 
 Levantamento feito com ferramentas sobre o código, não de memória. Cada entrada diz o que foi verificado e como.
 
@@ -109,7 +109,11 @@ O `ContributionHeatmap` e os `StatCard` foram construídos e verificados na Sema
 
 **Um requisito "Must" deixou de estar cumprido.** A parte do WakaTime nunca existiu (Semana 7).
 
-**A fazer:** desenhar uma secção "Atividade" no estilo novo e reintegrar os componentes, ou assumir por escrito que o RF-03 muda de âmbito.
+**Decidido a 2026-08-23 (David):** o RF-03 **não** é reintegrado na Fase 1. Fica por cumprir,
+por escrito e com a razão: a secção "Atividade" seria desenho novo — não bastava recuperar o
+componente — e a Semana 8 tinha de fechar primeiro o que sustenta o argumento do site (o RF-10),
+a i18n com URLs próprios e o SEO. Os dados existem na base de dados (contribuições do GitHub e
+métricas da WakaTime), portanto a secção é acrescentável sem tocar no back-end.
 
 ### RF-12 — Dark mode (Should)
 
@@ -117,13 +121,17 @@ Removido de propósito no redesenho — o mockup tinha um único tema, e a decis
 
 **Verificado:** zero ocorrências de `data-theme`, `prefers-color-scheme` ou `ThemeToggle` no `src/`.
 
-Foi decisão consciente, mas continua a ser um requisito por cumprir. Ou volta, ou o documento muda.
+**Decidido a 2026-08-23 (David): o documento muda.** O site tem um tema único, por decisão de
+desenho, e o RF-12 ("Should") sai do âmbito da Fase 1. Não é esquecimento nem dívida — é uma
+escolha registada. Se algum dia voltar, volta como funcionalidade nova, não como reposição.
 
-### RF-10 — Estado do sistema sem interface
+### RF-10 — Estado do sistema sem interface — ✅ RESOLVIDO na Semana 8 (2026-08-23)
 
 O endpoint `/api/v1/system/status` funciona e devolve dados reais (`live`/`stale`/`fault` calculados a partir do `integration_sync_log`). Mas o `StatusStrip` que o mostrava foi apagado no redesenho.
 
-O Documento de Design chamava-lhe **"elemento assinatura"** do site (§4.1) — *"o site diz-te, em tempo real, quando é que se atualizou sozinho pela última vez... é a coisa que se recorda"*. Neste momento o site não diz isso a ninguém.
+O Documento de Design chamava-lhe **"elemento assinatura"** do site (§4.1) — *"o site diz-te, em tempo real, quando é que se atualizou sozinho pela última vez... é a coisa que se recorda"*.
+
+**Resolvido** com o componente `StatusStrip` (commit `c27e6b0`): uma tira acima do rodapé, com um ponto e texto por fonte, o estado (`live`/`stale`/`fault`) e a hora relativa da última sincronização, nas duas línguas. Sem resposta da API a tira desaparece, em vez de afirmar um estado que ninguém conseguiu confirmar.
 
 ## 2.2 Requisitos parcialmente cumpridos
 

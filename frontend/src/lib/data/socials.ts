@@ -14,3 +14,4 @@ export const SOCIALS: Social[] = [
 ];
 
 export const LINKEDIN_URL = "https://www.linkedin.com/in/davidcardoso";
+export const GITHUB_URL = "https://github.com/DavidCardoso04";

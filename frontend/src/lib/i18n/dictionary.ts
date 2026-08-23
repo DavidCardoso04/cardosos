@@ -1,12 +1,26 @@
-export type Locale = "pt" | "en";
+// O tipo vive em routing.ts: e la que se decide o que e um locale valido para o URL.
+export type { Locale } from "./routing";
 
 export const DICTIONARY = {
   pt: {
     skip: "Saltar para o conteúdo",
+    meta: {
+      title: "David Cardoso — Suporte e Desenvolvimento Aplicacional",
+      description:
+        "Portfólio que se lê a si próprio: os projetos, as linguagens e o percurso vêm do GitHub e da base de dados, não de texto escrito há seis meses.",
+    },
     // Estado degradado (P2 do Documento de Design): quando a fonte não responde, a
     // secção diz isso — não diz que não há nada, que seria mentira.
     states: {
       unavailable: "{source} indisponível · o site não conseguiu ler esta secção",
+    },
+    // RF-10: o site diz quando se atualizou sozinho. O texto é montado no cliente e não
+    // vem da API — o `summary` do back-end existe só em português.
+    status: {
+      title: "estado do sistema",
+      live: "sincronizado",
+      stale: "dados de",
+      never: "por sincronizar",
     },
     nav: {
       about: "Sobre",
@@ -125,8 +139,19 @@ export const DICTIONARY = {
   },
   en: {
     skip: "Skip to content",
+    meta: {
+      title: "David Cardoso — Application Support & Development",
+      description:
+        "A portfolio that reads itself: the projects, languages and track record come from GitHub and the database, not from text written six months ago.",
+    },
     states: {
       unavailable: "{source} unavailable · the site could not read this section",
+    },
+    status: {
+      title: "system status",
+      live: "synced",
+      stale: "data from",
+      never: "not synced yet",
     },
     nav: {
       about: "About",

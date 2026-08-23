@@ -1,7 +1,7 @@
 "use client";
 
-import Link from "next/link";
 import { useLocale } from "@/lib/i18n/LocaleProvider";
+import { LocaleLink } from "./LocaleLink";
 
 type BackLinkProps = {
   /** "home" volta à capa; "projects" volta à lista de projetos. */
@@ -22,12 +22,12 @@ export function BackLink({ variant = "home", className = "" }: BackLinkProps) {
   const label = variant === "projects" ? t.pages.backProjects : t.pages.backHome;
 
   return (
-    <Link
+    <LocaleLink
       href={href}
       className={`inline-flex items-center gap-2 font-body text-[13px] font-medium text-ink-soft hover:text-accent ${className}`}
     >
       <span aria-hidden="true">←</span>
       {label}
-    </Link>
+    </LocaleLink>
   );
 }
