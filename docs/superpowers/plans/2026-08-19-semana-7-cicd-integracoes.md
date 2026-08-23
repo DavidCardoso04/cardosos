@@ -1446,7 +1446,22 @@ git commit -m "feat: cartao AGORA com dados reais e fontes por ligar assinaladas
 - Back-end desligado: `/`, `/projetos`, `/experiencia` e `/sobre` mostram o aviso de fonte indisponível
 - Lighthouse Accessibility nas seis páginas: **100** em todas, sem auditorias falhadas
 
-**Por confirmar:** os runs do GitHub Actions (`ci.yml` e `publish.yml`) e as imagens no GHCR. O `GITHUB_TOKEN` do `.env` é um PAT fine-grained com `Contents: read` e `Metadata: read` — a API responde `Resource not accessible by personal access token` a `/actions/runs`. Para confirmar por aqui é preciso acrescentar **`Actions: read`** ao PAT; em alternativa, ver na página Actions do repositório.
+**Segunda passagem de validação (2026-08-22), a substituir o "por confirmar" pelo que se conseguiu provar sem acesso ao Actions:**
+
+- `actionlint` sobre `.github/workflows/` — **sem findings** (sintaxe e expressões válidas)
+- Os comandos exatos do job `backend` correram em local: `./mvnw -B verify` → 80 testes, 0 falhas, `BUILD SUCCESS`
+- Os comandos exatos do job `frontend` correram em local: `npm ci`, `npx tsc --noEmit`, `npm run build` → todos a `0`
+- Os dois contextos que o `publish.yml` constrói: `docker build ./backend` e `docker build ./frontend` → ambos a `0`
+- Endpoints reconfirmados no container depois de toda a semana: webhook assinado `202`, sem assinatura `401`, `ping` `202` sem sincronizar; `/api/v1/stack` devolve `ETag` e depois `304`; `/api/v1/stats/coding` `404` enquanto não houver dados
+- Uso da API da WakaTime conferido contra a documentação oficial: `GET /api/v1/users/current/stats/last_7_days`, `Authorization: Basic <base64(api_key)>`, campos `total_seconds`, `human_readable_total` e `languages[].{name,percent,total_seconds}` — é exatamente o que o `WakatimeClient` e o `WakatimeStatsDto` fazem
+- `frontend/.env.local` está coberto pelo `.gitignore` do front-end (`.env*`), confirmado com `git check-ignore`
+
+**Run real do CI (2026-08-23):** a primeira tentativa falhou no job `backend` com `exit code 126` — o
+`backend/mvnw` ia com modo `100644` e no runner Linux não é executável. Corrigido no commit `a2caa99`
+(bit de execução no índice do git para o `mvnw` e para os `scripts/*.sh`, `.gitattributes` na raiz a forçar
+LF, e as ações `checkout`/`setup-java`/`setup-node` de v4 para v5). **Com essa correção o CI ficou verde**,
+confirmado pelo David.
+**O que continua por confirmar, e porquê:** se o GitHub correu mesmo os workflows e se as imagens chegaram ao GHCR. O PAT do `.env` responde `403` em `/actions/runs`, `/actions/workflows` e `/user/packages` — falta-lhe `Actions: read` (e `read:packages` para listar as imagens). O repositório é privado, por isso a página do Actions também não abre sem sessão iniciada.
 
 
 - [ ] Suite completa: `./mvnw test`, `npx tsc --noEmit`, `npm run build` **sem back-end**

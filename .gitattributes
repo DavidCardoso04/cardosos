@@ -1,0 +1,2 @@
+# Scripts de shell tem de ir com LF: com CRLF o shebang parte-se dentro de containers Linux.
+*.sh text eol=lf
