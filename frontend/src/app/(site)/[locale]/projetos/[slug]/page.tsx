@@ -15,10 +15,37 @@ export async function generateStaticParams() {
 }
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string; slug: string }> }) {
-  const { slug } = await params;
+  const { locale, slug } = await params;
   const result = await getProjectBySlug(slug);
   if (!result.ok) return {};
-  return { title: `${result.data.name} — David Cardoso`, description: result.data.description ?? undefined };
+
+  const p = result.data;
+  // Nem todos os repositórios têm descrição no GitHub, e uma página sem meta description
+  // não é indexada como deve. A alternativa é construída a partir de dados reais do
+  // próprio projeto — nada inventado.
+  const descricao =
+    p.description ??
+    [
+      locale === "en" ? `Project ${p.name}` : `Projeto ${p.name}`,
+      p.primaryLanguage,
+      locale === "en" ? "in David Cardoso's portfolio" : "no portfólio de David Cardoso",
+    ]
+      .filter(Boolean)
+      .join(" · ");
+
+  return {
+    title: `${p.name} — David Cardoso`,
+    description: descricao,
+    alternates: {
+      canonical: `/${locale}/projetos/${slug}`,
+      languages: {
+        pt: `/pt/projetos/${slug}`,
+        en: `/en/projetos/${slug}`,
+        "x-default": `/pt/projetos/${slug}`,
+      },
+    },
+    openGraph: { type: "article", title: `${p.name} — David Cardoso`, description: descricao },
+  };
 }
 
 export default async function ProjectDetailPage({ params }: { params: Promise<{ locale: string; slug: string }> }) {
