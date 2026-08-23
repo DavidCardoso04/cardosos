@@ -1,10 +1,11 @@
 "use client";
 
 import { useLocale } from "@/lib/i18n/LocaleProvider";
+import { localizedPath } from "@/lib/i18n/routing";
 import { SocialChips } from "./SocialChips";
 
 export function Footer() {
-  const { t } = useLocale();
+  const { locale, t } = useLocale();
 
   return (
     <footer className="border-t border-hairline bg-footer px-0 pb-[30px] pt-[clamp(40px,5vw,56px)]">
@@ -21,7 +22,13 @@ export function Footer() {
               </h2>
               <div className="flex flex-col gap-[11px]">
                 {column.links.map(([name, href]) => (
-                  <a key={name} href={href} className="font-body text-[15px] font-medium text-ink hover:text-accent">
+                  <a
+                    key={name}
+                    // Os externos (GitHub) ficam como estao; os internos levam o prefixo
+                    // da lingua, senao o rodape atirava o visitante ingles para /pt.
+                    href={href.startsWith("/") ? localizedPath(locale, href) : href}
+                    className="font-body text-[15px] font-medium text-ink hover:text-accent"
+                  >
                     {name}
                   </a>
                 ))}

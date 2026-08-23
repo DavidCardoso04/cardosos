@@ -2,22 +2,26 @@ import { notFound } from "next/navigation";
 import Markdown from "react-markdown";
 import rehypeSanitize from "rehype-sanitize";
 import { getProjectBySlug, getProjects } from "@/lib/api/client";
+import { LOCALES } from "@/lib/i18n/routing";
 import { BackLink } from "@/components/layout/BackLink";
 import { LanguageBar } from "@/components/portfolio/LanguageBar";
 
 export async function generateStaticParams() {
   const result = await getProjects();
-  return result.ok ? result.data.map((p) => ({ slug: p.slug })) : [];
+  const slugs = result.ok ? result.data.map((p) => p.slug) : [];
+  // Uma pagina por projeto E por lingua: sem o locale aqui, /en/projetos/<slug> caia
+  // em renderizacao dinamica e perdia o ISR.
+  return LOCALES.flatMap((locale) => slugs.map((slug) => ({ locale, slug })));
 }
 
-export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }) {
+export async function generateMetadata({ params }: { params: Promise<{ locale: string; slug: string }> }) {
   const { slug } = await params;
   const result = await getProjectBySlug(slug);
   if (!result.ok) return {};
   return { title: `${result.data.name} — David Cardoso`, description: result.data.description ?? undefined };
 }
 
-export default async function ProjectDetailPage({ params }: { params: Promise<{ slug: string }> }) {
+export default async function ProjectDetailPage({ params }: { params: Promise<{ locale: string; slug: string }> }) {
   const { slug } = await params;
   const result = await getProjectBySlug(slug);
   // Tanto "não existe" como "não deu para saber": sem os dados do projeto não há

@@ -1,20 +1,24 @@
 "use client";
 
-import { createContext, useContext, useState, type ReactNode } from "react";
-import { DICTIONARY, type Dictionary, type Locale } from "./dictionary";
+import { createContext, useContext, type ReactNode } from "react";
+import { DICTIONARY, type Dictionary } from "./dictionary";
+import type { Locale } from "./routing";
 
 type LocaleContextValue = {
   locale: Locale;
-  setLocale: (locale: Locale) => void;
   t: Dictionary;
 };
 
 const LocaleContext = createContext<LocaleContextValue | null>(null);
 
-export function LocaleProvider({ children }: { children: ReactNode }) {
-  const [locale, setLocale] = useState<Locale>("pt");
+/**
+ * A língua vem do URL (segmento [locale]), não de estado do cliente. Foi essa a mudança
+ * da Semana 8: com estado, existia uma só página em português para o Google, e a versão
+ * inglesa não era indexável nem partilhável por link.
+ */
+export function LocaleProvider({ locale, children }: { locale: Locale; children: ReactNode }) {
   return (
-    <LocaleContext.Provider value={{ locale, setLocale, t: DICTIONARY[locale] as Dictionary }}>
+    <LocaleContext.Provider value={{ locale, t: DICTIONARY[locale] as Dictionary }}>
       {children}
     </LocaleContext.Provider>
   );

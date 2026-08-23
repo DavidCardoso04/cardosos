@@ -3,6 +3,8 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useLocale } from "@/lib/i18n/LocaleProvider";
+import { stripLocale } from "@/lib/i18n/routing";
+import { LocaleLink } from "./LocaleLink";
 import { LINKEDIN_URL } from "@/lib/data/socials";
 import { formatDuration } from "@/lib/utils/duration";
 
@@ -15,9 +17,10 @@ export function Nav({
   projectCount: number | null;
   experienceMonths: number | null;
 }) {
-  const { locale, setLocale, t } = useLocale();
+  const { locale, t } = useLocale();
   const pathname = usePathname();
-  const isHome = pathname === "/";
+  const semLocale = stripLocale(pathname);
+  const isHome = semLocale === "/";
 
   return (
     <>
@@ -40,39 +43,44 @@ export function Nav({
             Nas sub-páginas é a única forma óbvia de voltar — e devolve-lhes identidade,
             que o redesenho tinha tirado ao remover o Header da Semana 3. */}
         {!isHome && (
-          <Link
+          <LocaleLink
             href="/"
             className="font-display text-[15px] font-semibold tracking-[-0.01em] text-ink hover:text-accent"
           >
             CardosOS
-          </Link>
+          </LocaleLink>
         )}
 
+        {/* Links e nao botoes: a lingua passou a ser o URL na Semana 8, e trocar de
+            idioma tem de dar uma pagina partilhavel. Vai para a MESMA pagina na outra
+            lingua — de /en/projetos para /pt/projetos, nao para a capa. */}
         <div className="flex items-center gap-0.5 font-mono text-[11px] font-medium leading-none">
-          <button
-            type="button"
-            onClick={() => setLocale("pt")}
-            className={`cursor-pointer px-1.5 py-1 tracking-[0.06em] ${locale === "pt" ? "text-ink" : "text-ink-faint"}`}
+          <Link
+            href={`/pt${semLocale === "/" ? "" : semLocale}`}
+            hrefLang="pt"
+            aria-current={locale === "pt" ? "true" : undefined}
+            className={`px-1.5 py-1 tracking-[0.06em] ${locale === "pt" ? "text-ink" : "text-ink-faint"}`}
           >
             PT
-          </button>
+          </Link>
           <span className="text-ink-ghost">|</span>
-          <button
-            type="button"
-            onClick={() => setLocale("en")}
-            className={`cursor-pointer px-1.5 py-1 tracking-[0.06em] ${locale === "en" ? "text-ink" : "text-ink-faint"}`}
+          <Link
+            href={`/en${semLocale === "/" ? "" : semLocale}`}
+            hrefLang="en"
+            aria-current={locale === "en" ? "true" : undefined}
+            className={`px-1.5 py-1 tracking-[0.06em] ${locale === "en" ? "text-ink" : "text-ink-faint"}`}
           >
             EN
-          </button>
+          </Link>
         </div>
 
         <div className="flex-1" />
 
         <div className="flex flex-wrap items-center gap-x-[clamp(16px,2vw,30px)] gap-y-3">
-          <Link href="/sobre" className="font-body text-nav font-medium text-ink hover:text-accent">
+          <LocaleLink href="/sobre" className="font-body text-nav font-medium text-ink hover:text-accent">
             {t.nav.about}
-          </Link>
-          <Link
+          </LocaleLink>
+          <LocaleLink
             href="/projetos"
             className="flex items-start gap-[3px] font-body text-nav font-medium text-ink hover:text-accent"
           >
@@ -80,8 +88,8 @@ export function Nav({
             <sup className="font-mono text-[9px] font-medium tracking-[0.02em] text-accent">
               {projectCount ?? "—"}
             </sup>
-          </Link>
-          <Link
+          </LocaleLink>
+          <LocaleLink
             href="/experiencia"
             className="flex items-start gap-[3px] font-body text-nav font-medium text-ink hover:text-accent"
           >
@@ -89,7 +97,7 @@ export function Nav({
             <sup className="font-mono text-[9px] font-medium tracking-[0.02em] text-accent">
               {experienceMonths === null ? "—" : formatDuration(experienceMonths, locale).replace(" ", "")}
             </sup>
-          </Link>
+          </LocaleLink>
           <span aria-hidden="true" className="h-4 w-px bg-hairline-strong" />
           <a
             href={LINKEDIN_URL}
