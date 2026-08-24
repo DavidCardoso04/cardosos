@@ -8,8 +8,8 @@ export type Social = {
 // Conteúdo editorial estático.
 export const SOCIALS: Social[] = [
   { tag: "gh", name: "GitHub", url: "https://github.com/DavidCardoso04" },
-  { tag: "in", name: "LinkedIn", url: "https://www.linkedin.com/in/davidcardoso" },
+  { tag: "in", name: "LinkedIn", url: "https://www.linkedin.com/in/david-cardoso04" },
 ];
 
-export const LINKEDIN_URL = "https://www.linkedin.com/in/davidcardoso";
+export const LINKEDIN_URL = "https://www.linkedin.com/in/david-cardoso04";
 export const GITHUB_URL = "https://github.com/DavidCardoso04";

@@ -88,7 +88,7 @@ export const DICTIONARY = {
       label: "CONTACTO",
       title: "Tens um sistema que precisa de quem o mantenha?",
       button: "Falar comigo",
-      handle: "linkedin.com/in/davidcardoso",
+      handle: "linkedin.com/in/david-cardoso04",
     },
     chat: {
       fab: "Perguntar sobre mim",
@@ -219,7 +219,7 @@ export const DICTIONARY = {
       label: "CONTACT",
       title: "Got a system that needs someone to keep it alive?",
       button: "Talk to me",
-      handle: "linkedin.com/in/davidcardoso",
+      handle: "linkedin.com/in/david-cardoso04",
     },
     chat: {
       fab: "Ask about me",
