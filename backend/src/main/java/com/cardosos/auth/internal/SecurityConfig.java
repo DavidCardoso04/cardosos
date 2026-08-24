@@ -53,6 +53,11 @@ public class SecurityConfig {
                 .csrf(csrf -> csrf.disable())
                 .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .authorizeHttpRequests(auth -> auth
+                        // O callback do OAuth e chamado pelo browser vindo do proprio
+                        // servico, sem cabecalho nenhum — nao pode exigir token. Fica
+                        // protegido pelo `state` gerado no authorize-url, que so quem
+                        // pediu conhece (OAuthAdminController).
+                        .requestMatchers(HttpMethod.GET, "/api/v1/admin/oauth/*/callback").permitAll()
                         .requestMatchers("/api/v1/admin/**").hasRole("ADMIN")
                         .requestMatchers(HttpMethod.POST, "/api/v1/auth/**").permitAll()
                         .requestMatchers(HttpMethod.POST, "/api/v1/contact", "/api/v1/chat").permitAll()

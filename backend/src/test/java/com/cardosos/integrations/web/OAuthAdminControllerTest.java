@@ -99,4 +99,44 @@ class OAuthAdminControllerTest {
                         .with(jwt().authorities(() -> "ROLE_ADMIN")))
                 .andExpect(status().isNotFound());
     }
+
+    @Test
+    void theCallbackIsReachableWithoutTokenButNeedsTheState() throws Exception {
+        // Sem token porque quem chama e o browser vindo do Spotify; o que o protege e o
+        // state. Um codigo de outra conta sem state valido nao pode ligar nada.
+        mockMvc.perform(get("/api/v1/admin/oauth/spotify/callback")
+                        .param("code", "codigo-de-outra-pessoa")
+                        .param("state", "inventado"))
+                .andExpect(status().isBadRequest());
+
+        verifyNoInteractions(tokenClient);
+    }
+
+    @Test
+    void theCallbackExchangesWhenTheStateMatches() throws Exception {
+        when(tokenClient.authorizeUrl(org.mockito.ArgumentMatchers.eq(OAuthProvider.SPOTIFY),
+                anyString(), anyString(), anyString()))
+                .thenAnswer(chamada -> "https://accounts.spotify.com/authorize?state=" + chamada.getArgument(3));
+
+        String url = mockMvc.perform(get("/api/v1/admin/oauth/spotify/authorize-url")
+                        .with(jwt().authorities(() -> "ROLE_ADMIN")))
+                .andExpect(status().isOk())
+                .andReturn().getResponse().getContentAsString();
+        String state = url.substring(url.indexOf("state=") + 6).replaceAll("[^a-f0-9-].*$", "");
+
+        mockMvc.perform(get("/api/v1/admin/oauth/spotify/callback")
+                        .param("code", "codigo-bom")
+                        .param("state", state))
+                .andExpect(status().isOk());
+
+        verify(tokenClient).exchangeCode(OAuthProvider.SPOTIFY, "codigo-bom");
+    }
+
+    @Test
+    void aRefusedAuthorizationDoesNotExchangeAnything() throws Exception {
+        mockMvc.perform(get("/api/v1/admin/oauth/spotify/callback").param("error", "access_denied"))
+                .andExpect(status().isBadRequest());
+
+        verifyNoInteractions(tokenClient);
+    }
 }
