@@ -29,6 +29,27 @@ Execução: inline, tarefa a tarefa, no branch `Developing`. Um commit por taref
 - Segredos novos no `.env` da raiz, nunca no repositório: `SPOTIFY_CLIENT_ID`, `SPOTIFY_CLIENT_SECRET`, `STRAVA_CLIENT_ID`, `STRAVA_CLIENT_SECRET`, `WAKATIME_API_KEY`.
 - Sem credenciais configuradas, **nada rebenta**: os clientes não chegam a chamar a API e os endpoints devolvem `404`, que o front-end já traduz para "por ligar".
 
+## Resultado: só o GitHub e a WakaTime ficam (2026-08-24)
+
+O plano foi executado até ao fim e as duas integrações de música e desporto **saíram**, por
+razões que só se descobrem ao ligar as contas a sério:
+
+| Fonte | Estado | Porquê |
+|---|---|---|
+| GitHub | ✅ a funcionar | Sincroniza de 6 em 6h e por webhook |
+| WakaTime | ✅ ligada | Devolve `0 secs` até o plugin do editor registar tempo. Precisou de fuso horário definido no perfil, senão a API responde `422 User is missing a timezone` |
+| Spotify | ❌ removido | `403 Active premium subscription required for the owner of the app` em **todos** os endpoints, incluindo `/me`. A Web API está fechada a contas gratuitas |
+| Strava | ❌ removido | Acesso à API exige subscrição paga |
+
+Com o Spotify saiu o fluxo de OAuth manual inteiro — ficava sem consumidor. A tabela
+`integration_oauth_token` é apagada na migração `V14`; o código está nos commits
+`b82a7bc`..`23c4b88` para o dia em que entrar um serviço com OAuth.
+
+**O que fica desta ronda, mesmo com duas fontes fora:** o endpoint de administração para
+disparar sincronizações (`POST /api/v1/admin/sync/{source}`), o `TtlCache`, e a lição de que
+uma integração só está provada quando a conta real responde — as duas falharam **depois** de
+todos os testes passarem.
+
 ## Mudança de âmbito: o Strava sai (2026-08-23)
 
 O acesso que a linha do cartão precisaria passou a exigir **subscrição paga** da API do
