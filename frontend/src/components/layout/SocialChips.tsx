@@ -17,7 +17,7 @@ function Tag({ tag }: { tag: string }) {
 function Chip({ social, minWidth }: { social: Social; minWidth?: boolean }) {
   const width = minWidth ? "min-w-[148px]" : "";
 
-  // Sem URL (Spotify, até haver perfil a apontar): fica um <span>, não um link.
+  // Sem URL: fica um <span>, não um link.
   // Um <a> sem href não é focável nem anunciado como ligação, e um href inventado dava 404.
   if (!social.url) {
     return (

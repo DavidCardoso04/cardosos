@@ -1,11 +1,4 @@
-import {
-  getCodingStats,
-  getExperience,
-  getNowPlaying,
-  getProjects,
-  getStack,
-  isUnreachable,
-} from "@/lib/api/client";
+import { getCodingStats, getExperience, getProjects, getStack, isUnreachable } from "@/lib/api/client";
 import { Hero } from "@/components/landing/Hero";
 import { AboutSection } from "@/components/landing/AboutSection";
 import { ProjectsSection } from "@/components/landing/ProjectsSection";
@@ -14,18 +7,17 @@ import { StackSection } from "@/components/landing/StackSection";
 import { CtaSection } from "@/components/landing/CtaSection";
 
 export default async function HomePage() {
-  const [projectsResult, experienceResult, stackResult, codingResult, nowPlayingResult] = await Promise.all([
+  const [projectsResult, experienceResult, stackResult, codingResult] = await Promise.all([
     getProjects({ limit: 6 }),
     getExperience(),
     getStack(),
     getCodingStats(),
-    getNowPlaying(),
   ]);
 
   return (
     <>
       <Hero />
-      <AboutSection coding={codingResult} nowPlaying={nowPlayingResult} />
+      <AboutSection coding={codingResult} />
       <ProjectsSection
         projects={projectsResult.ok ? projectsResult.data : []}
         unavailable={isUnreachable(projectsResult)}

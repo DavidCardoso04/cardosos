@@ -2,7 +2,6 @@ import type {
   ApiEnvelope,
   ApiResult,
   CodingStats,
-  NowPlaying,
   ContributionCalendar,
   ProjectDetail,
   ProjectSummary,
@@ -79,12 +78,6 @@ export async function getSystemStatus(): Promise<SystemStatus | null> {
 
 export function getGithubStats() {
   return apiFetch<ContributionCalendar>("/stats/github", 300);
-}
-
-// 60s: é o único dado verdadeiramente vivo do site (§9.2), mas vivo não é "a cada
-// pedido de cada visitante" — o back-end já tem a mesma cache do lado dele.
-export function getNowPlaying() {
-  return apiFetch<NowPlaying>("/now/spotify", 60);
 }
 
 // 15 min: a sincronizacao da WakaTime corre uma vez por dia, nao vale a pena pedir mais.

@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import type { ApiResult, CodingStats, NowPlaying, SystemStatus } from "@/lib/api/types";
+import type { ApiResult, CodingStats, SystemStatus } from "@/lib/api/types";
 import { useLocale } from "@/lib/i18n/LocaleProvider";
 import { SourceRail } from "@/components/layout/SourceRail";
 import { SourceUnavailable } from "@/components/layout/SourceUnavailable";
@@ -47,7 +47,9 @@ function Linha({
             {estado === "ligada" ? value : estado === "sem-dados" ? t.now.noData : t.now.notConnected}
           </span>
           <span className="font-mono text-[11px] text-ink-soft">
-            {estado === "ligada" ? meta : t.now.notConnectedHint}
+            {/* "integração agendada" só faz sentido em fontes por ligar. Uma fonte ligada
+                mas ainda sem valores não tem nada a acrescentar — melhor calada. */}
+            {estado === "ligada" ? meta : estado === "por-ligar" ? t.now.notConnectedHint : null}
           </span>
         </>
       )}
@@ -57,24 +59,18 @@ function Linha({
 
 /**
  * Cartão "AGORA". Até 2026-08-22 mostrava uma música e uma corrida inventadas; hoje as
- * três linhas vêm de APIs reais — e a que não estiver ligada diz que não está. O site
- * não afirma nada que não saiba (P2 do Documento de Design).
+ * duas linhas vêm de APIs reais — e a que não conseguir ler diz que não conseguiu. O
+ * site não afirma nada que não saiba (P2 do Documento de Design).
  *
- * O Strava esteve aqui e saiu a 2026-08-23: a API deles exige subscrição paga para o
- * acesso que esta linha precisaria, e uma linha permanentemente "por ligar" é ruído.
+ * Strava e Spotify estiveram aqui e saíram a 2026-08-24: ambas as APIs passaram a exigir
+ * subscrição paga, e uma linha permanentemente "por ligar" é ruído.
  *
  * Desde 2026-08-23 mostra também o GitHub, com a hora da última sincronização. É aqui
  * que vive o RF-10 (§4.1, "elemento assinatura"): o site a dizer quando se atualizou
  * sozinho. Houve uma tira separada acima do rodapé a fazer isto, e foi removida — duas
  * zonas a dizer o mesmo estado é uma a mais, e esta é a que o visitante lê.
  */
-export function NowCard({
-  coding,
-  nowPlaying,
-}: {
-  coding: ApiResult<CodingStats>;
-  nowPlaying: ApiResult<NowPlaying>;
-}) {
+export function NowCard({ coding }: { coding: ApiResult<CodingStats> }) {
   const { locale, t } = useLocale();
   const [status, setStatus] = useState<SystemStatus | null>(null);
   const [statusFalhou, setStatusFalhou] = useState(false);
@@ -102,13 +98,14 @@ export function NowCard({
       ? "ligada"
       : "sem-dados";
 
-  const codingEstado: Estado = coding.ok
-    ? "ligada"
-    : coding.reason === "unreachable"
-      ? "indisponivel"
+  // Zero segundos e a resposta honesta de uma conta sem tempo registado ainda — mostrar
+  // "0 secs" seria verdade e nao diria nada a ninguem.
+  const codingEstado: Estado = !coding.ok
+    ? estadoDe(coding)
+    : coding.data.totalSeconds > 0
+      ? "ligada"
       : "sem-dados";
 
-  const musicaEstado = estadoDe(nowPlaying);
 
   const linguagens = coding.ok
     ? coding.data.languages
@@ -158,23 +155,6 @@ export function NowCard({
           value={coding.ok ? coding.data.humanReadable : undefined}
           meta={linguagens}
         />
-        <Linha
-          label={t.now.labels.music}
-          source="spotify"
-          estado={musicaEstado}
-          value={
-            nowPlaying.ok
-              ? [nowPlaying.data.artist, nowPlaying.data.title].filter(Boolean).join(" — ")
-              : undefined
-          }
-          meta={
-            nowPlaying.ok
-              ? [nowPlaying.data.album, duracao(nowPlaying.data.progressMs, nowPlaying.data.durationMs)]
-                  .filter(Boolean)
-                  .join(" · ")
-              : undefined
-          }
-        />
       </div>
 
       <p className="mt-3.5 font-mono text-mono-data text-ink-ghost">{t.now.note}</p>
@@ -196,15 +176,4 @@ function relativo(iso: string, locale: string): string {
 function estadoDe(resultado: ApiResult<unknown>): Estado {
   if (resultado.ok) return "ligada";
   return resultado.reason === "unreachable" ? "indisponivel" : "por-ligar";
-}
-
-function duracao(progressoMs: number, totalMs: number): string | null {
-  if (!totalMs) return null;
-  return `${tempo(Math.round(progressoMs / 1000))} / ${tempo(Math.round(totalMs / 1000))}`;
-}
-
-function tempo(segundos: number): string {
-  const m = Math.floor(segundos / 60);
-  const s = segundos % 60;
-  return `${m}:${String(s).padStart(2, "0")}`;
 }

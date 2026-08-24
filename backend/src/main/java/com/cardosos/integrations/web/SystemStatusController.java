@@ -14,8 +14,8 @@ import java.util.List;
 @RestController
 public class SystemStatusController {
 
-    // O Strava saiu a 2026-08-23: a API deles exige subscricao paga para este acesso.
-    private static final List<String> KNOWN_SOURCES = List.of("GITHUB", "WAKATIME", "SPOTIFY");
+    // Strava e Spotify sairam a 2026-08-24: ambas as APIs exigem subscricao paga.
+    private static final List<String> KNOWN_SOURCES = List.of("GITHUB", "WAKATIME");
 
     // Intervalo esperado do único sync job que existe hoje (GithubSyncJob, cron de 6h em
     // SyncScheduler) — Documento de Design §5: stale = última sincronização > 2x o
