@@ -3,12 +3,17 @@
 import { useCallback, useEffect, useState } from "react";
 import type { ProjectSummary } from "@/lib/api/types";
 import { LoginForm } from "./LoginForm";
+import { MessagesPanel } from "./MessagesPanel";
+
+type Separador = "projetos" | "mensagens";
 
 export function AdminPanel() {
   const [token, setToken] = useState<string | null>(null);
   const [ready, setReady] = useState(false);
   const [projects, setProjects] = useState<ProjectSummary[]>([]);
   const [error, setError] = useState<string | null>(null);
+  const [separador, setSeparador] = useState<Separador>("projetos");
+  const [porLer, setPorLer] = useState(0);
 
   useEffect(() => {
     setToken(sessionStorage.getItem("cardosos-admin-token"));
@@ -55,7 +60,13 @@ export function AdminPanel() {
     sessionStorage.removeItem("cardosos-admin-token");
     setToken(null);
     setProjects([]);
+    setSeparador("projetos");
   }
+
+  const aba = (ativo: boolean) =>
+    `rounded-pill border px-4 py-2 font-body text-[13px] font-medium ${
+      ativo ? "border-ink bg-ink text-paper" : "border-hairline-strong bg-transparent text-ink"
+    }`;
 
   // Evita mostrar o login por um instante antes de ler o sessionStorage. O min-h
   // reserva o espaco do formulario: sem ele o conteudo aparecia do nada e empurrava
@@ -74,8 +85,17 @@ export function AdminPanel() {
 
   return (
     <div>
-      <div className="mb-6 flex items-center justify-between">
-        <p className="font-mono text-mono-data text-ink-faint">{projects.length} projetos</p>
+      <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
+        <div className="flex gap-2">
+          <button type="button" onClick={() => setSeparador("projetos")} className={aba(separador === "projetos")}>
+            Projetos <span className="font-mono text-[11px]">{projects.length}</span>
+          </button>
+          <button type="button" onClick={() => setSeparador("mensagens")} className={aba(separador === "mensagens")}>
+            Mensagens{" "}
+            {/* Só mostra número quando há por ler: um "0" permanente é ruído. */}
+            {porLer > 0 && <span className="font-mono text-[11px]">{porLer}</span>}
+          </button>
+        </div>
         <button
           type="button"
           onClick={logout}
@@ -87,7 +107,9 @@ export function AdminPanel() {
 
       {error && <p role="alert" className="mb-4 font-body text-[14px] text-fault">{error}</p>}
 
-      <ul className="flex flex-col">
+      {separador === "mensagens" && <MessagesPanel token={token} onUnreadChange={setPorLer} />}
+
+      <ul className={`flex flex-col ${separador === "projetos" ? "" : "hidden"}`}>
         {projects.map((project) => (
           <li
             key={project.slug}
@@ -114,7 +136,7 @@ export function AdminPanel() {
           </li>
         ))}
       </ul>
-      <div className="border-t border-hairline" />
+      {separador === "projetos" && <div className="border-t border-hairline" />}
     </div>
   );
 }

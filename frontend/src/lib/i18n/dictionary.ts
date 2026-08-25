@@ -86,8 +86,10 @@ export const DICTIONARY = {
     },
     cta: {
       label: "CONTACTO",
-      title: "Tens um sistema que precisa de quem o mantenha?",
+      title: "Queres falar comigo?",
+      lead: "Escreve aqui — a mensagem chega-me sem saíres desta página.",
       button: "Falar comigo",
+      secondary: "ou vê o meu perfil no LinkedIn",
       handle: "linkedin.com/in/david-cardoso04",
     },
     chat: {
@@ -125,6 +127,9 @@ export const DICTIONARY = {
       ok: "Mensagem enviada. Obrigado — respondo assim que puder.",
       error: "Não foi possível enviar. Tenta outra vez, ou fala comigo pelo LinkedIn.",
       tooMany: "Já enviaste várias mensagens. Espera um pouco antes de tentar de novo.",
+      // O site guarda as mensagens para o David poder responder e voltar a lê-las.
+      // Se guarda, diz — é a mesma regra de não afirmar o que não é.
+      stored: "A mensagem fica guardada para eu poder responder.",
     },
     footer: {
       sitemap: [
@@ -217,8 +222,10 @@ export const DICTIONARY = {
     },
     cta: {
       label: "CONTACT",
-      title: "Got a system that needs someone to keep it alive?",
+      title: "Want to talk?",
+      lead: "Write here — the message reaches me without leaving this page.",
       button: "Talk to me",
+      secondary: "or take a look at my LinkedIn profile",
       handle: "linkedin.com/in/david-cardoso04",
     },
     chat: {
@@ -256,6 +263,7 @@ export const DICTIONARY = {
       ok: "Message sent. Thanks — I'll reply as soon as I can.",
       error: "Could not send. Try again, or reach me on LinkedIn.",
       tooMany: "You've sent several messages already. Please wait a bit before trying again.",
+      stored: "Your message is stored so I can get back to you.",
     },
     footer: {
       sitemap: [

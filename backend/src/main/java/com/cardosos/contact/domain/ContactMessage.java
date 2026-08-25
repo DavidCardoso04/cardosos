@@ -39,6 +39,9 @@ public class ContactMessage {
     @Column(name = "notified_at")
     private Instant notifiedAt;
 
+    @Column(name = "read_at")
+    private Instant readAt;
+
     protected ContactMessage() {
         // JPA
     }
@@ -59,6 +62,13 @@ public class ContactMessage {
         this.notifiedAt = Instant.now();
     }
 
+    /** Marcar como lida no painel. Idempotente: reler nao muda a data da primeira vez. */
+    public void markRead() {
+        if (readAt == null) {
+            this.readAt = Instant.now();
+        }
+    }
+
     public UUID getId() { return id; }
     public String getName() { return name; }
     public String getEmail() { return email; }
@@ -66,4 +76,5 @@ public class ContactMessage {
     public String getMessage() { return message; }
     public Instant getSubmittedAt() { return submittedAt; }
     public Instant getNotifiedAt() { return notifiedAt; }
+    public Instant getReadAt() { return readAt; }
 }

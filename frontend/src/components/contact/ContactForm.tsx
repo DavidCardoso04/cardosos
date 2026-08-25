@@ -5,9 +5,21 @@ import { useLocale } from "@/lib/i18n/LocaleProvider";
 
 type State = "idle" | "sending" | "ok" | "error" | "tooMany";
 
-export function ContactForm() {
+/**
+ * O mesmo formulário serve a página /contacto e a secção final da capa. `tone="dark"`
+ * troca as cores para o fundo escuro; `compact` esconde o assunto, que na capa só
+ * acrescentava um campo entre a pessoa e o botão.
+ */
+export function ContactForm({
+  tone = "light",
+  compact = false,
+}: {
+  tone?: "light" | "dark";
+  compact?: boolean;
+} = {}) {
   const { t } = useLocale();
   const [state, setState] = useState<State>("idle");
+  const escuro = tone === "dark";
 
   async function onSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -36,12 +48,13 @@ export function ContactForm() {
     }
   }
 
-  const field =
-    "w-full rounded-[9px] border border-hairline-strong bg-surface px-3 py-2.5 font-body text-[14px] text-ink outline-none focus-visible:border-accent";
-  const label = "mb-1.5 block font-mono text-mono-label uppercase text-ink-faint";
+  const field = escuro
+    ? "w-full rounded-[9px] border border-hairline-dark bg-white/[0.06] px-3 py-2.5 font-body text-[14px] text-paper outline-none placeholder:text-paper-faint focus-visible:border-paper"
+    : "w-full rounded-[9px] border border-hairline-strong bg-surface px-3 py-2.5 font-body text-[14px] text-ink outline-none focus-visible:border-accent";
+  const label = `mb-1.5 block font-mono text-mono-label uppercase ${escuro ? "text-paper-faint" : "text-ink-faint"}`;
 
   return (
-    <form onSubmit={onSubmit} className="max-w-[560px]">
+    <form onSubmit={onSubmit} className={`max-w-[560px] ${escuro ? "mx-auto text-left" : ""}`}>
       <div className="mb-4">
         <label className={label} htmlFor="name">{t.contact.name}</label>
         <input id="name" name="name" required maxLength={120} className={field} />
@@ -52,14 +65,16 @@ export function ContactForm() {
         <input id="email" name="email" type="email" required maxLength={255} className={field} />
       </div>
 
-      <div className="mb-4">
-        <label className={label} htmlFor="subject">{t.contact.subject}</label>
-        <input id="subject" name="subject" maxLength={200} className={field} />
-      </div>
+      {!compact && (
+        <div className="mb-4">
+          <label className={label} htmlFor="subject">{t.contact.subject}</label>
+          <input id="subject" name="subject" maxLength={200} className={field} />
+        </div>
+      )}
 
       <div className="mb-5">
         <label className={label} htmlFor="message">{t.contact.message}</label>
-        <textarea id="message" name="message" required maxLength={5000} rows={6} className={field} />
+        <textarea id="message" name="message" required maxLength={5000} rows={compact ? 4 : 6} className={field} />
       </div>
 
       {/* Honeypot: fora do ecrã para humanos, visível para bots que leem o HTML.
@@ -74,15 +89,22 @@ export function ContactForm() {
       <button
         type="submit"
         disabled={state === "sending"}
-        className="rounded-pill bg-ink px-[26px] py-3.5 font-body text-[14px] font-medium text-paper hover:bg-accent disabled:opacity-50"
+        className={`rounded-pill px-[26px] py-3.5 font-body text-[14px] font-medium disabled:opacity-50 ${
+          escuro ? "bg-paper text-ink hover:bg-accent hover:text-paper" : "bg-ink text-paper hover:bg-accent"
+        }`}
       >
         {state === "sending" ? t.contact.sending : t.contact.send}
       </button>
 
       <p role="status" aria-live="polite" className="mt-4 font-body text-[14px]">
-        {state === "ok" && <span className="text-live">{t.contact.ok}</span>}
+        {state === "ok" && <span className={escuro ? "text-paper" : "text-live"}>{t.contact.ok}</span>}
         {state === "error" && <span className="text-fault">{t.contact.error}</span>}
         {state === "tooMany" && <span className="text-stale">{t.contact.tooMany}</span>}
+      </p>
+
+      {/* Se o site guarda a mensagem, di-lo — a mesma regra de não afirmar o que não é. */}
+      <p className={`mt-2 font-mono text-mono-data ${escuro ? "text-paper-faint" : "text-ink-faint"}`}>
+        {t.contact.stored}
       </p>
     </form>
   );
