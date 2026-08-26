@@ -7,7 +7,7 @@ fechadas.
 
 As cinco primeiras foram tomadas no desenho, antes de haver código, e estão no
 `CardosOS-Documento-Tecnico.md` §5; aqui aparecem uma por ficheiro, sem alterações. As
-três últimas foram tomadas a construir, e até agora só existiam em mensagens de commit.
+quatro últimas foram tomadas a construir, e até agora só existiam em mensagens de commit.
 
 | # | Decisão | Quando | Estado |
 |---|---|---|---|
@@ -19,6 +19,7 @@ três últimas foram tomadas a construir, e até agora só existiam em mensagens
 | [ADR-006](ADR-006-degradacao-honesta.md) | Degradação honesta em vez de estado vazio | Semana 6 | Aceite |
 | [ADR-007](ADR-007-watchtower-sem-ssh.md) | Watchtower em vez de deploy por SSH | Semana 7 | Aceite |
 | [ADR-008](ADR-008-rate-limit-na-base-de-dados.md) | Rate limiting na base de dados, sem Redis | Semana 7 | Aceite |
+| [ADR-009](ADR-009-eventos-pertencem-a-quem-tem-os-dados.md) | Um evento pertence ao módulo que tem os dados | 2026-08-25 | Aceite |
 
 ## O fio condutor
 

@@ -1,6 +1,6 @@
 # CardosOS — Apagar, fazer e corrigir
 
-Estado em **2026-08-23**, fim da Semana 8 (tag `v0.8.0`). **As oito semanas estão feitas.** O que falta para publicar está na Parte 4.
+Estado em **2026-08-25**. **As oito semanas estão feitas** (tag `v0.8.0`); o que veio depois está em `Developing`. Mapa geral em `docs/ESTADO.md`. O que falta para publicar está na Parte 4.
 
 Levantamento feito com ferramentas sobre o código, não de memória. Cada entrada diz o que foi verificado e como.
 
@@ -235,6 +235,32 @@ controlador e o incremento é desfeito. É o comportamento certo: o limite conta
 aceites.
 
 ---
+
+## 3.5 `notified_at` nunca era preenchido — ✅ CORRIGIDO a 2026-08-25
+
+A coluna existia desde a Semana 4 e ninguém chamava o `markNotified()`. O log dizia
+*"Email de contacto enviado"* e a base de dados dizia que não tinha saído. Passou duas
+semanas despercebido porque nada lia a coluna.
+
+**Como apareceu:** o separador "Mensagens" do painel (2026-08-25) começou a mostrar
+"email por enviar" em mensagens cujo email tinha saído. A interface desmentiu o log.
+
+**Correção:** `ContactNotifiedEvent` publicado pelo `notification` e consumido pelo
+`contact`. O evento vive no módulo `contact` — pô-lo no `notification` criava um ciclo que
+o `ModularityTests` apanhou de imediato. Ver [ADR-009](adr/ADR-009-eventos-pertencem-a-quem-tem-os-dados.md).
+
+**Nota:** as mensagens antigas continuam sem `notified_at`. Ninguém registou, na altura,
+que o email tinha saído — e inventar a data agora seria pior do que deixá-la vazia.
+
+## 3.6 Oito mensagens de teste na base de dados
+**Gravidade: baixa, mas visível no painel.**
+
+Sobraram das Semanas 4 e 6 (`@exemplo.pt`). Aparecem no separador "Mensagens" como se
+fossem reais. Apagar antes de publicar:
+
+```sql
+DELETE FROM contact_message WHERE email LIKE '%@exemplo.pt';
+```
 
 # PARTE 4 — ANTES DE PUBLICAR
 
