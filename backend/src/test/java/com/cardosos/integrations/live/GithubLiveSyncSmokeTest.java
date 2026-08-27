@@ -14,7 +14,10 @@ import org.testcontainers.containers.PostgreSQLContainer;
 import org.testcontainers.junit.jupiter.Container;
 import org.testcontainers.junit.jupiter.Testcontainers;
 
+import java.time.Duration;
+
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.awaitility.Awaitility.await;
 
 @Testcontainers
 @SpringBootTest
@@ -41,6 +44,10 @@ class GithubLiveSyncSmokeTest {
 
         assertThat(syncLogRepository.findFirstBySourceAndStatusOrderByStartedAtDesc("GITHUB", "SUCCESS"))
                 .isPresent();
-        assertThat(projectRepository.findAll()).isNotEmpty();
+
+        // A projecao dos projetos vem de eventos assincronos: afirmar aqui sem esperar
+        // testava a velocidade da maquina, nao a sincronizacao.
+        await().atMost(Duration.ofSeconds(20))
+                .untilAsserted(() -> assertThat(projectRepository.findAll()).isNotEmpty());
     }
 }

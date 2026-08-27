@@ -2,6 +2,7 @@ package com.cardosos.integrations.sync;
 
 import com.cardosos.integrations.domain.IntegrationSnapshot;
 import com.cardosos.integrations.domain.IntegrationSnapshotRepository;
+import com.cardosos.integrations.events.RepoSyncCompletedEvent;
 import com.cardosos.integrations.events.RepoSyncedEvent;
 import com.cardosos.integrations.github.GithubClient;
 import com.cardosos.integrations.github.GithubGraphQlClient;
@@ -15,6 +16,7 @@ import java.time.Instant;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.stream.Collectors;
 
 @Component
 class GithubSyncJob implements SyncJob {
@@ -58,6 +60,14 @@ class GithubSyncJob implements SyncJob {
                     repo.id(), slugify(repo.name()), repo.name(), repo.description(),
                     repo.homepage(), repo.htmlUrl(), repo.language(), repo.stars(), repo.forks(),
                     repo.pushedAt(), syncedAt, languages, readme, topics));
+        }
+
+        // Reconciliacao: quem nao vier nesta lista deixou de existir na origem. So se
+        // publica com repositorios — uma resposta vazia da API e um dia mau, nao um
+        // portfolio vazio, e nao pode apagar o site.
+        if (!repos.isEmpty()) {
+            events.publishEvent(new RepoSyncCompletedEvent(
+                    repos.stream().map(GithubRepoDto::id).collect(Collectors.toSet()), syncedAt));
         }
 
         storeSnapshot("CONTRIBUTIONS", graphQlClient.fetchContributionCalendar());

@@ -1,5 +1,6 @@
 package com.cardosos.portfolio.internal;
 
+import com.cardosos.integrations.events.RepoSyncCompletedEvent;
 import com.cardosos.integrations.events.RepoSyncedEvent;
 import com.cardosos.portfolio.domain.Project;
 import com.cardosos.portfolio.domain.ProjectRepository;
@@ -15,6 +16,7 @@ import org.testcontainers.junit.jupiter.Testcontainers;
 import java.time.Instant;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
@@ -57,5 +59,36 @@ class ProjectProjectionUpdaterTest {
                     assertThat(updated).isPresent();
                     assertThat(updated.get().isFeatured()).isTrue();
                 });
+    }
+
+    /**
+     * Um repositorio apagado no GitHub deixa de vir na listagem. Sem esta reconciliacao o
+     * projeto ficava na base de dados para sempre — foi o que aconteceu ao
+     * "biblioteca-online" a 2026-08-27.
+     */
+    @Test
+    void removesProjectsMissingFromTheSync(Scenario scenario) {
+        projectRepository.save(new Project(700L, "ainda-existe"));
+        projectRepository.save(new Project(701L, "apagado-no-github"));
+
+        scenario.publish(new RepoSyncCompletedEvent(Set.of(700L), Instant.now()))
+                .andWaitForStateChange(() -> projectRepository.findByGithubId(701L).isEmpty() ? "removido" : null)
+                .andVerify(estado -> {
+                    assertThat(estado).isEqualTo("removido");
+                    assertThat(projectRepository.findByGithubId(700L)).isPresent();
+                });
+    }
+
+    /**
+     * Uma resposta vazia da API nao pode esvaziar o site. O evento so e publicado com
+     * repositorios; este teste prova que, mesmo se chegasse vazio, nada se apaga.
+     */
+    @Test
+    void keepsEverythingWhenTheSyncFoundNothing(Scenario scenario) {
+        projectRepository.save(new Project(702L, "sobrevive-a-api-vazia"));
+
+        scenario.publish(new RepoSyncCompletedEvent(Set.of(), Instant.now()))
+                .andWaitForStateChange(() -> "processado")
+                .andVerify(estado -> assertThat(projectRepository.findByGithubId(702L)).isPresent());
     }
 }
