@@ -16,6 +16,7 @@ export function StructuredData({ locale }: { locale: string }) {
     jobTitle:
       locale === "en" ? "Application Support & Development" : "Suporte e Desenvolvimento Aplicacional",
     url: `${SITE_URL}/${locale}`,
+    image: `${SITE_URL}/david-cardoso.jpg`,
     sameAs: [LINKEDIN_URL, GITHUB_URL].filter(Boolean),
     knowsAbout: ["Java", "Spring Boot", "TypeScript", "Next.js", "PostgreSQL"],
   };

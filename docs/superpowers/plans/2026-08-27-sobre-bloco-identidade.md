@@ -19,9 +19,9 @@ componentes recebem tudo por props, como já acontece com a stack.
 
 ## Progresso
 
-- [ ] Tarefa 1 — recorte da fotografia
-- [ ] Tarefa 2 — chaves i18n e `QuickFacts`
-- [ ] Tarefa 3 — `Portrait` e montagem na página
+- [x] Tarefa 1 — recorte da fotografia · `e2612ba`
+- [x] Tarefa 2 — chaves i18n e `QuickFacts` · `4b81fc9`
+- [x] Tarefa 3 — `Portrait` e montagem na página · `88e9584`
 - [ ] Tarefa 4 — retrato no JSON-LD e verificação final
 
 ## Restrições globais

@@ -138,6 +138,22 @@ removida a pedido do David — duas zonas a dizer o mesmo estado é uma a mais, 
 visitante procura o que está vivo. Sem resposta da API a linha mostra fonte indisponível, em vez de
 afirmar um estado que ninguém conseguiu confirmar.
 
+### Fotografia da `/sobre` — ✅ FEITA a 2026-08-27
+
+O §6.4 do Documento de Design pedia fotografia nesta página desde o princípio, e nunca
+tinha sido feita nem registada como dívida. A página passou a ter um bloco de identidade:
+retrato recortado a 4:5 (`frontend/public/david-cardoso.jpg`) e uma ficha de factos com
+base, disponibilidade e línguas em conteúdo editorial, mais "agora" e "formação" derivados
+das entradas `current` da tabela `portfolio_experience`.
+
+**Fica de fora, por decisão do David nessa data:** a `Timeline` completa que o mesmo §6.4
+previa — o percurso já tem página própria em `/experiencia`, e repeti-lo aqui era o defeito
+que este trabalho veio corrigir. O email também não aparece na página, em nenhuma forma:
+em texto simples é recolhido por robôs de spam.
+
+Especificação e plano: `docs/superpowers/specs/2026-08-27-sobre-bloco-identidade-design.md`
+e `docs/superpowers/plans/2026-08-27-sobre-bloco-identidade.md`.
+
 ## 2.2 Requisitos parcialmente cumpridos
 
 ### RF-02 — falta ordenar
