@@ -298,6 +298,9 @@ export function Portrait() {
         alt={t.about.facts.alt}
         sizes="(min-width: 900px) 360px, 100vw"
         placeholder="blur"
+        // Está acima da dobra e é o maior elemento da página — em `lazy` o retrato só
+        // começava a carregar depois de o browser o descobrir no corpo.
+        loading="eager"
         className="w-full rounded-card border border-hairline object-cover"
       />
       <figcaption className="mt-3 font-mono text-mono-label uppercase tracking-[0.13em] text-ink-faint">
@@ -424,6 +427,15 @@ servir o que leu antes e a verificação não prova nada.
 ```bash
 docker compose stop backend
 rm -rf frontend/.next/dev/cache
+```
+
+**Apagar a pasta não chega com o servidor de desenvolvimento já a correr** — apurado a
+2026-08-27: o processo mantém a cache em memória e continua a servir as linhas antigas. Ou
+se reinicia o `npm run dev`, ou se força a invalidação pela rota que o projeto já tem:
+
+```bash
+SEC=$(grep '^REVALIDATE_SECRET=' frontend/.env.local | cut -d= -f2-)
+curl -s -X POST -H "x-revalidate-secret: $SEC" http://localhost:3000/api/revalidate
 ```
 
 Recarregar `http://localhost:3000/pt/sobre`. Esperado: o retrato e as três linhas editoriais
