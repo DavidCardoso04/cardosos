@@ -268,6 +268,36 @@ o `ModularityTests` apanhou de imediato. Ver [ADR-009](adr/ADR-009-eventos-perte
 **Nota:** as mensagens antigas continuam sem `notified_at`. Ninguém registou, na altura,
 que o email tinha saído — e inventar a data agora seria pior do que deixá-la vazia.
 
+## 3.7 Repositorio apagado no GitHub ficava no site — ✅ CORRIGIDO a 2026-08-27
+
+**Gravidade: alta** — o site afirmava um projeto que ja nao existia.
+
+O `GithubSyncJob` publicava um `RepoSyncedEvent` por repositorio devolvido pela API e mais
+nada. Nada comparava a base de dados com a listagem, portanto era so insercao e
+atualizacao: um repositorio apagado, arquivado ou passado a privado ficava no site para
+sempre.
+
+**Como apareceu:** o David apagou o `Biblioteca-Online` do GitHub e o projeto continuou na
+capa e em `/projetos`. O registo de sincronizacoes ja mostrava a diferenca — `items_synced`
+passou de 4 para 3 a 2026-08-27 — mas a base de dados manteve as quatro linhas.
+
+**Correcao:** `RepoSyncCompletedEvent` com os identificadores vistos na passagem; o modulo
+`portfolio` apaga os projetos que nao estejam nesse conjunto. A comparacao e por conjunto e
+nao por data da ultima sincronizacao, porque os eventos por repositorio sao assincronos e
+podem chegar depois deste. Com uma listagem vazia nao se reconcilia nada — uma resposta
+vazia da API e um dia mau, nao um portfolio vazio.
+
+**Escolha registada:** apagar a linha em vez de a marcar como removida. Decisao do David a
+2026-08-27, com o custo assumido: os campos editoriais (destaque, ordem, descricoes
+proprias) vao com a linha e nao voltam se o repositorio reaparecer.
+
+**Verificado no sistema a correr:** sincronizacao forcada com o container reconstruido, log
+`Projeto biblioteca-online deixou de existir no GitHub — apagado`, base de dados com tres
+linhas, `/api/v1/projects` com tres projetos e o `/pt/projetos` sem o Biblioteca-Online.
+
+**Efeito lateral encontrado:** o `GithubLiveSyncSmokeTest` afirmava sobre a projecao
+assincrona sem esperar por ela e passava por temporizacao. Passou a usar Awaitility.
+
 ## 3.6 Oito mensagens de teste na base de dados
 **Gravidade: baixa, mas visível no painel.**
 
