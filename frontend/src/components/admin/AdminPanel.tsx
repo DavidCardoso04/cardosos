@@ -1,16 +1,18 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import type { ProjectSummary } from "@/lib/api/types";
+import type { ProjectAdmin } from "@/lib/api/types";
 import { LoginForm } from "./LoginForm";
 import { MessagesPanel } from "./MessagesPanel";
+import { ProjectForm } from "./ProjectForm";
 
 type Separador = "projetos" | "mensagens";
 
 export function AdminPanel() {
   const [token, setToken] = useState<string | null>(null);
   const [ready, setReady] = useState(false);
-  const [projects, setProjects] = useState<ProjectSummary[]>([]);
+  const [projects, setProjects] = useState<ProjectAdmin[]>([]);
+  const [aberto, setAberto] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [separador, setSeparador] = useState<Separador>("projetos");
   const [porLer, setPorLer] = useState(0);
@@ -42,24 +44,37 @@ export function AdminPanel() {
     if (token) load(token);
   }, [token, load]);
 
-  async function toggleFeatured(project: ProjectSummary) {
+  // RF-02: a ordem existia no back-end e no endpoint, e nunca teve controlo nenhum.
+  async function mover(project: ProjectAdmin, delta: number) {
     if (!token) return;
+    const atual = project.sortOrder ?? 0;
     const res = await fetch(`/api/proxy/admin/projects/${project.slug}`, {
       method: "PATCH",
       headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
-      body: JSON.stringify({ featured: !project.featured }),
+      body: JSON.stringify({ sortOrder: atual + delta }),
     });
     if (!res.ok) {
-      setError("Não foi possível guardar a alteração.");
+      setError("Não foi possível guardar a ordem.");
       return;
     }
     load(token);
+  }
+
+  async function sincronizar() {
+    if (!token) return;
+    const res = await fetch("/api/proxy/admin/sync/github", {
+      method: "POST",
+      headers: { Authorization: `Bearer ${token}` },
+    });
+    setError(res.ok ? null : "Não foi possível pedir a sincronização.");
+    if (res.ok) load(token);
   }
 
   function logout() {
     sessionStorage.removeItem("cardosos-admin-token");
     setToken(null);
     setProjects([]);
+    setAberto(null);
     setSeparador("projetos");
   }
 
@@ -96,13 +111,22 @@ export function AdminPanel() {
             {porLer > 0 && <span className="font-mono text-[11px]">{porLer}</span>}
           </button>
         </div>
-        <button
-          type="button"
-          onClick={logout}
-          className="rounded-pill border border-hairline-strong px-4 py-2 font-body text-[13px] font-medium text-ink hover:border-ink"
-        >
-          Sair
-        </button>
+        <div className="flex gap-2">
+          <button
+            type="button"
+            onClick={sincronizar}
+            className="rounded-pill border border-hairline-strong px-4 py-2 font-body text-[13px] font-medium text-ink hover:border-ink"
+          >
+            Sincronizar agora
+          </button>
+          <button
+            type="button"
+            onClick={logout}
+            className="rounded-pill border border-hairline-strong px-4 py-2 font-body text-[13px] font-medium text-ink hover:border-ink"
+          >
+            Sair
+          </button>
+        </div>
       </div>
 
       {error && <p role="alert" className="mb-4 font-body text-[14px] text-fault">{error}</p>}
@@ -111,28 +135,48 @@ export function AdminPanel() {
 
       <ul className={`flex flex-col ${separador === "projetos" ? "" : "hidden"}`}>
         {projects.map((project) => (
-          <li
-            key={project.slug}
-            className="flex flex-wrap items-center justify-between gap-4 border-t border-hairline py-4"
-          >
-            <div>
-              <p className="font-display text-[17px] font-semibold">{project.name}</p>
-              <p className="font-mono text-mono-data text-ink-faint">
-                ★ {project.stars} · {project.primaryLanguage ?? "—"}
-              </p>
+          <li key={project.slug} className="border-t border-hairline py-4">
+            <div className="flex flex-wrap items-center justify-between gap-4">
+              <div>
+                <p className="font-display text-[17px] font-semibold">{project.name}</p>
+                <p className="font-mono text-mono-data text-ink-faint">
+                  ★ {project.stars} · {project.primaryLanguage ?? "—"}
+                  {project.status ? ` · ${project.status}` : " · sem estado"}
+                  {project.hidden && " · privado"}
+                  {project.featured && " · destacado"}
+                </p>
+              </div>
+              <div className="flex gap-2">
+                <button
+                  type="button"
+                  onClick={() => mover(project, -1)}
+                  aria-label={`Subir ${project.name}`}
+                  className="rounded-pill border border-hairline-strong px-3 py-2 font-body text-[13px]"
+                >
+                  ↑
+                </button>
+                <button
+                  type="button"
+                  onClick={() => mover(project, 1)}
+                  aria-label={`Descer ${project.name}`}
+                  className="rounded-pill border border-hairline-strong px-3 py-2 font-body text-[13px]"
+                >
+                  ↓
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setAberto(aberto === project.slug ? null : project.slug)}
+                  aria-expanded={aberto === project.slug}
+                  className="rounded-pill border border-hairline-strong px-4 py-2 font-body text-[13px] font-medium"
+                >
+                  {aberto === project.slug ? "Fechar" : "Editar"}
+                </button>
+              </div>
             </div>
-            <button
-              type="button"
-              onClick={() => toggleFeatured(project)}
-              aria-pressed={project.featured}
-              className={`rounded-pill border px-4 py-2 font-body text-[13px] font-medium ${
-                project.featured
-                  ? "border-ink bg-ink text-paper"
-                  : "border-hairline-strong bg-transparent text-ink"
-              }`}
-            >
-              {project.featured ? "Destacado" : "Destacar"}
-            </button>
+
+            {aberto === project.slug && (
+              <ProjectForm project={project} token={token} onSaved={() => load(token)} />
+            )}
           </li>
         ))}
       </ul>

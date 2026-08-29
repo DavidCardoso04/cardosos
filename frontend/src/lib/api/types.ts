@@ -19,6 +19,25 @@ export type CodingStats = {
   languages: LanguageShare[];
 };
 
+export type ProjectStatus = "DONE" | "IN_PROGRESS" | "STARTING" | "PENDING";
+
+/** O que o painel vê: tudo o que pode editar, mais o que precisa para se orientar. */
+export type ProjectAdmin = {
+  slug: string;
+  name: string;
+  primaryLanguage: string | null;
+  stars: number;
+  pushedAt: string | null;
+  featured: boolean;
+  hidden: boolean;
+  sortOrder: number | null;
+  status: ProjectStatus | null;
+  descriptionPt: string | null;
+  descriptionEn: string | null;
+  codeFile: string | null;
+  codeSnippet: string | null;
+};
+
 export type ProjectSummary = {
   slug: string;
   name: string;
@@ -31,6 +50,9 @@ export type ProjectSummary = {
   homepageUrl: string | null;
   pushedAt: string | null;
   featured: boolean;
+  status: ProjectStatus | null;
+  codeFile: string | null;
+  codeSnippet: string | null;
 };
 
 export type ProjectDetail = {
@@ -46,6 +68,9 @@ export type ProjectDetail = {
   pushedAt: string | null;
   readmeMarkdown: string | null;
   topics: string[];
+  status: ProjectStatus | null;
+  codeFile: string | null;
+  codeSnippet: string | null;
 };
 
 export type SourceStatus = {
