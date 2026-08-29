@@ -18,11 +18,17 @@ Next revalida as páginas afetadas no mesmo pedido.
 
 ## Progresso
 
-- [ ] Tarefa 1 — migração `V16` e campos editoriais no domínio
-- [ ] Tarefa 2 — API de administração
-- [ ] Tarefa 3 — API pública com estado, código e idioma
-- [ ] Tarefa 4 — formulário no painel, com revalidação ao guardar
-- [ ] Tarefa 5 — site público e remoção do ficheiro estático
+- [x] Tarefa 1 — migração `V16` e campos editoriais no domínio · `9f38f8e`
+- [x] Tarefa 2 — API de administração · `8c5119d`
+- [x] Tarefa 3 — API pública com estado, código e idioma · `a371fe9`
+- [x] Tarefa 4 — formulário no painel, com revalidação ao guardar · `b29a523`
+- [x] Tarefa 5 — site público e remoção do ficheiro estático · `f45b025`
+
+**Corrigido durante a execução:** a Tarefa 1 não podia parar no domínio. Mudar a assinatura
+do `applyEditorial` parte a compilação do `main` e do `test` de imediato, portanto a mesma
+tarefa teve de adaptar o `AdminPortfolioController` (ao mínimo, com `null` nos campos novos)
+e a chamada no `SyncIdempotencyTest`. Correr só uma classe de teste não contorna isto: o
+Maven compila tudo primeiro.
 
 ## Restrições globais
 
