@@ -4,24 +4,49 @@ import com.cardosos.portfolio.domain.Experience;
 
 import java.time.LocalDate;
 import java.time.temporal.ChronoUnit;
+import java.util.List;
+import java.util.UUID;
 
 public record ExperienceDto(
+        UUID id,
         String kind,
         String organization,
+        String organizationUrl,
         String role,
         String location,
         LocalDate startDate,
         LocalDate endDate,
         String description,
+        List<String> technologies,
+        String credentialId,
+        String credentialUrl,
+        LocalDate expiresAt,
         boolean current,
         boolean professional,
         int durationMonths) {
 
-    public static ExperienceDto from(Experience e) {
+    public static ExperienceDto from(Experience e, String locale) {
         return new ExperienceDto(
-                e.getKind().name(), e.getOrganization(), e.getRole(), e.getLocation(),
-                e.getStartDate(), e.getEndDate(), e.getDescriptionPt(),
+                e.getId(), e.getKind().name(), e.getOrganization(), e.getOrganizationUrl(),
+                e.getRole(), e.getLocation(), e.getStartDate(), e.getEndDate(),
+                descriptionFor(e, locale), tecnologias(e), e.getCredentialId(),
+                e.getCredentialUrl(), e.getExpiresAt(),
                 e.isCurrent(), e.isProfessional(), months(e));
+    }
+
+    /** Idioma pedido, depois portugues. Nunca cadeia vazia. */
+    static String descriptionFor(Experience e, String locale) {
+        if ("en".equalsIgnoreCase(locale) && e.getDescriptionEn() != null && !e.getDescriptionEn().isBlank()) {
+            return e.getDescriptionEn();
+        }
+        return e.getDescriptionPt();
+    }
+
+    private static List<String> tecnologias(Experience e) {
+        if (e.getTechnologies() == null || e.getTechnologies().isBlank()) {
+            return List.of();
+        }
+        return List.of(e.getTechnologies().split(",")).stream().map(String::trim).filter(s -> !s.isEmpty()).toList();
     }
 
     /**
