@@ -19,7 +19,7 @@ public record ExperienceDto(
 
     public static ExperienceDto from(Experience e) {
         return new ExperienceDto(
-                e.getKind(), e.getOrganization(), e.getRole(), e.getLocation(),
+                e.getKind().name(), e.getOrganization(), e.getRole(), e.getLocation(),
                 e.getStartDate(), e.getEndDate(), e.getDescriptionPt(),
                 e.isCurrent(), e.isProfessional(), months(e));
     }
