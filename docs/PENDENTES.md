@@ -71,6 +71,19 @@ Ambos ligados a requisitos por cumprir (RF-03 e RF-10). Mesma advertência da 1.
 
 O `markNotified()` só ganha sentido quando houver retentativas de notificação — **Semana 6**. Manter, mas saber que está inerte.
 
+## 1.4b Texto do site fora do código — ✅ RESOLVIDO a 2026-08-28
+
+O cargo, a linha do hero, a biografia, a base, a disponibilidade, as línguas e as legendas
+da fotografia viviam no `dictionary.ts`: mudar a disponibilidade exigia commit, build e
+deploy. Passaram para `portfolio_profile` (migração `V17`), com par PT/EN, servidos por
+`GET /api/v1/profile?locale=`. No dicionário ficaram os rótulos, que são interface.
+
+A stack, que estava na base de dados e só se editava por migração escrita à mão, ganhou
+CRUD em `/api/v1/admin/stack`, com a categoria validada contra as cinco que o site traduz.
+
+**Fora de âmbito, por decisão:** "trabalho atual" e "formação atual" continuam a vir da
+tabela de experiência — duplicá-las no perfil criava duas verdades na mesma página.
+
 ## 1.5 Chave de tradução sem uso
 
 `t.nav.colophon` ("Este site" / "This site") está definido nos dois idiomas mas nunca é renderizado. Vinha do mockup, que tinha um link "Este site ↗" no nav.

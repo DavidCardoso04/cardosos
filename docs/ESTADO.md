@@ -15,7 +15,7 @@ Depois disso houve trabalho adicional, ainda só em `Developing`.
 | WakaTime | Ligada. Devolve `0 secs` até o plugin do editor registar tempo |
 | Chatbot (DeepSeek) | Responde a partir da base de dados, recusa inventar. 200/dia, 20/hora por IP |
 | Contactos | Formulário na capa e em `/contacto` → base de dados + email (Resend) |
-| Painel `/admin` | Projetos: estado, privado/público, destaque, ordem, descrições PT/EN e excerto de código, com revalidação imediata do site. Mensagens: ler, marcar lidas, responder |
+| Painel `/admin` | Quatro separadores. **Projetos**: estado, privado/público, destaque, ordem, descrições PT/EN, excerto de código. **Perfil**: cargo, linha do hero, biografia, base, disponibilidade, línguas, legendas da foto e links, em PT e EN. **Stack**: criar, editar, esconder, ordenar, apagar. **Mensagens**: ler, marcar lidas, responder. Guardar revalida o site no mesmo pedido |
 | Página `/sobre` | Retrato e ficha de factos; "agora" e "formação" lidos da base de dados |
 | i18n | `/pt` e `/en` com URL próprio, `hreflang`, canónico, sitemap |
 | SEO | `sitemap.xml`, `robots.txt`, imagem OG gerada, JSON-LD `Person` |
@@ -23,7 +23,7 @@ Depois disso houve trabalho adicional, ainda só em `Developing`.
 | CI/CD | GitHub Actions: testes em cada push, imagens no GHCR a partir de `main` |
 | Documentação | Nove ADRs em `docs/adr/`, README com diagramas Mermaid |
 
-**Testes:** 95 no back-end (2 ignorados — os smoke tests que precisam de chaves reais).
+**Testes:** 118 no back-end (1 ignorado — o smoke test da WakaTime, que precisa de chave real).
 Lighthouse ≥ 90 nas quatro categorias, Acessibilidade 100, nas seis páginas e nas duas
 línguas.
 

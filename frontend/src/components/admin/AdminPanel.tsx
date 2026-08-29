@@ -5,8 +5,10 @@ import type { ProjectAdmin } from "@/lib/api/types";
 import { LoginForm } from "./LoginForm";
 import { MessagesPanel } from "./MessagesPanel";
 import { ProjectForm } from "./ProjectForm";
+import { ProfilePanel } from "./ProfilePanel";
+import { StackPanel } from "./StackPanel";
 
-type Separador = "projetos" | "mensagens";
+type Separador = "projetos" | "perfil" | "stack" | "mensagens";
 
 export function AdminPanel() {
   const [token, setToken] = useState<string | null>(null);
@@ -105,6 +107,12 @@ export function AdminPanel() {
           <button type="button" onClick={() => setSeparador("projetos")} className={aba(separador === "projetos")}>
             Projetos <span className="font-mono text-[11px]">{projects.length}</span>
           </button>
+          <button type="button" onClick={() => setSeparador("perfil")} className={aba(separador === "perfil")}>
+            Perfil
+          </button>
+          <button type="button" onClick={() => setSeparador("stack")} className={aba(separador === "stack")}>
+            Stack
+          </button>
           <button type="button" onClick={() => setSeparador("mensagens")} className={aba(separador === "mensagens")}>
             Mensagens{" "}
             {/* Só mostra número quando há por ler: um "0" permanente é ruído. */}
@@ -131,6 +139,8 @@ export function AdminPanel() {
 
       {error && <p role="alert" className="mb-4 font-body text-[14px] text-fault">{error}</p>}
 
+      {separador === "perfil" && <ProfilePanel token={token} />}
+      {separador === "stack" && <StackPanel token={token} />}
       {separador === "mensagens" && <MessagesPanel token={token} onUnreadChange={setPorLer} />}
 
       <ul className={`flex flex-col ${separador === "projetos" ? "" : "hidden"}`}>

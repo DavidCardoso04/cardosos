@@ -107,6 +107,31 @@ export type Experience = {
 
 export type TechStack = { name: string; category: string };
 
+export type StackCategory = "LANGUAGE" | "FRAMEWORK" | "DATABASE" | "TOOL" | "CLOUD";
+
+/** O que o painel vê da stack: inclui os invisíveis e a ordem. */
+export type StackItemAdmin = {
+  id: string;
+  name: string;
+  category: StackCategory;
+  sortOrder: number;
+  visible: boolean;
+};
+
+/** Os vinte campos do perfil, nos dois idiomas — é o que o painel edita. */
+export type ProfileAdmin = {
+  rolePt: string; roleEn: string;
+  heroLinePt: string; heroLineEn: string;
+  bioPt: string; bioEn: string;
+  aboutLeadPt: string; aboutLeadEn: string;
+  basePt: string; baseEn: string;
+  availabilityPt: string; availabilityEn: string;
+  languagesPt: string; languagesEn: string;
+  photoCaptionPt: string; photoCaptionEn: string;
+  photoAltPt: string; photoAltEn: string;
+  githubUrl: string; linkedinUrl: string;
+};
+
 /** O texto que o site diz sobre o David, já resolvido no idioma pedido. */
 export type Profile = {
   role: string;

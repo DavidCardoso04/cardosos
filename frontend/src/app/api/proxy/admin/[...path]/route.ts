@@ -50,3 +50,7 @@ export async function PATCH(request: Request, { params }: { params: Promise<{ pa
 export async function POST(request: Request, { params }: { params: Promise<{ path: string[] }> }) {
   return forward(request, (await params).path, "POST");
 }
+
+export async function DELETE(request: Request, { params }: { params: Promise<{ path: string[] }> }) {
+  return forward(request, (await params).path, "DELETE");
+}
