@@ -1,0 +1,65 @@
+package com.cardosos.portfolio.domain;
+
+import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.boot.testcontainers.service.connection.ServiceConnection;
+import org.testcontainers.containers.PostgreSQLContainer;
+import org.testcontainers.junit.jupiter.Container;
+import org.testcontainers.junit.jupiter.Testcontainers;
+
+import static org.assertj.core.api.Assertions.assertThat;
+
+/**
+ * A migracao V17 tira o texto do dicionario i18n e po-e na base de dados. Se a semente
+ * estiver errada, o site passa a mostrar uma versao ligeiramente diferente da que o David
+ * escreveu — e ninguem da por isso.
+ */
+@Testcontainers
+@SpringBootTest
+class ProfileRepositoryTest {
+
+    @Container
+    @ServiceConnection
+    static PostgreSQLContainer<?> postgres = new PostgreSQLContainer<>("postgres:17-alpine")
+            .withDatabaseName("cardosos");
+
+    @Autowired
+    ProfileRepository perfis;
+
+    @Test
+    void migrationSeedsTheProfile() {
+        Profile perfil = perfis.carregar().orElseThrow();
+
+        assertThat(perfil.getRolePt()).isEqualTo("Application Support & Development");
+        assertThat(perfil.getBasePt()).isEqualTo("Lisboa, Portugal");
+        assertThat(perfil.getBaseEn()).isEqualTo("Lisbon, Portugal");
+        assertThat(perfil.getAvailabilityPt()).isEqualTo("Aberto a conversas e propostas");
+        assertThat(perfil.getLanguagesPt()).isEqualTo("Português nativo · Inglês C1");
+        assertThat(perfil.getBioPt()).contains("Estudante do 3.º ano");
+        assertThat(perfil.getBioEn()).contains("Third-year student");
+        assertThat(perfil.getGithubUrl()).isEqualTo("https://github.com/DavidCardoso04");
+    }
+
+    /** Os tres paragrafos da biografia sobrevivem a viagem para a base de dados. */
+    @Test
+    void bioKeepsItsThreeParagraphs() {
+        Profile perfil = perfis.carregar().orElseThrow();
+
+        assertThat(perfil.getBioPt().split("\\n\\s*\\n")).hasSize(3);
+        assertThat(perfil.getBioEn().split("\\n\\s*\\n")).hasSize(3);
+    }
+
+    @Test
+    void editLeavesNullFieldsUntouched() {
+        Profile perfil = perfis.carregar().orElseThrow();
+        String baseAntes = perfil.getBasePt();
+
+        perfil.applyEdit(new ProfileEdit(null, null, null, null, null, null, null, null,
+                null, null, "Indisponível até janeiro", null, null, null, null, null, null,
+                null, null, null));
+
+        assertThat(perfil.getBasePt()).isEqualTo(baseAntes);
+        assertThat(perfil.getAvailabilityPt()).isEqualTo("Indisponível até janeiro");
+    }
+}
