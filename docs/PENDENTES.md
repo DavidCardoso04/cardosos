@@ -105,7 +105,7 @@ Cruzamento com a tabela de requisitos do Documento Técnico (§2.1).
 | RF-05 | Notificação em tempo real | Should | ❌ bloqueado |
 | RF-06 | Chatbot | Must | ✅ **feito na Semana 5** |
 | RF-07 | Painel admin com JWT | Must | ✅ |
-| RF-08 | Página de experiência gerida | Must | ⚠️ parcial — dados reais na BD, falta CRUD no admin |
+| RF-08 | Página de experiência gerida | Must | ✅ (CRUD no painel, 2026-08-28) |
 | RF-09 | Widget Spotify/Strava | Should | ❌ fachada |
 | RF-10 | Endpoint de estado do sistema | Should | ⚠️ **sem UI** |
 | RF-11 | Suporte PT/EN | Should | ✅ (rotas por locale na Semana 8) |
@@ -184,11 +184,18 @@ deixava de o encontrar para o voltar a mostrar. Há teste de regressão
 **`projectEditorial.ts` foi apagado.** O estado e o painel de código do `cardosos` passaram
 para a base de dados na migração `V16`.
 
-### RF-08 — falta o CRUD no admin
+### RF-08 — ✅ CUMPRIDO a 2026-08-28
 
-**Metade resolvida na Semana 5.** A tabela `portfolio_experience` já existe e tem os dados reais; o front-end lê da API e os ficheiros estáticos foram apagados.
+O separador **Percurso** cria, edita, ordena e apaga entradas, com os dois idiomas. Editar o
+percurso deixou de exigir uma migração.
 
-**Falta:** o §782 diz que a tabela é gerida no painel admin. Hoje, editar o percurso exige escrever uma migração nova. Precisa de CRUD em `/admin` — criar, editar e apagar entradas.
+A página pública passou a ter três blocos — profissional, formação e certificações — e um
+bloco sem entradas não se renderiza.
+
+**Defeito corrigido pelo caminho:** `isCurrent()` era `endDate == null`, portanto uma
+certificação sem validade entrava no site com selo "Agora" e duração a contar desde a
+emissão. A validade passou a ter coluna própria (`expires_at`), e `isCurrent()` exclui
+`CERTIFICATION`. Há teste (`ExperienceKindTest`).
 
 ## 2.3 Semanas seguintes, por ordem
 

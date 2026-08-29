@@ -7,8 +7,9 @@ import { MessagesPanel } from "./MessagesPanel";
 import { ProjectForm } from "./ProjectForm";
 import { ProfilePanel } from "./ProfilePanel";
 import { StackPanel } from "./StackPanel";
+import { ExperiencePanel } from "./ExperiencePanel";
 
-type Separador = "projetos" | "perfil" | "stack" | "mensagens";
+type Separador = "projetos" | "perfil" | "experiencia" | "stack" | "mensagens";
 
 export function AdminPanel() {
   const [token, setToken] = useState<string | null>(null);
@@ -110,6 +111,9 @@ export function AdminPanel() {
           <button type="button" onClick={() => setSeparador("perfil")} className={aba(separador === "perfil")}>
             Perfil
           </button>
+          <button type="button" onClick={() => setSeparador("experiencia")} className={aba(separador === "experiencia")}>
+            Percurso
+          </button>
           <button type="button" onClick={() => setSeparador("stack")} className={aba(separador === "stack")}>
             Stack
           </button>
@@ -140,6 +144,7 @@ export function AdminPanel() {
       {error && <p role="alert" className="mb-4 font-body text-[14px] text-fault">{error}</p>}
 
       {separador === "perfil" && <ProfilePanel token={token} />}
+      {separador === "experiencia" && <ExperiencePanel token={token} />}
       {separador === "stack" && <StackPanel token={token} />}
       {separador === "mensagens" && <MessagesPanel token={token} onUnreadChange={setPorLer} />}
 

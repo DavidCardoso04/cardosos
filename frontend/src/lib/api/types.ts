@@ -114,6 +114,25 @@ export type Experience = {
 
 export type TechStack = { name: string; category: string };
 
+/** O que o painel vê de uma entrada do percurso: os dois idiomas e os campos de credencial. */
+export type ExperienceAdmin = {
+  id: string;
+  kind: ExperienceKind;
+  organization: string;
+  organizationUrl: string | null;
+  role: string;
+  location: string | null;
+  startDate: string;
+  endDate: string | null;
+  descriptionPt: string | null;
+  descriptionEn: string | null;
+  technologies: string | null;
+  credentialId: string | null;
+  credentialUrl: string | null;
+  expiresAt: string | null;
+  sortOrder: number;
+};
+
 export type StackCategory = "LANGUAGE" | "FRAMEWORK" | "DATABASE" | "TOOL" | "CLOUD";
 
 /** O que o painel vê da stack: inclui os invisíveis e a ordem. */

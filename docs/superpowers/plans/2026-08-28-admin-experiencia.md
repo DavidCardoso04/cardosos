@@ -14,10 +14,16 @@ padrão dos dois projetos anteriores, incluindo revalidação no proxy.
 
 ## Progresso
 
-- [ ] Tarefa 1 — enumerado, colunas novas e o defeito do "atual"
-- [ ] Tarefa 2 — API pública por idioma e CRUD de administração
-- [ ] Tarefa 3 — página pública em três blocos
-- [ ] Tarefa 4 — separador Experiência no painel
+- [x] Tarefa 1 — enumerado, colunas novas e o defeito do "atual" · `c98938c`
+- [x] Tarefa 2 — API pública por idioma e CRUD de administração · `7ffeddc`
+- [x] Tarefa 3 — página pública em três blocos · `4512def`
+- [x] Tarefa 4 — separador Experiência no painel · (este commit)
+
+**Corrigido durante a execução:** enviar JSON com acentos por `curl` a partir da consola do
+Windows **corrompe o texto antes de sair da máquina** — chegou à base de dados como
+`CertificaÃ§Ã£o`. Não é defeito da aplicação: com o corpo escrito num ficheiro em UTF-8 e
+`--data-binary`, os acentos chegam intactos. Qualquer verificação de texto acentuado tem de
+usar ficheiro, e ser lida no browser.
 
 ## Restrições globais
 
