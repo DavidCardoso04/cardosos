@@ -106,3 +106,18 @@ export type Experience = {
 };
 
 export type TechStack = { name: string; category: string };
+
+/** O texto que o site diz sobre o David, já resolvido no idioma pedido. */
+export type Profile = {
+  role: string;
+  heroLine: string;
+  bio: string;
+  aboutLead: string;
+  base: string;
+  availability: string;
+  languages: string;
+  photoCaption: string;
+  photoAlt: string;
+  githubUrl: string;
+  linkedinUrl: string;
+};

@@ -4,6 +4,7 @@ import type {
   CodingStats,
   ContributionCalendar,
   ProjectDetail,
+  Profile,
   ProjectSummary,
   SystemStatus,
   Experience,
@@ -89,6 +90,11 @@ export function getCodingStats() {
 
 export function getExperience() {
   return apiFetch<Experience[]>("/experience", 300);
+}
+
+export function getProfile(locale?: string) {
+  const qs = locale ? `?locale=${locale}` : "";
+  return apiFetch<Profile>(`/profile${qs}`, 300);
 }
 
 export function getStack() {

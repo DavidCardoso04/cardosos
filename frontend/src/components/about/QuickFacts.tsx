@@ -3,7 +3,7 @@
 import { useLocale } from "@/lib/i18n/LocaleProvider";
 import { SourceRail } from "@/components/layout/SourceRail";
 import { SourceUnavailable } from "@/components/layout/SourceUnavailable";
-import type { Experience } from "@/lib/api/types";
+import type { Experience, Profile } from "@/lib/api/types";
 
 /**
  * Ficha de factos da página "Sobre". As três primeiras linhas são editoriais e vivem no
@@ -31,29 +31,39 @@ function Linha({ label, valor }: { label: string; valor: string }) {
 
 export function QuickFacts({
   experience,
+  profile,
   unavailable = false,
 }: {
   experience: Experience[];
+  profile: Profile | null;
   unavailable?: boolean;
 }) {
   const { t } = useLocale();
   const trabalho = atual(experience, (e) => e.professional);
   const formacao = atual(experience, (e) => e.kind === "EDUCATION");
 
-  const editoriais: ReadonlyArray<readonly [string, string]> = [
-    [t.about.facts.base, t.about.facts.baseValue],
-    [t.about.facts.availability, t.about.facts.availabilityValue],
-    [t.about.facts.languages, t.about.facts.languagesValue],
-  ];
+  // Rotulos no dicionario, valores na base de dados: "base" e interface e nao muda quando
+  // o David muda de cidade; "Lisboa, Portugal" e conteudo e muda.
+  const editoriais: ReadonlyArray<readonly [string, string]> = profile
+    ? [
+        [t.about.facts.base, profile.base],
+        [t.about.facts.availability, profile.availability],
+        [t.about.facts.languages, profile.languages],
+      ]
+    : [];
 
   return (
     <div>
       <SourceRail label={t.about.facts.rail} />
 
       <dl className="mt-5 flex flex-col">
-        {editoriais.map(([label, valor]) => (
-          <Linha key={label} label={label} valor={valor} />
-        ))}
+        {profile ? (
+          editoriais.map(([label, valor]) => <Linha key={label} label={label} valor={valor} />)
+        ) : (
+          <div className="border-t border-hairline py-3.5">
+            <SourceUnavailable source="api" />
+          </div>
+        )}
 
         {/* A API em baixo não pode apagar as linhas editoriais: essas são verdade sem
             back-end nenhum. Só as duas linhas que vêm da base de dados é que cedem o

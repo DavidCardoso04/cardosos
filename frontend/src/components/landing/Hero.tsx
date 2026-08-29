@@ -1,9 +1,11 @@
 "use client";
 
+import type { Profile } from "@/lib/api/types";
 import { useLocale } from "@/lib/i18n/LocaleProvider";
 import { SocialChips } from "@/components/layout/SocialChips";
+import { SourceUnavailable } from "@/components/layout/SourceUnavailable";
 
-export function Hero() {
+export function Hero({ profile }: { profile: Profile | null }) {
   const { t } = useLocale();
 
   return (
@@ -14,10 +16,20 @@ export function Hero() {
 
       <div className="mt-[clamp(80px,19vw,256px)] flex flex-wrap items-end justify-between gap-x-12 gap-y-9 pb-10">
         <div className="max-w-[420px] flex-[1_1_320px]">
-          <h2 className="mb-2.5 font-display text-[21px] font-semibold leading-[1.2] tracking-[-0.01em]">
-            {t.hero.role}
-          </h2>
-          <p className="mb-[22px] font-body text-body text-ink-soft text-pretty">{t.hero.line}</p>
+          {/* O nome fica sempre — e a unica coisa que nao depende de dados. O cargo e a
+              linha vem da base de dados, e sem eles o site diz que nao conseguiu ler. */}
+          {profile ? (
+            <>
+              <h2 className="mb-2.5 font-display text-[21px] font-semibold leading-[1.2] tracking-[-0.01em]">
+                {profile.role}
+              </h2>
+              <p className="mb-[22px] font-body text-body text-ink-soft text-pretty">{profile.heroLine}</p>
+            </>
+          ) : (
+            <div className="mb-[22px]">
+              <SourceUnavailable source="api" />
+            </div>
+          )}
           <a
             href="#projetos"
             className="inline-flex items-center gap-2 rounded-pill bg-accent px-5 py-[13px] font-body text-nav font-medium text-white hover:bg-accent-deep"

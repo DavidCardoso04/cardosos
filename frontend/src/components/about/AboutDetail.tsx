@@ -6,37 +6,46 @@ import { SourceRail } from "@/components/layout/SourceRail";
 import { SourceUnavailable } from "@/components/layout/SourceUnavailable";
 import { Portrait } from "@/components/about/Portrait";
 import { QuickFacts } from "@/components/about/QuickFacts";
-import type { Experience, TechStack } from "@/lib/api/types";
+import type { Experience, Profile, TechStack } from "@/lib/api/types";
 
 export function AboutDetail({
   stack,
   unavailable = false,
   experience,
   experienceUnavailable = false,
+  profile,
 }: {
   stack: TechStack[];
   unavailable?: boolean;
   experience: Experience[];
   experienceUnavailable?: boolean;
+  profile: Profile | null;
 }) {
   const { t } = useLocale();
+  const paragrafos = profile ? profile.bio.split(/\n\s*\n/).filter(Boolean) : [];
   const byCategory = Object.groupBy(stack, (item) => item.category);
 
   return (
     <div className="mx-auto max-w-[1120px] px-[clamp(20px,3.4vw,56px)] py-14">
-      <PageHeader label={t.about.label} lead={t.pages.aboutLead} />
+      <PageHeader label={t.about.label} lead={profile?.aboutLead} />
 
       <div className="mb-12 grid items-start gap-9 min-[900px]:grid-cols-[360px_1fr]">
         <div className="max-w-[320px] min-[900px]:max-w-none">
-          <Portrait />
+          <Portrait profile={profile} />
         </div>
-        <QuickFacts experience={experience} unavailable={experienceUnavailable} />
+        <QuickFacts experience={experience} profile={profile} unavailable={experienceUnavailable} />
       </div>
 
       <div className="flex max-w-[68ch] flex-col gap-[18px]">
-        <p className="font-body text-lead text-ink/[0.82] text-pretty">{t.about.p1}</p>
-        <p className="font-body text-lead text-ink/[0.82] text-pretty">{t.about.p2}</p>
-        <p className="font-body text-lead text-ink/[0.82] text-pretty">{t.about.p3}</p>
+        {profile ? (
+          paragrafos.map((paragrafo, i) => (
+            <p key={i} className="font-body text-lead text-ink/[0.82] text-pretty">
+              {paragrafo}
+            </p>
+          ))
+        ) : (
+          <SourceUnavailable source="api" />
+        )}
       </div>
 
       <div className="mt-14 border-t border-hairline pt-10">

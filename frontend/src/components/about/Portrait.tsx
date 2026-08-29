@@ -2,20 +2,18 @@
 
 import Image from "next/image";
 import retrato from "../../../public/david-cardoso.jpg";
-import { useLocale } from "@/lib/i18n/LocaleProvider";
+import type { Profile } from "@/lib/api/types";
 
 /**
  * Import estático de propósito: o Next passa a saber as dimensões reais e gera o desfoque
  * de carregamento, portanto o espaço fica reservado e a página não salta.
  */
-export function Portrait() {
-  const { t } = useLocale();
-
+export function Portrait({ profile }: { profile: Profile | null }) {
   return (
     <figure className="m-0">
       <Image
         src={retrato}
-        alt={t.about.facts.alt}
+        alt={profile ? profile.photoAlt : "David Cardoso"}
         sizes="(min-width: 900px) 360px, 100vw"
         placeholder="blur"
         // Está acima da dobra e é o maior elemento da página — em `lazy` o retrato só
@@ -24,7 +22,7 @@ export function Portrait() {
         className="w-full rounded-card border border-hairline object-cover"
       />
       <figcaption className="mt-3 font-mono text-mono-label uppercase tracking-[0.13em] text-ink-faint">
-        {t.about.facts.caption}
+        {profile?.photoCaption ?? "david cardoso"}
       </figcaption>
     </figure>
   );

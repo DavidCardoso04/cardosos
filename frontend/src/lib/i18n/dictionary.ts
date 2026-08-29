@@ -29,26 +29,16 @@ export const DICTIONARY = {
       contact: "Contacto",
     },
     hero: {
-      role: "Application Support & Development",
-      line: "Mantenho aplicações de pé num banco e construo as ferramentas internas que faltam. Back-end com Java é onde me sinto melhor.",
       cta: "Ver projetos",
     },
     about: {
       label: "SOBRE",
       more: "Ver mais sobre mim",
-      p1: "Estudante do 3.º ano de Gestão de Sistemas e Computação, em horário pós-laboral. A experiência prática veio do percurso académico, de dois estágios e de uma academia de desenvolvimento.",
-      p2: "Hoje faço suporte e desenvolvimento aplicacional em contexto bancário — diagnosticar o que falhou, corrigir, e perceber porque aconteceu. O meu forte é back-end com Java, e procuro projetos que me obriguem a consolidar o que sei.",
-      p3: "Este site é um desses projetos. Não é uma página estática: lê-se a si próprio — os projetos, as linguagens e o percurso vêm de APIs e da base de dados, não de texto que escrevi há seis meses.",
       facts: {
         rail: "fonte · editorial + base de dados",
-        caption: "david cardoso · lisboa",
-        alt: "Retrato de David Cardoso",
         base: "base",
-        baseValue: "Lisboa, Portugal",
         availability: "disponibilidade",
-        availabilityValue: "Aberto a conversas e propostas",
         languages: "línguas",
-        languagesValue: "Português nativo · Inglês C1",
         now: "agora",
         education: "formação",
       },
@@ -125,7 +115,6 @@ export const DICTIONARY = {
     pages: {
       backHome: "Voltar à capa",
       backProjects: "Voltar aos projetos",
-      aboutLead: "Estudante de Gestão de Sistemas e Computação. Back-end com Java, e suporte aplicacional em contexto bancário.",
       expLead: "Percurso completo, com as durações calculadas a partir das datas de cada entrada.",
     },
     contact: {
@@ -178,28 +167,18 @@ export const DICTIONARY = {
       contact: "Contact",
     },
     hero: {
-      role: "Application Support & Development",
-      line: "I keep applications running at a bank and build the internal tools that are missing. Back-end with Java is where I am most at home.",
       cta: "See projects",
     },
     about: {
       label: "ABOUT",
       more: "More about me",
-      p1: "Third-year student of Systems Management and Computing, studying in the evenings. The hands-on experience came from coursework, two internships and a development academy.",
-      p2: "Today I do application support and development in banking — diagnose what broke, fix it, and understand why it happened. Back-end with Java is my strength, and I look for projects that force me to consolidate what I know.",
-      p3: "This site is one of those projects. It is not a static page: it reads itself — the projects, the languages and the track record come from APIs and the database, not from copy I wrote six months ago.",
       // Os valores de `now` e `education` vêm da base de dados e só existem em português,
       // como já acontece na secção de experiência. Traduzir cargos seria inventá-los.
       facts: {
         rail: "source · editorial + database",
-        caption: "david cardoso · lisbon",
-        alt: "Portrait of David Cardoso",
         base: "based in",
-        baseValue: "Lisbon, Portugal",
         availability: "availability",
-        availabilityValue: "Open to conversations and offers",
         languages: "languages",
-        languagesValue: "Portuguese native · English C1",
         now: "now",
         education: "education",
       },
@@ -276,7 +255,6 @@ export const DICTIONARY = {
     pages: {
       backHome: "Back to home",
       backProjects: "Back to projects",
-      aboutLead: "Systems Management and Computing student. Back-end with Java, and application support in banking.",
       expLead: "Full track record, with durations computed from each entry's dates.",
     },
     contact: {
