@@ -66,7 +66,7 @@ export default async function LocaleLayout({
   // O contador do nav mostra o número real de projetos. Sem try/catch de propósito:
   // getProjects() nunca lança (ver lib/api/client.ts) — devolve { ok: false } se o
   // back-end não responder, e o contador fica a "—" em vez de derrubar o layout.
-  const [projectsResult, experienceResult] = await Promise.all([getProjects(), getExperience()]);
+  const [projectsResult, experienceResult] = await Promise.all([getProjects(), getExperience(locale)]);
   const projectCount = projectsResult.ok ? projectsResult.data.length : null;
   // Só WORK e INTERNSHIP contam — ver professionalMonths(). Com formação incluída o
   // badge diria 8a 8m em vez de 1a 9m.

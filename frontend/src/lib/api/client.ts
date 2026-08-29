@@ -88,8 +88,9 @@ export function getCodingStats() {
   return apiFetch<CodingStats>("/stats/coding", 900);
 }
 
-export function getExperience() {
-  return apiFetch<Experience[]>("/experience", 300);
+export function getExperience(locale?: string) {
+  const qs = locale ? `?locale=${locale}` : "";
+  return apiFetch<Experience[]>(`/experience${qs}`, 300);
 }
 
 export function getProfile(locale?: string) {

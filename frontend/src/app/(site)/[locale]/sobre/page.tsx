@@ -8,7 +8,7 @@ export default async function AboutPage({ params }: { params: Promise<{ locale: 
   // Em paralelo: são leituras independentes e não vale a pena somar latências.
   const [stackResult, experienceResult, profileResult] = await Promise.all([
     getStack(),
-    getExperience(),
+    getExperience(locale),
     getProfile(locale),
   ]);
 

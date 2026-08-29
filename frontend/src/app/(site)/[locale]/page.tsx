@@ -10,7 +10,7 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
   const { locale } = await params;
   const [projectsResult, experienceResult, stackResult, codingResult, profileResult] = await Promise.all([
     getProjects({ limit: 6, locale }),
-    getExperience(),
+    getExperience(locale),
     getStack(),
     getCodingStats(),
     getProfile(locale),

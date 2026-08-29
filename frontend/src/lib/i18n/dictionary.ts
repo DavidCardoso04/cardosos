@@ -86,6 +86,13 @@ export const DICTIONARY = {
         CERTIFICATION: "certificação",
       },
       note: "conteúdo editorial · gerido na base de dados",
+      blocks: {
+        professional: "PERCURSO PROFISSIONAL",
+        education: "FORMAÇÃO",
+        certifications: "CERTIFICAÇÕES",
+      },
+      expires: "válida até",
+      verify: "verificar",
     },
     cta: {
       label: "CONTACTO",
@@ -226,6 +233,13 @@ export const DICTIONARY = {
         CERTIFICATION: "certification",
       },
       note: "editorial content · managed in the database",
+      blocks: {
+        professional: "PROFESSIONAL TRACK",
+        education: "EDUCATION",
+        certifications: "CERTIFICATIONS",
+      },
+      expires: "valid until",
+      verify: "verify",
     },
     cta: {
       label: "CONTACT",

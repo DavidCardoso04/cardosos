@@ -89,8 +89,10 @@ export type ContributionCalendar = { totalContributions: number; weeks: Contribu
 export type ExperienceKind = "WORK" | "INTERNSHIP" | "EDUCATION" | "CERTIFICATION";
 
 export type Experience = {
+  id: string;
   kind: ExperienceKind;
   organization: string;
+  organizationUrl: string | null;
   role: string;
   location: string | null;
   /** ISO, primeiro dia do mês de início. */
@@ -101,6 +103,11 @@ export type Experience = {
   current: boolean;
   /** true só para WORK e INTERNSHIP — é o que conta para o total de experiência. */
   professional: boolean;
+  technologies: string[];
+  /** Só em certificações. */
+  credentialId: string | null;
+  credentialUrl: string | null;
+  expiresAt: string | null;
   /** Calculado no back-end, que é quem tem as datas. */
   durationMonths: number;
 };
