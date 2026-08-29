@@ -34,7 +34,10 @@ public class ProjectController {
     public ApiEnvelope<List<ProjectSummaryDto>> list(
             @RequestParam(required = false) Boolean featured,
             @RequestParam(required = false) Integer limit,
-            @RequestParam(required = false) String lang) {
+            @RequestParam(required = false) String lang,
+            // locale (idioma do texto) nao e o mesmo que lang (linguagem de programacao,
+            // filtro que ja existia). Nomes parecidos, coisas diferentes.
+            @RequestParam(required = false) String locale) {
 
         List<Project> projects = Boolean.TRUE.equals(featured)
                 ? projectRepository.findByHiddenFalseAndFeaturedTrueOrderBySortOrderAscPushedAtDesc()
@@ -48,7 +51,7 @@ public class ProjectController {
             stream = stream.limit(limit);
         }
 
-        List<ProjectSummaryDto> dtos = stream.map(ProjectSummaryDto::from).toList();
+        List<ProjectSummaryDto> dtos = stream.map(p -> ProjectSummaryDto.from(p, locale)).toList();
         Instant syncedAt = projects.stream().map(Project::getSourceSyncedAt).filter(java.util.Objects::nonNull)
                 .max(Instant::compareTo).orElse(null);
         return ApiEnvelope.of(dtos, "GITHUB", syncedAt);
@@ -56,9 +59,10 @@ public class ProjectController {
 
     @Transactional(readOnly = true)
     @GetMapping("/api/v1/projects/{slug}")
-    public ApiEnvelope<ProjectDetailDto> detail(@PathVariable String slug) {
+    public ApiEnvelope<ProjectDetailDto> detail(@PathVariable String slug,
+            @RequestParam(required = false) String locale) {
         Project project = projectRepository.findBySlugAndHiddenFalse(slug)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Projeto não encontrado: " + slug));
-        return ApiEnvelope.of(ProjectDetailDto.from(project), "GITHUB", project.getSourceSyncedAt());
+        return ApiEnvelope.of(ProjectDetailDto.from(project, locale), "GITHUB", project.getSourceSyncedAt());
     }
 }
