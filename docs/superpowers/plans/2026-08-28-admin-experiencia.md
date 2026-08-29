@@ -17,7 +17,7 @@ padrão dos dois projetos anteriores, incluindo revalidação no proxy.
 - [x] Tarefa 1 — enumerado, colunas novas e o defeito do "atual" · `c98938c`
 - [x] Tarefa 2 — API pública por idioma e CRUD de administração · `7ffeddc`
 - [x] Tarefa 3 — página pública em três blocos · `4512def`
-- [x] Tarefa 4 — separador Experiência no painel · (este commit)
+- [x] Tarefa 4 — separador Experiência no painel · `f66f523`
 
 **Corrigido durante a execução:** enviar JSON com acentos por `curl` a partir da consola do
 Windows **corrompe o texto antes de sair da máquina** — chegou à base de dados como
