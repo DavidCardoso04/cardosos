@@ -45,16 +45,18 @@ export function isUnreachable(result: ApiResult<unknown>): boolean {
   return !result.ok && result.reason === "unreachable";
 }
 
-export function getProjects(params: { featured?: boolean; limit?: number } = {}) {
+export function getProjects(params: { featured?: boolean; limit?: number; locale?: string } = {}) {
   const query = new URLSearchParams();
   if (params.featured) query.set("featured", "true");
   if (params.limit) query.set("limit", String(params.limit));
+  if (params.locale) query.set("locale", params.locale);
   const qs = query.toString();
   return apiFetch<ProjectSummary[]>(`/projects${qs ? `?${qs}` : ""}`, 300);
 }
 
-export function getProjectBySlug(slug: string) {
-  return apiFetch<ProjectDetail>(`/projects/${slug}`, 300);
+export function getProjectBySlug(slug: string, locale?: string) {
+  const qs = locale ? `?locale=${locale}` : "";
+  return apiFetch<ProjectDetail>(`/projects/${slug}${qs}`, 300);
 }
 
 // /system/status é da Semana 1, anterior ao ApiEnvelope (Semana 2) — devolve

@@ -1,13 +1,12 @@
 "use client";
 
 import { LocaleLink } from "@/components/layout/LocaleLink";
-import type { ProjectSummary } from "@/lib/api/types";
-import { editorialFor } from "@/lib/data/projectEditorial";
+import type { ProjectStatus, ProjectSummary } from "@/lib/api/types";
 import { LanguageBar } from "./LanguageBar";
 
 type ProjectCardProps = {
   project: ProjectSummary;
-  badges: { done: string; wip: string };
+  badges: Record<ProjectStatus, string>;
   /**
    * Na capa o cartão vive dentro de uma secção com h2, logo é h3. Em /projetos vem
    * logo a seguir ao h1 da página, e h3 saltaria o h2 — o Lighthouse apanha isso.
@@ -16,7 +15,10 @@ type ProjectCardProps = {
 };
 
 export function ProjectCard({ project, badges, headingLevel = 3 }: ProjectCardProps) {
-  const editorial = editorialFor(project.slug);
+  // O painel escuro so existe com excerto real; o selo depende so do estado. Um projeto
+  // com estado e sem codigo mostra o selo no corpo do cartao, mais abaixo.
+  const temPainel = Boolean(project.codeFile && project.codeSnippet);
+  const selo = project.status ? badges[project.status] : null;
   const Heading = headingLevel === 2 ? "h2" : "h3";
 
   return (
@@ -24,20 +26,22 @@ export function ProjectCard({ project, badges, headingLevel = 3 }: ProjectCardPr
       href={`/projetos/${project.slug}`}
       className="group block overflow-hidden rounded-card border border-hairline bg-surface text-ink hover:border-ink/[0.34] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
     >
-      {editorial && (
+      {temPainel && (
         <div className="relative aspect-[16/10] overflow-hidden bg-codeblock px-[22px] py-5">
           <div className="flex items-center gap-2">
             <span aria-hidden="true" className="h-px w-3.5 bg-accent/90" />
-            <span className="font-mono text-[9.5px] tracking-[0.07em] text-white/[0.6]">{editorial.file}</span>
+            <span className="font-mono text-[9.5px] tracking-[0.07em] text-white/[0.6]">{project.codeFile}</span>
           </div>
-          <pre className="mt-3 whitespace-pre font-mono text-mono-code text-white/[0.72]">{editorial.code}</pre>
+          <pre className="mt-3 whitespace-pre font-mono text-mono-code text-white/[0.72]">{project.codeSnippet}</pre>
           <div
             aria-hidden="true"
             className="absolute inset-x-0 bottom-0 h-16 bg-gradient-to-b from-transparent to-codeblock"
           />
-          <span className="absolute right-3.5 top-3.5 rounded-chip bg-paper/[0.94] px-2 py-[5px] font-mono text-[9px] font-medium uppercase tracking-[0.1em] text-ink">
-            {badges[editorial.category]}
-          </span>
+          {selo && (
+            <span className="absolute right-3.5 top-3.5 rounded-chip bg-paper/[0.94] px-2 py-[5px] font-mono text-[9px] font-medium uppercase tracking-[0.1em] text-ink">
+              {selo}
+            </span>
+          )}
           <span
             aria-hidden="true"
             className="absolute bottom-4 right-4 flex h-[42px] w-[42px] translate-y-1.5 items-center justify-center rounded-full bg-paper text-base text-ink opacity-0 transition-all duration-200 group-hover:translate-y-0 group-hover:opacity-100"
@@ -48,6 +52,11 @@ export function ProjectCard({ project, badges, headingLevel = 3 }: ProjectCardPr
       )}
 
       <div className="px-[22px] pb-[18px] pt-5">
+        {!temPainel && selo && (
+          <span className="mb-2 inline-block rounded-chip border border-hairline-strong px-2 py-[5px] font-mono text-[9px] font-medium uppercase tracking-[0.1em] text-ink-faint">
+            {selo}
+          </span>
+        )}
         <Heading className="mb-[7px] font-display text-card-title">{project.name}</Heading>
         {project.description && (
           <p className="mb-[15px] font-body text-[14px] leading-[1.5] text-ink-soft text-pretty">

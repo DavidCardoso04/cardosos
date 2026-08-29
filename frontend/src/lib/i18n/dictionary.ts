@@ -69,8 +69,8 @@ export const DICTIONARY = {
       all: "Ver todos",
       rail: "fonte · github api",
       empty: "Sem projetos visíveis ainda.",
-      filters: { all: "Todos", done: "Feitos", wip: "A explorar" },
-      badges: { done: "Feito", wip: "A explorar" },
+      filters: { all: "Todos", DONE: "Terminados", IN_PROGRESS: "Em progresso", STARTING: "Em início", PENDING: "Pendentes" },
+      badges: { DONE: "Terminado", IN_PROGRESS: "Em progresso", STARTING: "Em início", PENDING: "Pendente" },
     },
     stack: {
       label: "STACK",
@@ -220,8 +220,8 @@ export const DICTIONARY = {
       all: "View all",
       rail: "source · github api",
       empty: "No visible projects yet.",
-      filters: { all: "All", done: "Shipped", wip: "Exploring" },
-      badges: { done: "Shipped", wip: "Exploring" },
+      filters: { all: "All", DONE: "Shipped", IN_PROGRESS: "In progress", STARTING: "Starting", PENDING: "Pending" },
+      badges: { DONE: "Shipped", IN_PROGRESS: "In progress", STARTING: "Starting", PENDING: "Pending" },
     },
     stack: {
       label: "STACK",

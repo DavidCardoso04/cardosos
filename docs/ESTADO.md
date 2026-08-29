@@ -15,7 +15,7 @@ Depois disso houve trabalho adicional, ainda só em `Developing`.
 | WakaTime | Ligada. Devolve `0 secs` até o plugin do editor registar tempo |
 | Chatbot (DeepSeek) | Responde a partir da base de dados, recusa inventar. 200/dia, 20/hora por IP |
 | Contactos | Formulário na capa e em `/contacto` → base de dados + email (Resend) |
-| Painel `/admin` | Projetos (destacar/ocultar) e **Mensagens** (ler, marcar lidas, responder) |
+| Painel `/admin` | Projetos: estado, privado/público, destaque, ordem, descrições PT/EN e excerto de código, com revalidação imediata do site. Mensagens: ler, marcar lidas, responder |
 | Página `/sobre` | Retrato e ficha de factos; "agora" e "formação" lidos da base de dados |
 | i18n | `/pt` e `/en` com URL próprio, `hreflang`, canónico, sitemap |
 | SEO | `sitemap.xml`, `robots.txt`, imagem OG gerada, JSON-LD `Person` |

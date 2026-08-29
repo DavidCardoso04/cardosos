@@ -16,7 +16,7 @@ export async function generateStaticParams() {
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string; slug: string }> }) {
   const { locale, slug } = await params;
-  const result = await getProjectBySlug(slug);
+  const result = await getProjectBySlug(slug, locale);
   if (!result.ok) return {};
 
   const p = result.data;
@@ -49,8 +49,8 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
 }
 
 export default async function ProjectDetailPage({ params }: { params: Promise<{ locale: string; slug: string }> }) {
-  const { slug } = await params;
-  const result = await getProjectBySlug(slug);
+  const { locale, slug } = await params;
+  const result = await getProjectBySlug(slug, locale);
   // Tanto "não existe" como "não deu para saber": sem os dados do projeto não há
   // página nenhuma para mostrar. A diferença entre os dois casos aparece nas listas
   // (Tarefa 5), onde há sempre algo em volta para enquadrar o aviso.

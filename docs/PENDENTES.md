@@ -57,7 +57,7 @@ button.tsx  (0 consumidores)
 | O quê | Situação |
 |---|---|
 | `lib/api/client.ts` → `getGithubStats()` | Zero chamadas no front-end |
-| `app/api/proxy/system-status/route.ts` | A rota existe; o `StatusStrip` que a consumia foi apagado no redesenho |
+| `app/api/proxy/system-status/route.ts` | Em uso desde a Semana 8 — o cartão AGORA consome-a |
 
 Ambos ligados a requisitos por cumprir (RF-03 e RF-10). Mesma advertência da 1.2.
 
@@ -86,7 +86,7 @@ Cruzamento com a tabela de requisitos do Documento Técnico (§2.1).
 | ID | Requisito | Prio | Estado |
 |---|---|---|---|
 | RF-01 | Listar projetos do GitHub | Must | ✅ |
-| RF-02 | Destacar **e ordenar** via admin | Must | ⚠️ **parcial** |
+| RF-02 | Destacar **e ordenar** via admin | Must | ✅ (setas no painel, 2026-08-28) |
 | RF-03 | Estatísticas de código (heatmap + WakaTime) | Must | ❌ **regressão** |
 | RF-04 | Formulário de contacto | Must | ✅ |
 | RF-05 | Notificação em tempo real | Should | ❌ bloqueado |
@@ -156,13 +156,20 @@ e `docs/superpowers/plans/2026-08-27-sobre-bloco-identidade.md`.
 
 ## 2.2 Requisitos parcialmente cumpridos
 
-### RF-02 — falta ordenar
+### RF-02 — ✅ CUMPRIDO a 2026-08-28
 
-O `applyEditorial()` aceita `sortOrder` e o endpoint `PATCH /admin/projects/{slug}` também. **Mas o painel admin não tem controlo nenhum para isso** — só o botão de destacar.
+As setas de subir e descer existem no painel e enviam `sortOrder` no `PATCH`. Com elas veio
+o resto da gestão de projetos: estado (quatro valores), privado/público, descrições em PT e
+EN, e o excerto de código.
 
-**Verificado:** zero ocorrências de `sortOrder` em `frontend/src/components/admin/`.
+**Defeito corrigido pelo caminho:** o endpoint de edição procurava com
+`findBySlugAndHiddenFalse`, portanto esconder um projeto era uma viagem só de ida — o painel
+deixava de o encontrar para o voltar a mostrar. Há teste de regressão
+(`editsAHiddenProject`), e foi testado o teste: com a consulta antiga de volta, falha com
+`404`.
 
-Falta pouco: setas de subir/descer, ou um campo numérico.
+**`projectEditorial.ts` foi apagado.** O estado e o painel de código do `cardosos` passaram
+para a base de dados na migração `V16`.
 
 ### RF-08 — falta o CRUD no admin
 

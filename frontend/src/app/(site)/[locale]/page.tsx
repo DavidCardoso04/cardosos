@@ -6,9 +6,10 @@ import { ExperienceSection } from "@/components/landing/ExperienceSection";
 import { StackSection } from "@/components/landing/StackSection";
 import { CtaSection } from "@/components/landing/CtaSection";
 
-export default async function HomePage() {
+export default async function HomePage({ params }: { params: Promise<{ locale: string }> }) {
+  const { locale } = await params;
   const [projectsResult, experienceResult, stackResult, codingResult] = await Promise.all([
-    getProjects({ limit: 6 }),
+    getProjects({ limit: 6, locale }),
     getExperience(),
     getStack(),
     getCodingStats(),
