@@ -5,6 +5,6 @@ import com.cardosos.portfolio.domain.TechStack;
 public record TechStackDto(String name, String category) {
 
     public static TechStackDto from(TechStack t) {
-        return new TechStackDto(t.getName(), t.getCategory());
+        return new TechStackDto(t.getName(), t.getCategory().name());
     }
 }
