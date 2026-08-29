@@ -4,6 +4,8 @@ import jakarta.persistence.CollectionTable;
 import jakarta.persistence.Column;
 import jakarta.persistence.ElementCollection;
 import jakarta.persistence.Entity;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
@@ -66,6 +68,16 @@ public class Project {
 
     @Column(name = "sort_order")
     private Integer sortOrder;
+
+    @Enumerated(EnumType.STRING)
+    @Column(length = 16)
+    private ProjectStatus status;
+
+    @Column(name = "code_file", length = 200)
+    private String codeFile;
+
+    @Column(name = "code_snippet", columnDefinition = "text")
+    private String codeSnippet;
 
     @Column(name = "pushed_at")
     private Instant pushedAt;
@@ -134,16 +146,35 @@ public class Project {
      * (§644: uma coluna ou é da sincronização ou é editorial, nunca ambas).
      * Argumentos a null ficam por alterar: isto serve um PATCH, não um PUT.
      */
-    public void applyEditorial(Boolean featured, Integer sortOrder, String descriptionPt) {
-        if (featured != null) {
-            this.featured = featured;
+    public void applyEditorial(ProjectEditorial edicao) {
+        if (edicao.featured() != null) {
+            this.featured = edicao.featured();
         }
-        if (sortOrder != null) {
-            this.sortOrder = sortOrder;
+        if (edicao.hidden() != null) {
+            this.hidden = edicao.hidden();
         }
-        if (descriptionPt != null) {
-            this.descriptionPt = descriptionPt.isBlank() ? null : descriptionPt;
+        if (edicao.sortOrder() != null) {
+            this.sortOrder = edicao.sortOrder();
         }
+        if (edicao.status() != null) {
+            this.status = edicao.status();
+        }
+        if (edicao.descriptionPt() != null) {
+            this.descriptionPt = vazioParaNulo(edicao.descriptionPt());
+        }
+        if (edicao.descriptionEn() != null) {
+            this.descriptionEn = vazioParaNulo(edicao.descriptionEn());
+        }
+        if (edicao.codeFile() != null) {
+            this.codeFile = vazioParaNulo(edicao.codeFile());
+        }
+        if (edicao.codeSnippet() != null) {
+            this.codeSnippet = vazioParaNulo(edicao.codeSnippet());
+        }
+    }
+
+    private static String vazioParaNulo(String valor) {
+        return valor.isBlank() ? null : valor;
     }
 
     public UUID getId() { return id; }
@@ -153,6 +184,9 @@ public class Project {
     public String getDescription() { return description; }
     public String getDescriptionPt() { return descriptionPt; }
     public String getDescriptionEn() { return descriptionEn; }
+    public ProjectStatus getStatus() { return status; }
+    public String getCodeFile() { return codeFile; }
+    public String getCodeSnippet() { return codeSnippet; }
     public String getHomepageUrl() { return homepageUrl; }
     public String getRepoUrl() { return repoUrl; }
     public String getPrimaryLanguage() { return primaryLanguage; }

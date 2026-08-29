@@ -1,6 +1,7 @@
 package com.cardosos.portfolio.web;
 
 import com.cardosos.portfolio.domain.Project;
+import com.cardosos.portfolio.domain.ProjectEditorial;
 import com.cardosos.portfolio.domain.ProjectRepository;
 import com.cardosos.portfolio.web.dto.ProjectEditRequest;
 import com.cardosos.portfolio.web.dto.ProjectSummaryDto;
@@ -39,7 +40,8 @@ class AdminPortfolioController {
     ProjectSummaryDto edit(@PathVariable String slug, @Valid @RequestBody ProjectEditRequest request) {
         Project project = projects.findBySlugAndHiddenFalse(slug)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Projeto não encontrado: " + slug));
-        project.applyEditorial(request.featured(), request.sortOrder(), request.descriptionPt());
+        project.applyEditorial(new ProjectEditorial(request.featured(), null, request.sortOrder(),
+                null, request.descriptionPt(), null, null, null));
         return ProjectSummaryDto.from(project);
     }
 }
