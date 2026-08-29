@@ -15,11 +15,24 @@ por props; os rótulos continuam no dicionário. A stack ganha os quatro verbos 
 
 ## Progresso
 
-- [ ] Tarefa 1 — tabela, domínio e semente
-- [ ] Tarefa 2 — API pública e de administração do perfil
-- [ ] Tarefa 3 — CRUD da stack
-- [ ] Tarefa 4 — o site lê o perfil da API
-- [ ] Tarefa 5 — separador Perfil no painel
+- [x] Tarefa 1 — tabela, domínio e semente · `e975950`
+- [x] Tarefa 2 — API pública e de administração do perfil · `2114358`
+- [x] Tarefa 3 — CRUD da stack · `97cfcc8`
+- [x] Tarefa 4 — o site lê o perfil da API · `35e2cbd`
+- [x] Tarefa 5 — separador Perfil no painel · `2797e51`
+
+**Corrigido durante a execução:**
+
+- A fixture dos testes teve de ficar em `portfolio/domain` (`ProfileFixture`), e não no
+  pacote dos controladores: o construtor do `Profile` é protegido, exigência do JPA que não
+  vale a pena furar só para testar.
+- Os dois painéis novos usam guarda de cancelamento no efeito de leitura, em vez do padrão
+  `useCallback` + `useEffect` do resto do painel. O `void carregar()` **não** satisfaz a
+  regra `react-hooks/set-state-in-effect`; a guarda satisfaz, e ainda impede que uma
+  resposta atrasada escreva num componente desmontado.
+- Comparar o texto renderizado por `curl` na consola do Windows **não prova nada**: as
+  frases com acentos chegam corrompidas ao comparador e dão falso negativo. A comparação
+  fez-se no browser, que é UTF-8.
 
 ## Restrições globais
 
