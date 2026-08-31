@@ -21,7 +21,10 @@ public final class ProfileFixture {
                 "Portugues nativo", "Portuguese native",
                 "legenda pt", "caption en",
                 "alt pt", "alt en",
-                "https://github.com/x", "https://linkedin.com/in/x"));
+                "https://github.com/x", "https://linkedin.com/in/x",
+                "Pessoa de Teste", "SiteDeTeste", "https://exemplo.invalid",
+                "Pessoa de Teste — Suporte", "Test Person — Support",
+                "descricao meta pt", "meta description en"));
         return perfil;
     }
 }

@@ -23,7 +23,14 @@ public record ProfileAdminDto(
         String photoAltPt,
         String photoAltEn,
         String githubUrl,
-        String linkedinUrl) {
+        String linkedinUrl,
+        String ownerName,
+        String siteName,
+        String siteUrl,
+        String metaTitlePt,
+        String metaTitleEn,
+        String metaDescriptionPt,
+        String metaDescriptionEn) {
 
     public static ProfileAdminDto from(Profile p) {
         return new ProfileAdminDto(
@@ -46,6 +53,13 @@ public record ProfileAdminDto(
                 p.getPhotoAltPt(),
                 p.getPhotoAltEn(),
                 p.getGithubUrl(),
-                p.getLinkedinUrl());
+                p.getLinkedinUrl(),
+                p.getOwnerName(),
+                p.getSiteName(),
+                p.getSiteUrl(),
+                p.getMetaTitlePt(),
+                p.getMetaTitleEn(),
+                p.getMetaDescriptionPt(),
+                p.getMetaDescriptionEn());
     }
 }

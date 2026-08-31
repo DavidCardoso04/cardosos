@@ -27,7 +27,14 @@ public record ProfileEditRequest(
         @Size(max = 200) String photoAltPt,
         @Size(max = 200) String photoAltEn,
         @Size(max = 400) String githubUrl,
-        @Size(max = 400) String linkedinUrl) {
+        @Size(max = 400) String linkedinUrl,
+        @Size(max = 120) String ownerName,
+        @Size(max = 80) String siteName,
+        @Size(max = 400) String siteUrl,
+        @Size(max = 200) String metaTitlePt,
+        @Size(max = 200) String metaTitleEn,
+        @Size(max = 400) String metaDescriptionPt,
+        @Size(max = 400) String metaDescriptionEn) {
 
     public ProfileEdit toEdit() {
         return new ProfileEdit(
@@ -50,6 +57,13 @@ public record ProfileEditRequest(
                 photoAltPt,
                 photoAltEn,
                 githubUrl,
-                linkedinUrl);
+                linkedinUrl,
+                ownerName,
+                siteName,
+                siteUrl,
+                metaTitlePt,
+                metaTitleEn,
+                metaDescriptionPt,
+                metaDescriptionEn);
     }
 }

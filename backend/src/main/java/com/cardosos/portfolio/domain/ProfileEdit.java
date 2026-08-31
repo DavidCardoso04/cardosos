@@ -14,5 +14,8 @@ public record ProfileEdit(
         String languagesPt, String languagesEn,
         String photoCaptionPt, String photoCaptionEn,
         String photoAltPt, String photoAltEn,
-        String githubUrl, String linkedinUrl) {
+        String githubUrl, String linkedinUrl,
+        String ownerName, String siteName, String siteUrl,
+        String metaTitlePt, String metaTitleEn,
+        String metaDescriptionPt, String metaDescriptionEn) {
 }

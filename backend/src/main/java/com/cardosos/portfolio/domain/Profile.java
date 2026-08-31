@@ -83,6 +83,27 @@ public class Profile {
     @Column(name = "linkedin_url", nullable = false, columnDefinition = "text")
     private String linkedinUrl;
 
+    @Column(name = "owner_name", nullable = false, length = 120)
+    private String ownerName;
+
+    @Column(name = "site_name", length = 80)
+    private String siteName;
+
+    @Column(name = "site_url", columnDefinition = "text")
+    private String siteUrl;
+
+    @Column(name = "meta_title_pt", length = 200)
+    private String metaTitlePt;
+
+    @Column(name = "meta_title_en", length = 200)
+    private String metaTitleEn;
+
+    @Column(name = "meta_description_pt", columnDefinition = "text")
+    private String metaDescriptionPt;
+
+    @Column(name = "meta_description_en", columnDefinition = "text")
+    private String metaDescriptionEn;
+
     @UpdateTimestamp
     @Column(name = "updated_at", nullable = false)
     private Instant updatedAt;
@@ -111,6 +132,13 @@ public class Profile {
         this.photoAltEn = ouAnterior(e.photoAltEn(), this.photoAltEn);
         this.githubUrl = ouAnterior(e.githubUrl(), this.githubUrl);
         this.linkedinUrl = ouAnterior(e.linkedinUrl(), this.linkedinUrl);
+        this.ownerName = ouAnterior(e.ownerName(), this.ownerName);
+        this.siteName = ouAnterior(e.siteName(), this.siteName);
+        this.siteUrl = ouAnterior(e.siteUrl(), this.siteUrl);
+        this.metaTitlePt = ouAnterior(e.metaTitlePt(), this.metaTitlePt);
+        this.metaTitleEn = ouAnterior(e.metaTitleEn(), this.metaTitleEn);
+        this.metaDescriptionPt = ouAnterior(e.metaDescriptionPt(), this.metaDescriptionPt);
+        this.metaDescriptionEn = ouAnterior(e.metaDescriptionEn(), this.metaDescriptionEn);
     }
 
     /** Nulo ou em branco fica como estava: campos obrigatorios nao se limpam por engano. */
@@ -140,4 +168,11 @@ public class Profile {
     public String getPhotoAltEn() { return photoAltEn; }
     public String getGithubUrl() { return githubUrl; }
     public String getLinkedinUrl() { return linkedinUrl; }
+    public String getOwnerName() { return ownerName; }
+    public String getSiteName() { return siteName; }
+    public String getSiteUrl() { return siteUrl; }
+    public String getMetaTitlePt() { return metaTitlePt; }
+    public String getMetaTitleEn() { return metaTitleEn; }
+    public String getMetaDescriptionPt() { return metaDescriptionPt; }
+    public String getMetaDescriptionEn() { return metaDescriptionEn; }
 }

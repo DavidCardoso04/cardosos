@@ -57,9 +57,25 @@ class ProfileRepositoryTest {
 
         perfil.applyEdit(new ProfileEdit(null, null, null, null, null, null, null, null,
                 null, null, "Indisponível até janeiro", null, null, null, null, null, null,
-                null, null, null));
+                null, null, null, null, null, null, null, null, null, null));
 
         assertThat(perfil.getBasePt()).isEqualTo(baseAntes);
         assertThat(perfil.getAvailabilityPt()).isEqualTo("Indisponível até janeiro");
+    }
+
+    /**
+     * A identidade sai do codigo e passa a viver aqui. A semente tem de trazer exatamente
+     * o que estava escrito nos catorze ficheiros, senao o site muda de nome sozinho.
+     */
+    @Test
+    void migrationSeedsTheIdentity() {
+        Profile perfil = perfis.carregar().orElseThrow();
+
+        assertThat(perfil.getOwnerName()).isEqualTo("David Cardoso");
+        assertThat(perfil.getSiteName()).isEqualTo("CardosOS");
+        assertThat(perfil.getSiteUrl()).isEqualTo("https://cardosos.dev");
+        assertThat(perfil.getMetaTitlePt()).isEqualTo("David Cardoso — Suporte e Desenvolvimento Aplicacional");
+        assertThat(perfil.getMetaTitleEn()).isEqualTo("David Cardoso — Application Support & Development");
+        assertThat(perfil.getMetaDescriptionPt()).contains("Portfólio que se lê a si próprio");
     }
 }
