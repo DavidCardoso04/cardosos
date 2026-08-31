@@ -46,8 +46,13 @@ export function AboutSection({
           </LocaleLink>
         </div>
         {/* A tira de atividade vive por baixo do cartao: mesma coluna e mesma fonte,
-            so que em dias em vez de numeros. */}
-        <div className="flex max-w-[440px] flex-[1_1_340px] flex-col">
+            so que em dias em vez de numeros.
+
+            O -mt sobe a coluna ate ao nivel do titulo "/SOBRE": sem ele os cartoes
+            comecavam a par do primeiro paragrafo e sobravam 65px por baixo do botao,
+            que era o desalinhamento que se via. So a partir de 900px, que e onde as
+            duas colunas ficam lado a lado. */}
+        <div className="flex max-w-[440px] flex-[1_1_340px] flex-col min-[900px]:-mt-12">
           <NowCard coding={coding} />
           <ActivityStrip calendar={contributions} />
         </div>
