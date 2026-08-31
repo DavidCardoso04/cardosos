@@ -51,12 +51,38 @@ export function ProjectCard({ project, badges, headingLevel = 3 }: ProjectCardPr
         </div>
       )}
 
+      {/* Sem excerto, um bloco neutro com a mesma altura do painel: a grelha tinha um
+          cartao com peso visual e dois que pareciam por acabar. O conteudo e a barra de
+          linguagens ampliada — dado real, diferente em cada projeto, e nao decoracao. */}
+      {!temPainel && (
+        <div className="relative flex aspect-[16/10] flex-col justify-end overflow-hidden bg-paper px-[22px] py-5">
+          <div aria-hidden="true" className="absolute inset-0 bg-[radial-gradient(circle_at_75%_20%,rgba(26,79,163,0.07),transparent_60%)]" />
+          {project.languages.length > 0 && (
+            <div className="relative flex flex-col gap-2">
+              {project.languages.slice(0, 3).map((lingua) => (
+                <div key={lingua.name} className="flex items-center gap-2.5">
+                  <span className="w-[86px] shrink-0 font-mono text-[9.5px] uppercase tracking-[0.07em] text-ink-faint">
+                    {lingua.name}
+                  </span>
+                  <span className="h-[3px] flex-1 overflow-hidden rounded-full bg-hairline">
+                    <span
+                      className="block h-full rounded-full bg-accent/70"
+                      style={{ width: `${Math.max(lingua.percentage, 3)}%` }}
+                    />
+                  </span>
+                </div>
+              ))}
+            </div>
+          )}
+          {selo && (
+            <span className="absolute right-3.5 top-3.5 rounded-chip border border-hairline-strong bg-surface px-2 py-[5px] font-mono text-[9px] font-medium uppercase tracking-[0.1em] text-ink-soft">
+              {selo}
+            </span>
+          )}
+        </div>
+      )}
+
       <div className="px-[22px] pb-[18px] pt-5">
-        {!temPainel && selo && (
-          <span className="mb-2 inline-block rounded-chip border border-hairline-strong px-2 py-[5px] font-mono text-[9px] font-medium uppercase tracking-[0.1em] text-ink-faint">
-            {selo}
-          </span>
-        )}
         <Heading className="mb-[7px] font-display text-card-title">{project.name}</Heading>
         {project.description && (
           <p className="mb-[15px] font-body text-[14px] leading-[1.5] text-ink-soft text-pretty">

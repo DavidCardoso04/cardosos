@@ -22,7 +22,9 @@ export function Hero({ profile }: { profile: Profile | null }) {
         {resto && ` ${resto}`}
       </h1>
 
-      <div className="mt-[clamp(80px,19vw,256px)] flex flex-wrap items-end justify-between gap-x-12 gap-y-9 pb-10">
+      {/* Era clamp(80px,19vw,256px): a 1600px davam 256px de nada entre o nome e a frase
+          que o explica, e os dois liam-se como coisas separadas por acidente. */}
+      <div className="mt-[clamp(48px,8vw,112px)] flex flex-wrap items-end justify-between gap-x-12 gap-y-9 pb-10">
         <div className="max-w-[420px] flex-[1_1_320px]">
           {/* O nome fica sempre — e a unica coisa que nao depende de dados. O cargo e a
               linha vem da base de dados, e sem eles o site diz que nao conseguiu ler. */}

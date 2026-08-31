@@ -48,8 +48,11 @@ export function ContactForm({
     }
   }
 
+  // Na variante escura os campos estavam a 1.15:1 do fundo e a borda a 1.45:1 — a norma
+  // pede 3:1 para limites de campos (WCAG 1.4.11), e viam-se como tres manchas. Com a
+  // borda a 36% o contraste e 3.32:1 — medido, nao escolhido a olho.
   const field = escuro
-    ? "w-full rounded-[9px] border border-hairline-dark bg-white/[0.06] px-3 py-2.5 font-body text-[14px] text-paper outline-none placeholder:text-paper-faint focus-visible:border-paper"
+    ? "w-full rounded-[9px] border border-white/[0.36] bg-white/[0.12] px-3 py-2.5 font-body text-[14px] text-paper outline-none placeholder:text-paper-faint focus-visible:border-paper"
     : "w-full rounded-[9px] border border-hairline-strong bg-surface px-3 py-2.5 font-body text-[14px] text-ink outline-none focus-visible:border-accent";
   const label = `mb-1.5 block font-mono text-mono-label uppercase ${escuro ? "text-paper-faint" : "text-ink-faint"}`;
 

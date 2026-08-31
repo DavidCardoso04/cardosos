@@ -23,11 +23,17 @@ export function ultimosDias(calendar: ContributionCalendar): Dia[] {
     .slice(-DIAS);
 }
 
-/** Quatro degraus, como o GitHub: nenhum, pouco, algum, muito. */
+/**
+ * Quatro degraus, como o GitHub: nenhum, pouco, algum, muito.
+ *
+ * Os valores antigos (0.3 / 0.6 / 1) deixavam o primeiro degrau a 1.29:1 do quadrado
+ * vazio — "zero contribuicoes" e "uma ou duas" eram indistinguiveis a olho. Os degraus
+ * novos separam-se o suficiente para a tira dizer alguma coisa.
+ */
 function intensidade(count: number): string {
-  if (count === 0) return "bg-hairline";
-  if (count <= 2) return "bg-accent/30";
-  if (count <= 5) return "bg-accent/60";
+  if (count === 0) return "bg-ink/[0.07]";
+  if (count <= 2) return "bg-accent/45";
+  if (count <= 5) return "bg-accent/75";
   return "bg-accent";
 }
 
