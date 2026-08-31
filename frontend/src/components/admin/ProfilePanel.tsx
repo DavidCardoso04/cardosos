@@ -105,13 +105,13 @@ export function ProfilePanel({ token }: { token: string }) {
                   <textarea
                     className={campo}
                     rows={linhas}
-                    value={perfil[chave]}
+                    value={perfil[chave] ?? ""}
                     onChange={(e) => alterar(chave, e.target.value)}
                   />
                 ) : (
                   <input
                     className={campo}
-                    value={perfil[chave]}
+                    value={perfil[chave] ?? ""}
                     onChange={(e) => alterar(chave, e.target.value)}
                   />
                 )}

@@ -8,10 +8,18 @@ import { SourceUnavailable } from "@/components/layout/SourceUnavailable";
 export function Hero({ profile }: { profile: Profile | null }) {
   const { t } = useLocale();
 
+  // O nome estava escrito aqui, partido a mao em dois span para o contorno na primeira
+  // palavra. Passa a sair do perfil: primeira palavra com contorno, o resto cheio. Um
+  // nome de uma palavra so renderiza sem contorno e sem espaco a mais.
+  const palavras = (profile?.ownerName ?? "").trim().toUpperCase().split(/\s+/).filter(Boolean);
+  const primeira = palavras[0] ?? "";
+  const resto = palavras.slice(1).join(" ");
+
   return (
     <header className="relative mx-auto max-w-[1560px] px-[clamp(20px,3.4vw,56px)]">
       <h1 className="mt-[clamp(64px,10.4vw,132px)] whitespace-nowrap text-center font-display text-hero text-ink">
-        <span className="text-transparent [-webkit-text-stroke:1.5px_#14161b]">DAVID</span> CARDOSO
+        {primeira && <span className="text-transparent [-webkit-text-stroke:1.5px_#14161b]">{primeira}</span>}
+        {resto && ` ${resto}`}
       </h1>
 
       <div className="mt-[clamp(80px,19vw,256px)] flex flex-wrap items-end justify-between gap-x-12 gap-y-9 pb-10">

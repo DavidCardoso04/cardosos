@@ -156,6 +156,9 @@ export type ProfileAdmin = {
   photoCaptionPt: string; photoCaptionEn: string;
   photoAltPt: string; photoAltEn: string;
   githubUrl: string; linkedinUrl: string;
+  ownerName: string; siteName: string | null; siteUrl: string | null;
+  metaTitlePt: string | null; metaTitleEn: string | null;
+  metaDescriptionPt: string | null; metaDescriptionEn: string | null;
 };
 
 /** O texto que o site diz sobre o David, já resolvido no idioma pedido. */
@@ -171,4 +174,10 @@ export type Profile = {
   photoAlt: string;
   githubUrl: string;
   linkedinUrl: string;
+  /** Identidade: o que era preciso caçar em catorze ficheiros até 2026-08-31. */
+  ownerName: string;
+  siteName: string;
+  siteUrl: string | null;
+  metaTitle: string;
+  metaDescription: string | null;
 };

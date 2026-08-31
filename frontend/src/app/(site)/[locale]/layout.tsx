@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { archivo, inter, jetbrainsMono } from "@/lib/fonts";
-import { getExperience, getProjects } from "@/lib/api/client";
+import { getExperience, getProfile, getProjects } from "@/lib/api/client";
 import { professionalMonths } from "@/lib/utils/duration";
 import { LocaleProvider } from "@/lib/i18n/LocaleProvider";
 import { DICTIONARY } from "@/lib/i18n/dictionary";
@@ -66,7 +66,12 @@ export default async function LocaleLayout({
   // O contador do nav mostra o número real de projetos. Sem try/catch de propósito:
   // getProjects() nunca lança (ver lib/api/client.ts) — devolve { ok: false } se o
   // back-end não responder, e o contador fica a "—" em vez de derrubar o layout.
-  const [projectsResult, experienceResult] = await Promise.all([getProjects(), getExperience(locale)]);
+  const [projectsResult, experienceResult, profileResult] = await Promise.all([
+    getProjects(),
+    getExperience(locale),
+    getProfile(locale),
+  ]);
+  const profile = profileResult.ok ? profileResult.data : null;
   const projectCount = projectsResult.ok ? projectsResult.data.length : null;
   // Só WORK e INTERNSHIP contam — ver professionalMonths(). Com formação incluída o
   // badge diria 8a 8m em vez de 1a 9m.
@@ -75,14 +80,18 @@ export default async function LocaleLayout({
   return (
     <html lang={locale} className={`${archivo.variable} ${inter.variable} ${jetbrainsMono.variable}`}>
       <body>
-        <StructuredData locale={locale} />
+        <StructuredData locale={locale} profile={profile} />
         <LocaleProvider locale={locale}>
           {/* Coluna com a altura do ecrã e o main a esticar: em páginas curtas
               (/projetos, /contacto) o rodapé encosta ao fundo em vez de ficar a meio
               com um vazio branco por baixo. Os elementos absolutos do Nav e o ChatDock
               fixo estão fora do fluxo, por isso não contam como itens do flex. */}
           <div className="relative flex min-h-dvh flex-col overflow-x-hidden">
-            <Nav projectCount={projectCount} experienceMonths={experienceMonths} />
+            <Nav
+              projectCount={projectCount}
+              experienceMonths={experienceMonths}
+              siteName={profile?.siteName ?? null}
+            />
             <main id="conteudo" className="flex-1">{children}</main>
             <Footer />
             <ChatDock />

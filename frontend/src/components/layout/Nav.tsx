@@ -13,9 +13,12 @@ import { formatDuration } from "@/lib/utils/duration";
 export function Nav({
   projectCount,
   experienceMonths,
+  siteName,
 }: {
   projectCount: number | null;
   experienceMonths: number | null;
+  /** Do perfil. Sem ele o nav nao mostra nome nenhum — nao inventa um. */
+  siteName: string | null;
 }) {
   const { locale, t } = useLocale();
   const pathname = usePathname();
@@ -42,12 +45,12 @@ export function Nav({
         {/* Escondido na capa: lá já se está em casa, e o hero mostra o nome em grande.
             Nas sub-páginas é a única forma óbvia de voltar — e devolve-lhes identidade,
             que o redesenho tinha tirado ao remover o Header da Semana 3. */}
-        {!isHome && (
+        {!isHome && siteName && (
           <LocaleLink
             href="/"
             className="font-display text-[15px] font-semibold tracking-[-0.01em] text-ink hover:text-accent"
           >
-            CardosOS
+            {siteName}
           </LocaleLink>
         )}
 

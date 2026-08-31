@@ -25,6 +25,11 @@ const PERFIL: Profile = {
   photoAlt: "Retrato de David Cardoso",
   githubUrl: "https://github.com/x",
   linkedinUrl: "https://linkedin.com/in/x",
+  ownerName: "David Cardoso",
+  siteName: "CardosOS",
+  siteUrl: "https://exemplo.invalid",
+  metaTitle: "David Cardoso — Suporte",
+  metaDescription: "descrição",
 };
 
 function experiencia(parcial: Partial<Experience>): Experience {
