@@ -55,9 +55,8 @@ export const DICTIONARY = {
       neverSynced: "por sincronizar",
     },
     activity: {
-      label: "atividade · 3 semanas",
+      label: "atividade · 45 dias",
       total: "{n} contribuições",
-      note: "commits, revisões e issues no GitHub",
     },
     projects: {
       label: "PROJETOS",
@@ -207,9 +206,8 @@ export const DICTIONARY = {
       neverSynced: "not synced yet",
     },
     activity: {
-      label: "activity · 3 weeks",
+      label: "activity · 45 days",
       total: "{n} contributions",
-      note: "commits, reviews and issues on GitHub",
     },
     projects: {
       label: "PROJECTS",

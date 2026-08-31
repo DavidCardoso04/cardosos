@@ -5,8 +5,8 @@ import { ActivityStrip, ultimosDias } from "./ActivityStrip";
 import type { ContributionCalendar } from "@/lib/api/types";
 
 /**
- * O calendário do GitHub traz 53 semanas e a última vem incompleta. A tira mostra 21
- * dias — e quando não há 21, mostra os que houver em vez de inventar quadrados.
+ * O calendário do GitHub traz 53 semanas e a última vem incompleta. A tira mostra 45
+ * dias — e quando não há 45, mostra os que houver em vez de inventar quadrados.
  */
 
 function calendario(dias: number, contagem: (i: number) => number): ContributionCalendar {
@@ -33,18 +33,18 @@ function renderizar(calendar: ContributionCalendar | null) {
 }
 
 describe("ultimosDias", () => {
-  it("corta pelo fim: fica com os 21 mais recentes", () => {
+  it("corta pelo fim: fica com os 45 mais recentes", () => {
     const calendar = calendario(371, () => 1);
     const ultimoGerado = calendar.weeks.at(-1)!.contributionDays.at(-1)!.date;
 
     const dias = ultimosDias(calendar);
 
-    expect(dias).toHaveLength(21);
+    expect(dias).toHaveLength(45);
     expect(dias.at(-1)?.date).toBe(ultimoGerado);
-    expect(dias[0].date < dias[20].date).toBe(true);
+    expect(dias[0].date < dias[44].date).toBe(true);
   });
 
-  it("com menos de 21 dias devolve os que existem, sem inventar", () => {
+  it("com menos de 45 dias devolve os que existem, sem inventar", () => {
     const dias = ultimosDias(calendario(9, () => 2));
 
     expect(dias).toHaveLength(9);
@@ -52,12 +52,12 @@ describe("ultimosDias", () => {
 });
 
 describe("ActivityStrip", () => {
-  it("mostra um quadrado por dia e o total das três semanas", () => {
-    renderizar(calendario(28, (i) => (i < 7 ? 99 : 1)));
+  it("mostra um quadrado por dia e o total do mês e meio", () => {
+    renderizar(calendario(56, (i) => (i < 11 ? 99 : 1)));
 
-    expect(screen.getAllByRole("listitem")).toHaveLength(21);
-    // Os 99 do primeiro dia ficam de fora da janela: 21 dias a 1 contribuição.
-    expect(screen.getByText("21 contribuições")).toBeInTheDocument();
+    expect(screen.getAllByRole("listitem")).toHaveLength(45);
+    // Os 99 dos primeiros dias ficam de fora da janela: 45 dias a 1 contribuição.
+    expect(screen.getByText("45 contribuições")).toBeInTheDocument();
   });
 
   it("diz que não conseguiu ler em vez de mostrar uma tira vazia", () => {
