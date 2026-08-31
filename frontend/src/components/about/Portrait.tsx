@@ -1,7 +1,9 @@
 "use client";
 
 import Image from "next/image";
-import retrato from "../../../public/david-cardoso.jpg";
+// Nome fixo e documentado em docs/ADOTAR.md: quem adota o projeto substitui o
+// ficheiro e nao mexe em codigo.
+import retrato from "../../../public/retrato.jpg";
 import type { Profile } from "@/lib/api/types";
 
 /**
@@ -13,7 +15,7 @@ export function Portrait({ profile }: { profile: Profile | null }) {
     <figure className="m-0">
       <Image
         src={retrato}
-        alt={profile ? profile.photoAlt : "David Cardoso"}
+        alt={profile?.photoAlt ?? ""}
         sizes="(min-width: 900px) 360px, 100vw"
         placeholder="blur"
         // Está acima da dobra e é o maior elemento da página — em `lazy` o retrato só
@@ -22,7 +24,7 @@ export function Portrait({ profile }: { profile: Profile | null }) {
         className="w-full rounded-card border border-hairline object-cover"
       />
       <figcaption className="mt-3 font-mono text-mono-label uppercase tracking-[0.13em] text-ink-faint">
-        {profile?.photoCaption ?? "david cardoso"}
+        {profile?.photoCaption}
       </figcaption>
     </figure>
   );

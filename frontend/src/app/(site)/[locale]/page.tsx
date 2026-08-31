@@ -47,7 +47,7 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
         stack={stackResult.ok ? stackResult.data : []}
         unavailable={isUnreachable(stackResult)}
       />
-      <CtaSection />
+      <CtaSection profile={profile} />
     </>
   );
 }

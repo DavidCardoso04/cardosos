@@ -97,9 +97,10 @@ export default async function LocaleLayout({
               projectCount={projectCount}
               experienceMonths={experienceMonths}
               siteName={profile?.siteName ?? null}
+              linkedinUrl={profile?.linkedinUrl ?? null}
             />
             <main id="conteudo" className="flex-1">{children}</main>
-            <Footer />
+            <Footer profile={profile} />
             <ChatDock />
           </div>
         </LocaleProvider>

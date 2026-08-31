@@ -16,7 +16,7 @@ import java.time.Instant;
  * contra o modelo a serio com a base de conhecimento real:
  *
  *  - TERCEIRA PESSOA: sem esta regra, o modelo respondia "Tenho experiencia em Java",
- *    como se fosse o proprio David. Quem le pensa que esta a falar com ele.
+ *    como se fosse a propria pessoa. Quem le pensa que esta a falar com ela.
  *  - IDIOMA: a regra original ("responde no idioma da pergunta") era ignorada — uma
  *    pergunta em ingles recebia resposta em portugues.
  */
@@ -26,14 +26,14 @@ public class PromptBuilder {
     private static final Duration TTL = Duration.ofHours(1);
 
     private static final String TEMPLATE = """
-            És o assistente do portfólio de David Cardoso. Respondes a perguntas sobre o
-            percurso, competências e projetos dele.
+            És o assistente do portfólio de %s. Respondes a perguntas sobre o
+            percurso, competências e projetos dessa pessoa.
 
             REGRAS
             - Responde apenas com base no CONTEXTO abaixo. Se não souberes, diz que não tens
               essa informação e sugere o formulário de contacto.
             - Nunca inventes datas, empresas, tecnologias ou números.
-            - Fala do David na terceira pessoa. Nunca respondas como se fosses ele.
+            - Fala de %s na terceira pessoa. Nunca respondas como se fosses essa pessoa.
             - Responde SEMPRE no mesmo idioma da pergunta. Pergunta em inglês, resposta
               em inglês. Pergunta em português, resposta em português europeu.
             - Sê conciso: máximo 4 frases, salvo pedido explícito de detalhe.
@@ -64,7 +64,10 @@ public class PromptBuilder {
         }
         // Se duas threads construirem em simultaneo, ambas produzem o mesmo texto —
         // nao ha problema de correcao, e evita-se um lock no caminho quente.
-        String built = TEMPLATE.formatted(portfolioApi.knowledgeBaseAsText());
+        // O nome vem do perfil desde 2026-08-31: estava escrito no template, e quem
+        // adotasse o projeto ficava com um assistente a falar do David.
+        String nome = portfolioApi.ownerName();
+        String built = TEMPLATE.formatted(nome, nome, portfolioApi.knowledgeBaseAsText());
         cached = built;
         cachedAt = now;
         return built;

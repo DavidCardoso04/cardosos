@@ -4,6 +4,7 @@ import com.cardosos.portfolio.PortfolioApi;
 import com.cardosos.portfolio.domain.Experience;
 import com.cardosos.portfolio.domain.ExperienceRepository;
 import com.cardosos.portfolio.domain.Project;
+import com.cardosos.portfolio.domain.ProfileRepository;
 import com.cardosos.portfolio.domain.ProjectRepository;
 import com.cardosos.portfolio.domain.TechStackRepository;
 import org.springframework.stereotype.Component;
@@ -20,11 +21,24 @@ class PortfolioApiImpl implements PortfolioApi {
     private final ExperienceRepository experiences;
     private final TechStackRepository stack;
     private final ProjectRepository projects;
+    private final ProfileRepository profiles;
 
-    PortfolioApiImpl(ExperienceRepository experiences, TechStackRepository stack, ProjectRepository projects) {
+    PortfolioApiImpl(ExperienceRepository experiences, TechStackRepository stack,
+                     ProjectRepository projects, ProfileRepository profiles) {
         this.experiences = experiences;
         this.stack = stack;
         this.projects = projects;
+        this.profiles = profiles;
+    }
+
+    /**
+     * Sem perfil na base de dados nao ha nome nenhum a dizer. O prompt trata o vazio: e
+     * melhor um assistente sem nome do que um assistente com o nome errado.
+     */
+    @Override
+    @Transactional(readOnly = true)
+    public String ownerName() {
+        return profiles.carregar().map(p -> p.getOwnerName()).orElse("");
     }
 
     @Override

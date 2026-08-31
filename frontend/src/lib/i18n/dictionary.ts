@@ -104,7 +104,6 @@ export const DICTIONARY = {
       lead: "Escreve aqui — a mensagem chega-me sem saíres desta página.",
       button: "Falar comigo",
       secondary: "ou vê o meu perfil no LinkedIn",
-      handle: "linkedin.com/in/david-cardoso04",
     },
     chat: {
       fab: "Perguntar sobre mim",
@@ -255,7 +254,6 @@ export const DICTIONARY = {
       lead: "Write here — the message reaches me without leaving this page.",
       button: "Talk to me",
       secondary: "or take a look at my LinkedIn profile",
-      handle: "linkedin.com/in/david-cardoso04",
     },
     chat: {
       fab: "Ask about me",

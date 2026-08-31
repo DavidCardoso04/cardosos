@@ -48,7 +48,7 @@ export function Hero({ profile }: { profile: Profile | null }) {
         </div>
 
         <div className="flex flex-col items-end gap-[9px]">
-          <SocialChips minWidth />
+          <SocialChips profile={profile} minWidth />
         </div>
       </div>
     </header>

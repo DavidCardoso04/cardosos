@@ -162,7 +162,7 @@ export function MessagesPanel({
               {/* whitespace-pre-wrap: as quebras de linha de quem escreveu são conteúdo. */}
               <p className="whitespace-pre-wrap font-body text-[15px] text-ink/[0.82]">{m.message}</p>
               <a
-                href={`mailto:${m.email}?subject=${encodeURIComponent(m.subject ?? "Re: mensagem no cardosos.dev")}`}
+                href={`mailto:${m.email}?subject=${encodeURIComponent(m.subject ?? "Re: a tua mensagem")}`}
                 className="mt-3 inline-flex items-center gap-2 rounded-pill border border-hairline-strong px-4 py-2 font-body text-[13px] font-medium text-ink hover:border-ink"
               >
                 Responder

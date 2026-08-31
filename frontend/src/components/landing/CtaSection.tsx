@@ -1,7 +1,7 @@
 "use client";
 
 import { useLocale } from "@/lib/i18n/LocaleProvider";
-import { LINKEDIN_URL } from "@/lib/data/socials";
+import type { Profile } from "@/lib/api/types";
 import { ContactForm } from "@/components/contact/ContactForm";
 
 /**
@@ -13,7 +13,7 @@ import { ContactForm } from "@/components/contact/ContactForm";
  * painel de administração. O LinkedIn fica como link secundário — há quem prefira ver o
  * perfil antes de escrever.
  */
-export function CtaSection() {
+export function CtaSection({ profile }: { profile: Profile | null }) {
   const { t } = useLocale();
 
   return (
@@ -32,7 +32,7 @@ export function CtaSection() {
         <ContactForm tone="dark" compact />
 
         <p className="mt-9 font-mono text-[12px] tracking-[0.02em] text-paper-faint">
-          <a href={LINKEDIN_URL} className="border-b border-hairline-dark pb-0.5 hover:text-paper">
+          <a href={profile?.linkedinUrl ?? "#"} className="border-b border-hairline-dark pb-0.5 hover:text-paper">
             {t.cta.secondary}
           </a>
         </p>
