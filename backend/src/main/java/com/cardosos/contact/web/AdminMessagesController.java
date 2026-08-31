@@ -5,6 +5,7 @@ import com.cardosos.contact.domain.ContactMessageRepository;
 import com.cardosos.contact.web.dto.ContactMessageDto;
 import org.springframework.http.HttpStatus;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PatchMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -52,5 +53,18 @@ class AdminMessagesController {
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Mensagem nao encontrada"));
         mensagem.markRead();
         messages.save(mensagem);
+    }
+
+    /**
+     * Apagar e definitivo: leva o texto, o email de quem escreveu e a data. Nao ha
+     * lixeira, e por isso o painel confirma antes de chamar isto.
+     */
+    @DeleteMapping("/{id}")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    @Transactional
+    void delete(@PathVariable UUID id) {
+        ContactMessage mensagem = messages.findById(id)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Mensagem nao encontrada"));
+        messages.delete(mensagem);
     }
 }

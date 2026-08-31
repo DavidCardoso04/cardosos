@@ -1,18 +1,21 @@
 "use client";
 
 import { LocaleLink } from "@/components/layout/LocaleLink";
-import type { ApiResult, CodingStats, Profile } from "@/lib/api/types";
+import type { ApiResult, CodingStats, ContributionCalendar, Profile } from "@/lib/api/types";
 import { useLocale } from "@/lib/i18n/LocaleProvider";
 import { SectionShell } from "@/components/layout/SectionShell";
 import { NowCard } from "./NowCard";
+import { ActivityStrip } from "./ActivityStrip";
 import { SourceUnavailable } from "@/components/layout/SourceUnavailable";
 
 export function AboutSection({
   coding,
   profile,
+  contributions,
 }: {
   coding: ApiResult<CodingStats>;
   profile: Profile | null;
+  contributions: ContributionCalendar | null;
 }) {
   const { t } = useLocale();
   // Linha em branco separa paragrafos: a biografia e um texto so na base de dados, para
@@ -42,7 +45,12 @@ export function AboutSection({
             <span aria-hidden="true">→</span>
           </LocaleLink>
         </div>
-        <NowCard coding={coding} />
+        {/* A tira de atividade vive por baixo do cartao: mesma coluna e mesma fonte,
+            so que em dias em vez de numeros. */}
+        <div className="flex max-w-[440px] flex-[1_1_340px] flex-col">
+          <NowCard coding={coding} />
+          <ActivityStrip calendar={contributions} />
+        </div>
       </div>
     </SectionShell>
   );

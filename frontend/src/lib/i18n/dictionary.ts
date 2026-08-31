@@ -54,6 +54,11 @@ export const DICTIONARY = {
       noData: "ainda sem dados",
       neverSynced: "por sincronizar",
     },
+    activity: {
+      label: "atividade · 3 semanas",
+      total: "{n} contribuições",
+      note: "commits, revisões e issues no GitHub",
+    },
     projects: {
       label: "PROJETOS",
       all: "Ver todos",
@@ -200,6 +205,11 @@ export const DICTIONARY = {
       notConnectedHint: "integration scheduled",
       noData: "no data yet",
       neverSynced: "not synced yet",
+    },
+    activity: {
+      label: "activity · 3 weeks",
+      total: "{n} contributions",
+      note: "commits, reviews and issues on GitHub",
     },
     projects: {
       label: "PROJECTS",

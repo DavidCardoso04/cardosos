@@ -15,6 +15,7 @@ import org.testcontainers.junit.jupiter.Testcontainers;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.jwt;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.patch;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
@@ -111,6 +112,38 @@ class AdminMessagesControllerTest {
     @Test
     void markingAnUnknownMessageIs404() throws Exception {
         mockMvc.perform(patch("/api/v1/admin/messages/" + java.util.UUID.randomUUID() + "/read")
+                        .with(jwt().authorities(() -> "ROLE_ADMIN")))
+                .andExpect(status().isNotFound());
+    }
+
+    /**
+     * Apagar mensagens e definitivo: leva o texto, o email de quem escreveu e a data. O
+     * painel confirma antes; a base de dados nao tem lixeira.
+     */
+    @Test
+    void adminDeletesAMessage() throws Exception {
+        ContactMessage mensagem = guardar("Ana");
+
+        mockMvc.perform(delete("/api/v1/admin/messages/" + mensagem.getId())
+                        .with(jwt().authorities(() -> "ROLE_ADMIN")))
+                .andExpect(status().isNoContent());
+
+        assertThat(messages.findById(mensagem.getId())).isEmpty();
+    }
+
+    @Test
+    void deletingRequiresAdmin() throws Exception {
+        ContactMessage mensagem = guardar("Bruno");
+
+        mockMvc.perform(delete("/api/v1/admin/messages/" + mensagem.getId()))
+                .andExpect(status().isUnauthorized());
+
+        assertThat(messages.findById(mensagem.getId())).isPresent();
+    }
+
+    @Test
+    void deletingSomethingThatIsNotThereAnswers404() throws Exception {
+        mockMvc.perform(delete("/api/v1/admin/messages/" + java.util.UUID.randomUUID())
                         .with(jwt().authorities(() -> "ROLE_ADMIN")))
                 .andExpect(status().isNotFound());
     }

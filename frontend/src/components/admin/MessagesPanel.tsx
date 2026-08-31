@@ -99,6 +99,26 @@ export function MessagesPanel({
     }
   }
 
+  async function apagar(m: Mensagem) {
+    // Apagar leva o texto, o email de quem escreveu e a data. Nao ha lixeira: quem
+    // confirma aqui e a ultima linha de defesa.
+    if (!window.confirm(`Apagar a mensagem de ${m.name}? Nao ha forma de a recuperar.`)) {
+      return;
+    }
+    const res = await fetch(`/api/proxy/admin/messages/${m.id}`, {
+      method: "DELETE",
+      headers: { Authorization: `Bearer ${token}` },
+    });
+    if (!res.ok) {
+      setErro("Não foi possível apagar a mensagem.");
+      return;
+    }
+    if (aberta === m.id) {
+      setAberta(null);
+    }
+    carregar();
+  }
+
   if (erro) {
     return <p role="alert" className="font-body text-[14px] text-fault">{erro}</p>;
   }
@@ -148,6 +168,13 @@ export function MessagesPanel({
                 Responder
                 <span aria-hidden="true">↗</span>
               </a>
+              <button
+                type="button"
+                onClick={() => apagar(m)}
+                className="ml-2 mt-3 inline-flex items-center rounded-pill border border-hairline-strong px-4 py-2 font-body text-[13px] font-medium text-fault hover:border-fault"
+              >
+                Apagar
+              </button>
             </div>
           )}
         </li>
