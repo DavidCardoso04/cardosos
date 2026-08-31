@@ -42,6 +42,15 @@ jobs:
       - name: Tipos
         working-directory: frontend
         run: npx tsc --noEmit
+      # Ate 2026-08-29 o lint nao corria aqui, e por isso tres erros de
+      # react-hooks/set-state-in-effect viveram no painel durante duas semanas sem
+      # ninguem os travar.
+      - name: Lint
+        working-directory: frontend
+        run: npm run lint
+      - name: Testes
+        working-directory: frontend
+        run: npm test
       # O build corre sem back-end de proposito: e a garantia de 2026-08-15, e e assim
       # que vai correr em CI para sempre.
       - name: Build

@@ -52,9 +52,38 @@ export function MessagesPanel({
     }
   }, [token, onUnreadChange]);
 
+  // Guarda de cancelamento: mudar de separador a meio do pedido fazia a resposta
+  // chegar a um componente ja desmontado. O carregar() acima continua a servir os
+  // recarregamentos depois de uma accao do utilizador.
   useEffect(() => {
-    carregar();
-  }, [carregar]);
+    let cancelado = false;
+
+    async function primeiraLeitura() {
+      try {
+        const res = await fetch("/api/proxy/admin/messages", {
+          headers: { Authorization: `Bearer ${token}` },
+          cache: "no-store",
+        });
+        if (cancelado) return;
+        if (!res.ok) {
+          setErro("Não foi possível carregar as mensagens.");
+          return;
+        }
+        const corpo = await res.json();
+        if (cancelado) return;
+        setErro(null);
+        setMensagens(corpo.data ?? []);
+        onUnreadChange(corpo.unread ?? 0);
+      } catch {
+        if (!cancelado) setErro("Não foi possível carregar as mensagens.");
+      }
+    }
+
+    primeiraLeitura();
+    return () => {
+      cancelado = true;
+    };
+  }, [token, onUnreadChange]);
 
   async function abrir(mensagem: Mensagem) {
     const aAbrir = aberta === mensagem.id ? null : mensagem.id;

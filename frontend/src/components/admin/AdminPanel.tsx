@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useState } from "react";
 import type { ProjectAdmin } from "@/lib/api/types";
+import { esquecerToken, useAdminToken } from "@/lib/admin/useAdminToken";
 import { LoginForm } from "./LoginForm";
 import { MessagesPanel } from "./MessagesPanel";
 import { ProjectForm } from "./ProjectForm";
@@ -12,18 +13,14 @@ import { ExperiencePanel } from "./ExperiencePanel";
 type Separador = "projetos" | "perfil" | "experiencia" | "stack" | "mensagens";
 
 export function AdminPanel() {
-  const [token, setToken] = useState<string | null>(null);
-  const [ready, setReady] = useState(false);
+  // O token vem do sessionStorage por useSyncExternalStore: ler num efeito e escrever no
+  // estado renderizava duas vezes e era o que o linter apanhava.
+  const token = useAdminToken();
   const [projects, setProjects] = useState<ProjectAdmin[]>([]);
   const [aberto, setAberto] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [separador, setSeparador] = useState<Separador>("projetos");
   const [porLer, setPorLer] = useState(0);
-
-  useEffect(() => {
-    setToken(sessionStorage.getItem("cardosos-admin-token"));
-    setReady(true);
-  }, []);
 
   const load = useCallback(async (bearer: string) => {
     const res = await fetch("/api/proxy/admin/projects", {
@@ -31,8 +28,7 @@ export function AdminPanel() {
     });
     if (res.status === 401 || res.status === 403) {
       // token expirado ou inválido — volta ao login em vez de mostrar lista vazia
-      sessionStorage.removeItem("cardosos-admin-token");
-      setToken(null);
+      esquecerToken();
       return;
     }
     if (!res.ok) {
@@ -43,9 +39,36 @@ export function AdminPanel() {
     setProjects(await res.json());
   }, []);
 
+  // Guarda de cancelamento: sair da pagina a meio do pedido fazia a resposta chegar a um
+  // componente ja desmontado.
   useEffect(() => {
-    if (token) load(token);
-  }, [token, load]);
+    if (!token) return;
+    let cancelado = false;
+
+    async function primeiraLeitura(bearer: string) {
+      const res = await fetch("/api/proxy/admin/projects", {
+        headers: { Authorization: `Bearer ${bearer}` },
+      });
+      if (cancelado) return;
+      if (res.status === 401 || res.status === 403) {
+        esquecerToken();
+        return;
+      }
+      if (!res.ok) {
+        setError("Não foi possível carregar os projetos.");
+        return;
+      }
+      const dados = await res.json();
+      if (cancelado) return;
+      setError(null);
+      setProjects(dados);
+    }
+
+    primeiraLeitura(token);
+    return () => {
+      cancelado = true;
+    };
+  }, [token]);
 
   // RF-02: a ordem existia no back-end e no endpoint, e nunca teve controlo nenhum.
   async function mover(project: ProjectAdmin, delta: number) {
@@ -74,8 +97,7 @@ export function AdminPanel() {
   }
 
   function logout() {
-    sessionStorage.removeItem("cardosos-admin-token");
-    setToken(null);
+    esquecerToken();
     setProjects([]);
     setAberto(null);
     setSeparador("projetos");
@@ -86,17 +108,12 @@ export function AdminPanel() {
       ativo ? "border-ink bg-ink text-paper" : "border-hairline-strong bg-transparent text-ink"
     }`;
 
-  // Evita mostrar o login por um instante antes de ler o sessionStorage. O min-h
-  // reserva o espaco do formulario: sem ele o conteudo aparecia do nada e empurrava
-  // a pagina, o que o Lighthouse media como layout shift de 0.14.
-  if (!ready) {
-    return <div className="min-h-[248px]" aria-hidden="true" />;
-  }
-
+  // O min-h reserva o espaco do formulario: sem ele o conteudo aparecia do nada e
+  // empurrava a pagina, o que o Lighthouse media como layout shift de 0.14.
   if (!token) {
     return (
       <div className="min-h-[248px]">
-        <LoginForm onToken={setToken} />
+        <LoginForm />
       </div>
     );
   }
