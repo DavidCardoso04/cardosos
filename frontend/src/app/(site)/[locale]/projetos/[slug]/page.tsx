@@ -2,6 +2,7 @@ import { notFound } from "next/navigation";
 import Markdown from "react-markdown";
 import rehypeSanitize from "rehype-sanitize";
 import { getProjectBySlug, getProjects } from "@/lib/api/client";
+import { perfilParaSeo } from "@/lib/seo/metadata";
 import { LOCALES } from "@/lib/i18n/routing";
 import { BackLink } from "@/components/layout/BackLink";
 import { LanguageBar } from "@/components/portfolio/LanguageBar";
@@ -16,8 +17,9 @@ export async function generateStaticParams() {
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string; slug: string }> }) {
   const { locale, slug } = await params;
-  const result = await getProjectBySlug(slug, locale);
+  const [result, perfil] = await Promise.all([getProjectBySlug(slug, locale), perfilParaSeo(locale)]);
   if (!result.ok) return {};
+  const nome = perfil?.siteName ?? perfil?.ownerName ?? "";
 
   const p = result.data;
   // Nem todos os repositórios têm descrição no GitHub, e uma página sem meta description
@@ -28,13 +30,13 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
     [
       locale === "en" ? `Project ${p.name}` : `Projeto ${p.name}`,
       p.primaryLanguage,
-      locale === "en" ? "in David Cardoso's portfolio" : "no portfólio de David Cardoso",
+      nome ? (locale === "en" ? `in ${nome}'s portfolio` : `no portfólio de ${nome}`) : null,
     ]
       .filter(Boolean)
       .join(" · ");
 
   return {
-    title: `${p.name} — David Cardoso`,
+    title: nome ? `${p.name} — ${nome}` : p.name,
     description: descricao,
     alternates: {
       canonical: `/${locale}/projetos/${slug}`,
@@ -44,7 +46,7 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
         "x-default": `/pt/projetos/${slug}`,
       },
     },
-    openGraph: { type: "article", title: `${p.name} — David Cardoso`, description: descricao },
+    openGraph: { type: "article", title: nome ? `${p.name} — ${nome}` : p.name, description: descricao },
   };
 }
 

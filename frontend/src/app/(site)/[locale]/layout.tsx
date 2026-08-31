@@ -10,7 +10,7 @@ import { Nav } from "@/components/layout/Nav";
 import { Footer } from "@/components/layout/Footer";
 import { ChatDock } from "@/components/chat/ChatDock";
 import { StructuredData } from "@/components/seo/StructuredData";
-import { SITE_URL } from "@/lib/seo/metadata";
+import { baseDoSite, perfilParaSeo } from "@/lib/seo/metadata";
 import "../../globals.css";
 
 export function generateStaticParams() {
@@ -24,13 +24,19 @@ export async function generateMetadata({
 }): Promise<Metadata> {
   const { locale } = await params;
   const t = DICTIONARY[isLocale(locale) ? locale : DEFAULT_LOCALE];
+  const perfilSeo = await perfilParaSeo(locale);
+
+  // O titulo e a descricao do site vinham do dicionario. Passam a vir do perfil, com o
+  // dicionario como queda para o build correr sem back-end.
+  const titulo = perfilSeo?.metaTitle ?? t.meta.title;
+  const descricao = perfilSeo?.metaDescription ?? t.meta.description;
 
   const outro = locale === "en" ? "pt" : "en";
 
   return {
-    metadataBase: new URL(SITE_URL),
-    title: t.meta.title,
-    description: t.meta.description,
+    metadataBase: new URL(baseDoSite(perfilSeo)),
+    title: titulo,
+    description: descricao,
     alternates: {
       canonical: `/${locale}`,
       // hreflang: sem isto, o Google trata as duas versoes como conteudo duplicado e
@@ -40,12 +46,12 @@ export async function generateMetadata({
     openGraph: {
       type: "website",
       url: `/${locale}`,
-      title: t.meta.title,
-      description: t.meta.description,
+      title: titulo,
+      description: descricao,
       locale: locale === "en" ? "en_US" : "pt_PT",
       alternateLocale: outro === "en" ? "en_US" : "pt_PT",
     },
-    twitter: { card: "summary_large_image", title: t.meta.title, description: t.meta.description },
+    twitter: { card: "summary_large_image", title: titulo, description: descricao },
   };
 }
 

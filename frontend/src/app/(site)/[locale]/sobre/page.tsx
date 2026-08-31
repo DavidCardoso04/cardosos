@@ -1,7 +1,13 @@
 import { getExperience, getProfile, getStack, isUnreachable } from "@/lib/api/client";
 import { AboutDetail } from "@/components/about/AboutDetail";
+import { perfilParaSeo, tituloDaPagina } from "@/lib/seo/metadata";
 
-export const metadata = { title: "Sobre — David Cardoso" };
+/** Titulo com o nome do site, que vem do perfil — ate 2026-08-31 estava escrito aqui. */
+export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }) {
+  const { locale } = await params;
+  const perfil = await perfilParaSeo(locale);
+  return { title: tituloDaPagina(locale === "en" ? "About" : "Sobre", perfil) };
+}
 
 export default async function AboutPage({ params }: { params: Promise<{ locale: string }> }) {
   const { locale } = await params;
