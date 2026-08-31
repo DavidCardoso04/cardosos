@@ -8,5 +8,6 @@ public record StackEditRequest(
         @Size(max = 64) String name,
         StackCategory category,
         Integer sortOrder,
-        Boolean visible) {
+        Boolean visible,
+        Boolean featured) {
 }

@@ -56,6 +56,7 @@ class AdminStackController {
         TechStack item = new TechStack(request.name(), request.category(),
                 request.sortOrder() == null ? 0 : request.sortOrder(),
                 request.visible() == null || request.visible());
+        item.applyEdit(null, null, null, null, request.featured());
         return StackItemAdminDto.from(stack.save(item));
     }
 
@@ -68,7 +69,8 @@ class AdminStackController {
                 && stack.existsByNameIgnoreCase(request.name())) {
             throw new ResponseStatusException(HttpStatus.CONFLICT, "Ja existe: " + request.name());
         }
-        item.applyEdit(request.name(), request.category(), request.sortOrder(), request.visible());
+        item.applyEdit(request.name(), request.category(), request.sortOrder(), request.visible(),
+                request.featured());
         return StackItemAdminDto.from(item);
     }
 

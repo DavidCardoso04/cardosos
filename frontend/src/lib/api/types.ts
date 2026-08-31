@@ -112,7 +112,7 @@ export type Experience = {
   durationMonths: number;
 };
 
-export type TechStack = { name: string; category: string };
+export type TechStack = { name: string; category: string; featured: boolean };
 
 /** O que o painel vê de uma entrada do percurso: os dois idiomas e os campos de credencial. */
 export type ExperienceAdmin = {
@@ -142,6 +142,8 @@ export type StackItemAdmin = {
   category: StackCategory;
   sortOrder: number;
   visible: boolean;
+  /** Editorial: o que se domina, marcado no painel. */
+  featured: boolean;
 };
 
 /** Os vinte campos do perfil, nos dois idiomas — é o que o painel edita. */

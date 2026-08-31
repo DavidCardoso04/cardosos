@@ -9,5 +9,6 @@ public record StackCreateRequest(
         @NotBlank @Size(max = 64) String name,
         @NotNull StackCategory category,
         Integer sortOrder,
-        Boolean visible) {
+        Boolean visible,
+        Boolean featured) {
 }

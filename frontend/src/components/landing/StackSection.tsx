@@ -35,7 +35,14 @@ export function StackSection({
                 {items?.map((item) => (
                   <li
                     key={item.name}
-                    className="rounded-pill border border-hairline bg-surface px-3.5 py-1.5 font-body text-[13px] font-medium text-ink"
+                    // O destaque e editorial: marca-se no painel o que se domina, que nao
+                    // e o mesmo que aquilo em que se escreveram mais linhas. Sem ele a
+                    // seccao eram trinta chips iguais, sem hierarquia nenhuma.
+                    className={
+                      item.featured
+                        ? "rounded-pill border border-accent bg-accent px-3.5 py-1.5 font-body text-[13px] font-semibold text-white"
+                        : "rounded-pill border border-hairline bg-surface px-3.5 py-1.5 font-body text-[13px] font-medium text-ink-soft"
+                    }
                   >
                     {item.name}
                   </li>

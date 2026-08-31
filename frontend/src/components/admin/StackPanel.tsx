@@ -166,6 +166,7 @@ export function StackPanel({ token }: { token: string }) {
                   </option>
                 ))}
               </select>
+              {item.featured && <span className="font-mono text-mono-data text-accent">destaque</span>}
               {!item.visible && <span className="font-mono text-mono-data text-ink-faint">escondido</span>}
             </div>
 
@@ -177,6 +178,10 @@ export function StackPanel({ token }: { token: string }) {
               <button type="button" className={botao} aria-label={`Descer ${item.name}`}
                       onClick={() => editar(item, { sortOrder: item.sortOrder + 1 })}>
                 ↓
+              </button>
+              <button type="button" className={botao} aria-pressed={item.featured}
+                      onClick={() => editar(item, { featured: !item.featured })}>
+                {item.featured ? "Tirar destaque" : "Destacar"}
               </button>
               <button type="button" className={botao} aria-pressed={!item.visible}
                       onClick={() => editar(item, { visible: !item.visible })}>
