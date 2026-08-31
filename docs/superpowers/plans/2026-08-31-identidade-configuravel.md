@@ -9,11 +9,21 @@ perfil, editáveis no painel. No fim, `grep` pelo nome antigo tem de dar zero.
 
 ## Progresso
 
-- [ ] Tarefa 1 — campos de identidade no perfil (`V19`)
-- [ ] Tarefa 2 — o site lê a identidade
-- [ ] Tarefa 3 — títulos e SEO por `generateMetadata`
-- [ ] Tarefa 4 — assistente e imagens
-- [ ] Tarefa 5 — `ADOTAR.md` e a prova do `grep`
+- [x] Tarefa 1 — campos de identidade no perfil (`V19`) · `d62232f`
+- [x] Tarefa 2 — o site lê a identidade · `225ad73`
+- [x] Tarefa 3 — títulos e SEO por `generateMetadata` · `d5e3724`
+- [x] Tarefa 4 — assistente e imagens · `3b0b8a0`
+- [x] Tarefa 5 — `ADOTAR.md` e a prova do `grep`
+
+**Encontrado durante a execução:**
+
+- **Tornar o JSON-LD dinâmico abriu um buraco de segurança que não existia.** O
+  `JSON.stringify` escapa aspas mas não escapa `/`: um valor do perfil com `</script>`
+  fechava o bloco e o resto era lido como HTML. O `<` passa a sair escapado.
+- **O `socials.ts` também tinha de morrer.** Não estava na lista original — os links do
+  GitHub e do LinkedIn são identidade tanto como o nome, e estavam num ficheiro estático.
+- **As quedas do dicionário tinham o nome escrito.** O `grep` final apanhou-as: eram o
+  título por omissão para quando o perfil não responde. Passaram a genéricas.
 
 ## Restrições globais
 

@@ -5,7 +5,9 @@ export const DICTIONARY = {
   pt: {
     skip: "Saltar para o conteúdo",
     meta: {
-      title: "David Cardoso — Suporte e Desenvolvimento Aplicacional",
+      // Queda para quando o perfil nao pode ser lido — no build sem back-end, por
+      // exemplo. Generico de proposito: sem perfil o site nao sabe de quem e.
+      title: "Portfólio",
       description:
         "Portfólio que se lê a si próprio: os projetos, as linguagens e o percurso vêm do GitHub e da base de dados, não de texto escrito há seis meses.",
     },
@@ -157,7 +159,7 @@ export const DICTIONARY = {
   en: {
     skip: "Skip to content",
     meta: {
-      title: "David Cardoso — Application Support & Development",
+      title: "Portfolio",
       description:
         "A portfolio that reads itself: the projects, languages and track record come from GitHub and the database, not from text written six months ago.",
     },
