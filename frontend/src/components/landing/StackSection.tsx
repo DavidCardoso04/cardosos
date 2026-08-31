@@ -40,7 +40,7 @@ export function StackSection({
                     // seccao eram trinta chips iguais, sem hierarquia nenhuma.
                     className={
                       item.featured
-                        ? "rounded-pill border border-accent bg-accent px-3.5 py-1.5 font-body text-[13px] font-semibold text-white"
+                        ? "rounded-pill border border-ink bg-ink px-3.5 py-1.5 font-body text-[13px] font-semibold text-paper"
                         : "rounded-pill border border-hairline bg-surface px-3.5 py-1.5 font-body text-[13px] font-medium text-ink-soft"
                     }
                   >

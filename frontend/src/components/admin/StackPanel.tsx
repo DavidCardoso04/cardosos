@@ -166,7 +166,7 @@ export function StackPanel({ token }: { token: string }) {
                   </option>
                 ))}
               </select>
-              {item.featured && <span className="font-mono text-mono-data text-accent">destaque</span>}
+              {item.featured && <span className="font-mono text-mono-data text-ink">destaque</span>}
               {!item.visible && <span className="font-mono text-mono-data text-ink-faint">escondido</span>}
             </div>
 
