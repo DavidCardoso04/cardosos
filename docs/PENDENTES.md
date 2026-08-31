@@ -353,12 +353,13 @@ Enquanto não existir, o Resend só envia de `onboarding@resend.dev` para o emai
 **Acrescentado na Semana 6 — o que também fica preso a isto:**
 
 - **fail2ban.** Precisa da VPS. Sem servidor não há sequer logs de SSH para vigiar.
-- **Backups automáticos.** Os scripts existem e o ciclo de restauro está testado
-  (`docs/RESTAURO.md`), mas correm à mão. Faltam o cron, a cifra do dump (`age` ou `gpg`)
-  e o envio para o Cloudflare R2. Um backup no mesmo disco da base de dados não protege
-  do caso que mais interessa: perder o disco.
-- **Restauro periódico de verificação**, num ambiente separado. Um backup nunca
-  restaurado é uma suposição, não uma garantia.
+- **Backups: cifra, verificação e agendamento feitos a 2026-08-31.** O dump vai cifrado
+  com chave pública (o servidor cifra, só a tua chave privada decifra), há
+  `verificar-backup.sh` que restaura num container descartável e falha se vier vazio, e
+  `cardosos-backup.cron` com as duas entradas prontas. **Por fazer:** correr isto num
+  servidor — sem VPS o cron nunca foi instalado — e um destino verdadeiramente fora da
+  máquina. Hoje a segunda cópia é uma pasta local, o que protege de apagar por engano mas
+  não de perder o disco.
 
 ## 4.2b O PAT do GitHub não lê o estado do Actions
 **Gravidade: nenhuma no que corre — é só visibilidade.** O CI em si está **verde desde 2026-08-23**,
