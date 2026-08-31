@@ -1,12 +1,10 @@
 "use client";
 
 import type { Profile } from "@/lib/api/types";
-import { useLocale } from "@/lib/i18n/LocaleProvider";
 import { SocialChips } from "@/components/layout/SocialChips";
 import { SourceUnavailable } from "@/components/layout/SourceUnavailable";
 
 export function Hero({ profile }: { profile: Profile | null }) {
-  const { t } = useLocale();
 
   // O nome estava escrito aqui, partido a mao em dois span para o contorno na primeira
   // palavra. Passa a sair do perfil: primeira palavra com contorno, o resto cheio. Um
@@ -33,20 +31,11 @@ export function Hero({ profile }: { profile: Profile | null }) {
               <h2 className="mb-2.5 font-display text-[21px] font-semibold leading-[1.2] tracking-[-0.01em]">
                 {profile.role}
               </h2>
-              <p className="mb-[22px] font-body text-body text-ink-soft text-pretty">{profile.heroLine}</p>
+              <p className="font-body text-body text-ink-soft text-pretty">{profile.heroLine}</p>
             </>
           ) : (
-            <div className="mb-[22px]">
-              <SourceUnavailable source="api" />
-            </div>
+            <SourceUnavailable source="api" />
           )}
-          <a
-            href="#projetos"
-            className="inline-flex items-center gap-2 rounded-pill bg-accent px-5 py-[13px] font-body text-nav font-medium text-white hover:bg-accent-deep"
-          >
-            {t.hero.cta}
-            <span aria-hidden="true" className="text-[11px]">↗</span>
-          </a>
         </div>
 
         <div className="flex flex-col items-end gap-[9px]">

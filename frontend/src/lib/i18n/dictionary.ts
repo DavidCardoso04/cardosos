@@ -30,9 +30,6 @@ export const DICTIONARY = {
       colophon: "Este site",
       contact: "Contacto",
     },
-    hero: {
-      cta: "Ver projetos",
-    },
     about: {
       label: "SOBRE",
       more: "Ver mais sobre mim",
@@ -177,9 +174,6 @@ export const DICTIONARY = {
       experience: "Experience",
       colophon: "This site",
       contact: "Contact",
-    },
-    hero: {
-      cta: "See projects",
     },
     about: {
       label: "ABOUT",
