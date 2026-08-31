@@ -24,29 +24,29 @@ function Linha({
   const { t } = useLocale();
 
   return (
-    <div className="flex flex-col gap-[5px] border-b border-hairline py-[15px]">
+    <div className="flex flex-col gap-[5px] border-b border-hairline-dark py-[15px]">
       <div className="flex items-center gap-[7px]">
         <span
           aria-hidden="true"
-          className={`h-[5px] w-[5px] rounded-full ${estado === "ligada" ? "bg-accent" : "bg-ink-ghost"}`}
+          className={`h-[5px] w-[5px] rounded-full ${estado === "ligada" ? "bg-paper" : "bg-paper-faint/40"}`}
         />
-        <span className="font-mono text-[10px] uppercase tracking-[0.09em] text-ink-faint">{label}</span>
+        <span className="font-mono text-[10px] uppercase tracking-[0.09em] text-paper-faint">{label}</span>
         <span className="flex-1" />
-        <span className="font-mono text-[10px] text-ink-ghost">{source}</span>
+        <span className="font-mono text-[10px] text-paper-faint">{source}</span>
       </div>
 
       {estado === "indisponivel" ? (
-        <SourceUnavailable source={source} />
+        <SourceUnavailable source={source} tone="dark" />
       ) : (
         <>
           <span
             className={`font-mono text-[14px] font-medium tracking-[-0.01em] ${
-              estado === "ligada" ? "text-ink" : "text-ink-ghost"
+              estado === "ligada" ? "text-paper" : "text-paper-faint"
             }`}
           >
             {estado === "ligada" ? value : estado === "sem-dados" ? t.now.noData : t.now.notConnected}
           </span>
-          <span className="font-mono text-[11px] text-ink-soft">
+          <span className="font-mono text-[11px] text-paper-soft">
             {/* "integração agendada" só faz sentido em fontes por ligar. Uma fonte ligada
                 mas ainda sem valores não tem nada a acrescentar — melhor calada. */}
             {estado === "ligada" ? meta : estado === "por-ligar" ? t.now.notConnectedHint : null}
@@ -115,13 +115,13 @@ export function NowCard({ coding }: { coding: ApiResult<CodingStats> }) {
     : undefined;
 
   return (
-    <div className="max-w-[440px] flex-[1_1_340px] rounded-card border border-hairline bg-surface px-6 pb-5 pt-[22px]">
+    <div className="max-w-[440px] flex-[1_1_340px] rounded-card border border-hairline-dark bg-nightfall px-6 pb-5 pt-[22px] text-paper">
       <div className="mb-1.5 flex items-center justify-between">
         <span className="font-display text-[15px] font-bold tracking-[0.14em]">{t.now.title}</span>
-        <span className="flex items-center gap-1.5 font-mono text-[10.5px] text-ink-faint">
+        <span className="flex items-center gap-1.5 font-mono text-[10.5px] text-paper-faint">
           <span
             aria-hidden="true"
-            className={`h-1.5 w-1.5 rounded-full ${github?.syncedAt ? "bg-accent" : "bg-ink-ghost"}`}
+            className={`h-1.5 w-1.5 rounded-full ${github?.syncedAt ? "bg-paper" : "bg-paper-faint/40"}`}
             style={github?.syncedAt ? { animation: "live-pulse 2.4s ease-in-out infinite" } : undefined}
           />
           {/* Sem sincronização não há hora nenhuma para mostrar — antes dizia sempre
@@ -130,8 +130,8 @@ export function NowCard({ coding }: { coding: ApiResult<CodingStats> }) {
         </span>
       </div>
 
-      <div className="border-b border-hairline pb-3.5">
-        <SourceRail label={t.now.rail} />
+      <div className="border-b border-hairline-dark pb-3.5">
+        <SourceRail label={t.now.rail} tone="dark" />
       </div>
 
       <div className="flex flex-col">
@@ -157,7 +157,7 @@ export function NowCard({ coding }: { coding: ApiResult<CodingStats> }) {
         />
       </div>
 
-      <p className="mt-3.5 font-mono text-mono-data text-ink-ghost">{t.now.note}</p>
+      <p className="mt-3.5 font-mono text-mono-data text-paper-faint">{t.now.note}</p>
     </div>
   );
 }
