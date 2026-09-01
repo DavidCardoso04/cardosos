@@ -6,6 +6,8 @@ import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.core.task.TaskExecutor;
 import org.springframework.stereotype.Component;
 
+import java.util.EnumMap;
+import java.util.Map;
 import java.util.concurrent.atomic.AtomicBoolean;
 
 /**
@@ -16,6 +18,10 @@ import java.util.concurrent.atomic.AtomicBoolean;
  * A guarda e um AtomicBoolean e nao um lock distribuido de proposito: enquanto houver uma
  * instancia, chega. Com varias instancias a pior consequencia sao duas sincronizacoes
  * simultaneas, e essas ja sao idempotentes (SyncIdempotencyTest).
+ *
+ * Uma guarda POR FONTE, e nao uma para todas: ate 2026-09-01 era uma so, e pedir GitHub e
+ * WakaTime ao mesmo tempo fazia a segunda ser ignorada em silencio. Sao integracoes
+ * diferentes, com tabelas diferentes — nao ha razao para uma esperar pela outra.
  */
 @Component
 public class BackgroundSyncRunner {
@@ -24,7 +30,7 @@ public class BackgroundSyncRunner {
 
     private final SyncOrchestrator orchestrator;
     private final TaskExecutor taskExecutor;
-    private final AtomicBoolean aCorrer = new AtomicBoolean(false);
+    private final Map<SyncSource, AtomicBoolean> aCorrer = new EnumMap<>(SyncSource.class);
 
     // @Qualifier obrigatorio: o Spring regista dois TaskExecutor (applicationTaskExecutor
     // e taskScheduler) e sem isto o contexto nem arranca.
@@ -34,10 +40,14 @@ public class BackgroundSyncRunner {
         this.taskExecutor = taskExecutor;
     }
 
-    /** @return true se a sincronizacao arrancou; false se ja havia uma a correr. */
+    /** @return true se a sincronizacao arrancou; false se ja havia uma DESTA fonte a correr. */
     public boolean trigger(SyncSource source) {
-        if (!aCorrer.compareAndSet(false, true)) {
-            log.info("Sincronizacao de {} pedida com outra ja a correr — ignorada", source);
+        AtomicBoolean guarda;
+        synchronized (aCorrer) {
+            guarda = aCorrer.computeIfAbsent(source, s -> new AtomicBoolean(false));
+        }
+        if (!guarda.compareAndSet(false, true)) {
+            log.info("Sincronizacao de {} pedida com outra da mesma fonte a correr — ignorada", source);
             return false;
         }
         taskExecutor.execute(() -> {
@@ -48,7 +58,7 @@ public class BackgroundSyncRunner {
                 // excecao morrer sem rasto dentro do executor.
                 log.warn("Sincronizacao de {} por webhook falhou", source, e);
             } finally {
-                aCorrer.set(false);
+                guarda.set(false);
             }
         });
         return true;

@@ -18,6 +18,7 @@ export function AdminPanel() {
   const token = useAdminToken();
   const [projects, setProjects] = useState<ProjectAdmin[]>([]);
   const [aberto, setAberto] = useState<string | null>(null);
+  const [aSincronizar, setASincronizar] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [separador, setSeparador] = useState<Separador>("projetos");
   const [porLer, setPorLer] = useState(0);
@@ -86,14 +87,37 @@ export function AdminPanel() {
     load(token);
   }
 
+  /**
+   * As duas fontes de uma vez. Ate 2026-09-01 so pedia a do GitHub, e a da WakaTime
+   * ficava a espera do cron das 03:30 — com o servidor desligado a essa hora, esperava
+   * para sempre.
+   *
+   * Em paralelo e nao em fila: sao independentes, e uma falhar nao e razao para a outra
+   * nao correr. O nome da que falhou vai na mensagem — "nao foi possivel sincronizar"
+   * sem dizer o que falhou obriga a ir aos registos.
+   */
   async function sincronizar() {
     if (!token) return;
-    const res = await fetch("/api/proxy/admin/sync/github", {
-      method: "POST",
-      headers: { Authorization: `Bearer ${token}` },
-    });
-    setError(res.ok ? null : "Não foi possível pedir a sincronização.");
-    if (res.ok) load(token);
+    setASincronizar(true);
+    setError(null);
+
+    const fontes = ["github", "wakatime"] as const;
+    const respostas = await Promise.all(
+      fontes.map((fonte) =>
+        fetch(`/api/proxy/admin/sync/${fonte}`, {
+          method: "POST",
+          headers: { Authorization: `Bearer ${token}` },
+        }).then(
+          (r) => ({ fonte, ok: r.ok }),
+          () => ({ fonte, ok: false }),
+        ),
+      ),
+    );
+
+    setASincronizar(false);
+    const falhadas = respostas.filter((r) => !r.ok).map((r) => r.fonte);
+    setError(falhadas.length === 0 ? null : `Falhou a sincronização: ${falhadas.join(", ")}.`);
+    load(token);
   }
 
   function logout() {
@@ -144,9 +168,10 @@ export function AdminPanel() {
           <button
             type="button"
             onClick={sincronizar}
-            className="rounded-pill border border-hairline-strong px-4 py-2 font-body text-[13px] font-medium text-ink hover:border-ink"
+            disabled={aSincronizar}
+            className="rounded-pill border border-hairline-strong px-4 py-2 font-body text-[13px] font-medium text-ink hover:border-ink disabled:opacity-60"
           >
-            Sincronizar agora
+            {aSincronizar ? "A sincronizar…" : "Sincronizar agora"}
           </button>
           <button
             type="button"
