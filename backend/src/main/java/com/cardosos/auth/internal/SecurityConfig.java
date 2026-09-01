@@ -1,5 +1,6 @@
 package com.cardosos.auth.internal;
 
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.http.HttpMethod;
@@ -32,6 +33,12 @@ import java.util.List;
 @Configuration
 @EnableWebSecurity
 public class SecurityConfig {
+
+    private final List<String> corsOrigins;
+
+    SecurityConfig(@Value("${app.cors-origins:}") List<String> corsOrigins) {
+        this.corsOrigins = corsOrigins;
+    }
 
     @Bean
     PasswordEncoder passwordEncoder() {
@@ -70,8 +77,11 @@ public class SecurityConfig {
 
     private CorsConfigurationSource corsSource() {
         CorsConfiguration config = new CorsConfiguration();
-        // §439 do Documento Técnico. Em produção junta-se https://cardosos.dev.
-        config.setAllowedOrigins(List.of("http://localhost:3000"));
+        // §439 do Documento Técnico. Vem de app.cors-origins e em produção fica vazio:
+        // o browser nunca chama esta API — fala com o Next, que a chama por dentro da
+        // rede. Estava fixo em localhost:3000 com um comentário a prometer que alguém
+        // se lembraria de acrescentar o domínio.
+        config.setAllowedOrigins(corsOrigins);
         config.setAllowedMethods(List.of("GET", "POST", "PATCH", "OPTIONS"));
         config.setAllowedHeaders(List.of("Authorization", "Content-Type"));
         UrlBasedCorsConfigurationSource source = new UrlBasedCorsConfigurationSource();

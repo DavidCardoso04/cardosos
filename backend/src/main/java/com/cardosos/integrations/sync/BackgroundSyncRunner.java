@@ -40,8 +40,14 @@ public class BackgroundSyncRunner {
         this.taskExecutor = taskExecutor;
     }
 
-    /** @return true se a sincronizacao arrancou; false se ja havia uma DESTA fonte a correr. */
-    public boolean trigger(SyncSource source) {
+    /**
+     * @return true se a sincronizacao arrancou; false se ja havia uma DESTA fonte a correr.
+     *
+     * O tipo e um argumento e nao WEBHOOK fixo: ate 2026-09-01 o botao "Sincronizar agora"
+     * do painel ficava registado no sync_log como se fosse um webhook do GitHub. Quando se
+     * vai ao registo perceber porque e que uma sincronizacao correu, essa mentira custa.
+     */
+    public boolean trigger(SyncSource source, TriggerType tipo) {
         AtomicBoolean guarda;
         synchronized (aCorrer) {
             guarda = aCorrer.computeIfAbsent(source, s -> new AtomicBoolean(false));
@@ -52,11 +58,11 @@ public class BackgroundSyncRunner {
         }
         taskExecutor.execute(() -> {
             try {
-                orchestrator.run(source, TriggerType.WEBHOOK);
+                orchestrator.run(source, tipo);
             } catch (Exception e) {
                 // O orquestrador ja regista a falha no sync_log; aqui so nao se deixa a
                 // excecao morrer sem rasto dentro do executor.
-                log.warn("Sincronizacao de {} por webhook falhou", source, e);
+                log.warn("Sincronizacao de {} ({}) falhou", source, tipo, e);
             } finally {
                 guarda.set(false);
             }

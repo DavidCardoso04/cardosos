@@ -3,6 +3,7 @@ package com.cardosos.integrations.web;
 import com.cardosos.integrations.internal.WebhookSignatureVerifier;
 import com.cardosos.integrations.sync.BackgroundSyncRunner;
 import com.cardosos.integrations.sync.SyncSource;
+import com.cardosos.integrations.sync.TriggerType;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -45,7 +46,7 @@ public class GithubWebhookController {
         }
 
         if (evento != null && EVENTOS_QUE_SINCRONIZAM.contains(evento)) {
-            backgroundSyncRunner.trigger(SyncSource.GITHUB);
+            backgroundSyncRunner.trigger(SyncSource.GITHUB, TriggerType.WEBHOOK);
             return ResponseEntity.accepted().build();
         }
 

@@ -1,8 +1,8 @@
 package com.cardosos.contact.web;
 
 import com.cardosos.contact.domain.ContactMessageRepository;
-import com.cardosos.contact.internal.RateLimiter;
 import com.cardosos.shared.ratelimit.PersistentRateLimiter;
+import com.cardosos.shared.web.ClientIp;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -23,7 +23,7 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 @WebMvcTest(ContactController.class)
-@Import(RateLimiter.class)
+@Import(ClientIp.class)
 class ContactControllerTest {
 
     @Autowired
@@ -35,8 +35,8 @@ class ContactControllerTest {
     @MockitoBean
     JwtDecoder jwtDecoder;
 
-    // O RateLimiter real delega na contagem em base de dados desde a Semana 7, e num
-    // @WebMvcTest nao ha JdbcClient. O limite em si e testado no PersistentRateLimiterTest.
+    // Num @WebMvcTest nao ha JdbcClient, e a contagem vive na base de dados desde a
+    // Semana 7. O limite em si e testado no PersistentRateLimiterTest.
     @MockitoBean
     PersistentRateLimiter persistentRateLimiter;
 

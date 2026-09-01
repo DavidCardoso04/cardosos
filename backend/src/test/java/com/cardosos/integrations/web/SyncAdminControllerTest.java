@@ -3,6 +3,7 @@ package com.cardosos.integrations.web;
 import com.cardosos.auth.internal.SecurityConfig;
 import com.cardosos.integrations.sync.BackgroundSyncRunner;
 import com.cardosos.integrations.sync.SyncSource;
+import com.cardosos.integrations.sync.TriggerType;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
@@ -44,18 +45,20 @@ class SyncAdminControllerTest {
 
     @Test
     void adminTriggersTheSync() throws Exception {
-        when(runner.trigger(SyncSource.WAKATIME)).thenReturn(true);
+        when(runner.trigger(SyncSource.WAKATIME, TriggerType.MANUAL)).thenReturn(true);
 
         mockMvc.perform(post("/api/v1/admin/sync/wakatime").with(jwt().authorities(() -> "ROLE_ADMIN")))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.started").value(true));
 
-        verify(runner).trigger(SyncSource.WAKATIME);
+        // MANUAL e nao WEBHOOK: o botao do painel ficava registado no sync_log como se
+        // fosse um push do GitHub.
+        verify(runner).trigger(SyncSource.WAKATIME, TriggerType.MANUAL);
     }
 
     @Test
     void saysSoWhenOneIsAlreadyRunning() throws Exception {
-        when(runner.trigger(SyncSource.GITHUB)).thenReturn(false);
+        when(runner.trigger(SyncSource.GITHUB, TriggerType.MANUAL)).thenReturn(false);
 
         mockMvc.perform(post("/api/v1/admin/sync/github").with(jwt().authorities(() -> "ROLE_ADMIN")))
                 .andExpect(status().isOk())

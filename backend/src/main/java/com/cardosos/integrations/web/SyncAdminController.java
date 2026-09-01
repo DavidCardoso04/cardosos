@@ -2,6 +2,7 @@ package com.cardosos.integrations.web;
 
 import com.cardosos.integrations.sync.BackgroundSyncRunner;
 import com.cardosos.integrations.sync.SyncSource;
+import com.cardosos.integrations.sync.TriggerType;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -37,7 +38,7 @@ class SyncAdminController {
         }
         // false quando ja havia uma a correr: quem chamou fica a saber, em vez de pensar
         // que disparou uma sincronizacao que nunca aconteceu.
-        boolean arrancou = runner.trigger(fonte);
+        boolean arrancou = runner.trigger(fonte, TriggerType.MANUAL);
         return Map.of("source", fonte.name(), "started", arrancou);
     }
 }

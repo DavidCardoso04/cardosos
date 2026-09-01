@@ -1,13 +1,11 @@
 package com.cardosos.chat.web;
 
 import com.cardosos.auth.internal.SecurityConfig;
-import com.cardosos.chat.domain.ChatConversation;
-import com.cardosos.chat.domain.ChatConversationRepository;
-import com.cardosos.chat.domain.ChatMessage;
-import com.cardosos.chat.domain.ChatMessageRepository;
 import com.cardosos.chat.internal.ChatRateLimiter;
+import com.cardosos.chat.internal.ChatStore;
 import com.cardosos.chat.internal.LlmClient;
 import com.cardosos.chat.internal.PromptBuilder;
+import com.cardosos.shared.web.ClientIp;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -19,7 +17,7 @@ import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 
 import java.util.List;
-import java.util.Optional;
+import java.util.UUID;
 
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyString;
@@ -32,7 +30,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 // @Import obrigatorio: sem a cadeia de filtros real o @WebMvcTest deixa tudo passar.
 @WebMvcTest(ChatController.class)
-@Import(SecurityConfig.class)
+@Import({SecurityConfig.class, ClientIp.class})
 class ChatControllerTest {
 
     private static final String SESSION = "0f4a1b2c-3d4e-5f60-7a8b-9c0d1e2f3a4b";
@@ -40,8 +38,7 @@ class ChatControllerTest {
     @Autowired
     MockMvc mockMvc;
 
-    @MockitoBean ChatConversationRepository conversations;
-    @MockitoBean ChatMessageRepository messages;
+    @MockitoBean ChatStore store;
     @MockitoBean ChatRateLimiter rateLimiter;
     @MockitoBean PromptBuilder promptBuilder;
     @MockitoBean LlmClient llm;
@@ -53,9 +50,8 @@ class ChatControllerTest {
         when(rateLimiter.allowIp(anyString())).thenReturn(true);
         when(rateLimiter.remainingToday()).thenReturn(183L);
         when(promptBuilder.systemPrompt()).thenReturn("regras + contexto");
-        when(conversations.findBySessionKey(SESSION)).thenReturn(Optional.empty());
-        when(conversations.save(any())).thenAnswer(i -> i.getArgument(0));
-        when(messages.findTop6ByConversationIdOrderByCreatedAtDesc(any())).thenReturn(List.of());
+        when(store.registarPergunta(anyString(), any(), anyString(), anyString()))
+                .thenReturn(new ChatStore.Pergunta(UUID.randomUUID(), List.of()));
     }
 
     private String body(String message) {
@@ -111,17 +107,17 @@ class ChatControllerTest {
     }
 
     /**
-     * Modelo em baixo: 503 para o visitante, mas a pergunta fica guardada. Sem isto,
-     * uma falha do modelo apagaria o registo de que alguem perguntou — e o limite
-     * diario deixaria de contar essas tentativas.
+     * Modelo em baixo: 503 para o visitante. Que a pergunta sobrevive a falha e
+     * transacional e nao se ve daqui — esta provado contra a base de dados no
+     * ChatQuestionSurvivesModelFailureTest.
      */
     @Test
-    void persistsTheQuestionEvenWhenTheModelIsDown() throws Exception {
+    void returns503WhenTheModelIsDown() throws Exception {
         when(llm.complete(any(), any(), any())).thenReturn(null);
 
         mockMvc.perform(post("/api/v1/chat").contentType(MediaType.APPLICATION_JSON).content(body("Java?")))
                 .andExpect(status().isServiceUnavailable());
 
-        verify(messages).save(any(ChatMessage.class));
+        verify(store).registarPergunta(anyString(), any(), anyString(), anyString());
     }
 }

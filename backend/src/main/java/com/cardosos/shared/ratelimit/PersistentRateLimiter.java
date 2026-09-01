@@ -3,6 +3,8 @@ package com.cardosos.shared.ratelimit;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Component;
+import org.springframework.transaction.annotation.Propagation;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.sql.Timestamp;
 import java.time.Duration;
@@ -48,6 +50,20 @@ public class PersistentRateLimiter {
                 .query(Integer.class)
                 .single();
         return hits <= limite;
+    }
+
+    /**
+     * O mesmo, mas numa transacao propria, que confirma mesmo que a de quem chamou seja
+     * desfeita.
+     *
+     * E o que o login precisa. O metodo de login e @Transactional e responde 401 com uma
+     * excecao; com o incremento na mesma transacao, cada tentativa falhada era desfeita
+     * e o contador so subia nos logins certos — ou seja, o limite de forca bruta nunca
+     * disparava. Aqui a tentativa fica contada precisamente por ter falhado.
+     */
+    @Transactional(propagation = Propagation.REQUIRES_NEW)
+    public boolean tryAcquireCommitted(String chave, int limite, Duration janela) {
+        return tryAcquire(chave, limite, janela);
     }
 
     static Instant inicioDaJanela(Instant agora, Duration janela) {
