@@ -1,5 +1,6 @@
 package com.cardosos.portfolio.domain;
 
+import org.springframework.data.jpa.repository.EntityGraph;
 import org.springframework.data.jpa.repository.JpaRepository;
 
 import java.util.List;
@@ -15,7 +16,11 @@ public interface ProjectRepository extends JpaRepository<Project, UUID> {
     /** Inclui os escondidos — o painel tem de os poder editar para os voltar a mostrar. */
     Optional<Project> findBySlug(String slug);
 
+    // languageBytes e @ElementCollection, portanto LAZY: sem o EntityGraph, montar os DTOs
+    // fazia mais uma consulta por projeto (N+1), e o filtro ?lang= forcava-as a todas.
+    @EntityGraph(attributePaths = "languageBytes")
     List<Project> findByHiddenFalseOrderBySortOrderAscPushedAtDesc();
 
+    @EntityGraph(attributePaths = "languageBytes")
     List<Project> findByHiddenFalseAndFeaturedTrueOrderBySortOrderAscPushedAtDesc();
 }

@@ -48,6 +48,10 @@ public class ProjectController {
             stream = stream.filter(p -> p.getLanguageBytes().containsKey(lang));
         }
         if (limit != null) {
+            // Stream.limit rebenta com negativos: ?limit=-1 dava 500 em vez de 400.
+            if (limit < 0) {
+                throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "limit nao pode ser negativo");
+            }
             stream = stream.limit(limit);
         }
 
