@@ -58,15 +58,18 @@ class WakatimeSyncJobIntegrationTest {
     @BeforeEach
     void stub() {
         wireMock.resetAll();
-        wireMock.stubFor(get(urlPathEqualTo("/users/current/stats/last_7_days"))
+        // O summaries devolve um objeto por dia; os dois somam 51720 segundos, que e o
+        // valor que o resto do teste espera ver guardado.
+        wireMock.stubFor(get(urlPathEqualTo("/users/current/summaries"))
                 .willReturn(aResponse().withHeader("Content-Type", "application/json").withBody("""
-                        { "data": {
-                            "total_seconds": 51720.0,
-                            "human_readable_total": "14 hrs 22 mins",
-                            "languages": [
-                              { "name": "TypeScript", "percent": 62.0, "total_seconds": 32066.0 },
-                              { "name": "Java", "percent": 38.0, "total_seconds": 19654.0 }
-                            ] } }
+                        { "data": [
+                            { "grand_total": { "total_seconds": 32066.0 },
+                              "languages": [
+                                { "name": "TypeScript", "percent": 100.0, "total_seconds": 32066.0 } ] },
+                            { "grand_total": { "total_seconds": 19654.0 },
+                              "languages": [
+                                { "name": "Java", "percent": 100.0, "total_seconds": 19654.0 } ] }
+                        ] }
                         """)));
     }
 
