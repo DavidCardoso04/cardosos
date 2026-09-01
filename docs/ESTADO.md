@@ -1,90 +1,110 @@
 # CardosOS — onde as coisas estão
 
-Escrito a **2026-08-25**, para retomar o trabalho sem depender da memória de nenhuma
+Reescrito a **2026-09-01**, para retomar o trabalho sem depender da memória de nenhuma
 conversa. As fontes de verdade continuam a ser os planos em `docs/superpowers/plans/`
 (cada um com a secção "Progresso") e o `docs/PENDENTES.md`; isto é o mapa por cima deles.
 
-## O que está feito
+**73 commits em `Developing` por integrar em `main`.** Enquanto lá estiverem, o workflow
+`publish` constrói imagens de código antigo.
 
-**As oito semanas do plano estão fechadas**, com tag por semana em `main` até `v0.8.0`.
-Depois disso houve trabalho adicional, ainda só em `Developing`.
+## O que está feito
 
 | Área | Estado |
 |---|---|
-| Sincronização do GitHub | De 6 em 6h por cron, e imediata por webhook (assinatura HMAC validada) |
-| WakaTime | Ligada. Devolve `0 secs` até o plugin do editor registar tempo |
-| Chatbot (DeepSeek) | Responde a partir da base de dados, recusa inventar. 200/dia, 20/hora por IP |
+| Sincronização do GitHub | De 6 em 6h por cron, imediata por webhook, com reconciliação: repositório apagado na origem sai da base de dados |
+| WakaTime | A funcionar desde 2026-09-01. Lê o `/summaries`, não o `/stats` — ver as armadilhas |
+| Chatbot (DeepSeek) | Responde a partir da base de dados, recusa inventar. Usa o nome do perfil, não um nome escrito no código |
 | Contactos | Formulário na capa e em `/contacto` → base de dados + email (Resend) |
-| Painel `/admin` | Quatro separadores. **Projetos**: estado, privado/público, destaque, ordem, descrições PT/EN, excerto de código. **Perfil**: cargo, linha do hero, biografia, base, disponibilidade, línguas, legendas da foto e links, em PT e EN. **Percurso**: criar, editar, ordenar e apagar, com campos próprios para certificações. **Stack**: criar, editar, esconder, ordenar, apagar. **Mensagens**: ler, marcar lidas, responder. Guardar revalida o site no mesmo pedido |
-| Página `/sobre` | Retrato e ficha de factos; "agora" e "formação" lidos da base de dados |
+| Painel `/admin` | Cinco separadores: **Projetos**, **Perfil**, **Percurso**, **Stack**, **Mensagens**. Guardar revalida o site no mesmo pedido |
+| Identidade configurável | Nome, nome do site, domínio, metadados e links vivem no perfil. `grep` pelo nome antigo dá zero em código que renderiza. Ver `docs/ADOTAR.md` |
 | i18n | `/pt` e `/en` com URL próprio, `hreflang`, canónico, sitemap |
-| SEO | `sitemap.xml`, `robots.txt`, imagem OG gerada, JSON-LD `Person` |
-| Resiliência | Circuit breaker, ETags, health checks, backups com restauro testado |
-| CI/CD | GitHub Actions: testes em cada push, imagens no GHCR a partir de `main` |
-| Documentação | Nove ADRs em `docs/adr/`, README com diagramas Mermaid |
+| SEO | Títulos por `generateMetadata`, imagem OG gerada, JSON-LD `Person` com escape de `<` |
+| Backups | Cifrados com chave pública, `verificar-backup.sh` restaura num container descartável, `cardosos-backup.cron` pronto |
+| CI/CD | GitHub Actions: **tipos, lint e testes** em cada push; imagens no GHCR a partir de `main` |
 
-**Testes:** 128 no back-end (1 ignorado — o smoke test da WakaTime, que precisa de chave real).
-Lighthouse ≥ 90 nas quatro categorias, Acessibilidade 100, nas seis páginas e nas duas
-línguas.
+**Testes:** 135 no back-end (1 ignorado — o smoke da WakaTime), **20 no front-end**
+(Vitest + Testing Library, criados a 2026-08-29). Lint a zero.
 
-## O que falta, por ordem de importância
+**Migrações:** 20 (`V1` a `V20`).
 
-1. **Deploy.** O domínio `cardosos.dev` nunca foi registado. Prende três critérios da
-   definição de "pronto" (§12.1): site acessível, `git push` a chegar a produção, e
-   backups automáticos. Ver `docs/DEPLOY.md`.
-2. **Rodar segredos antes de publicar.** As chaves do Resend e do DeepSeek passaram por
-   conversa em texto simples; a password de admin foi gerada automaticamente.
-3. **`Actions: read` no PAT do GitHub.** O CI está verde (confirmado à mão), mas o token
-   não deixa ler o estado por API — ver `PENDENTES.md` 4.2b.
-4. **Plugin da WakaTime** no editor, para a linha do cartão deixar de dizer "ainda sem dados".
-5. **16 commits em `Developing` por integrar em `main`** — tudo o que veio depois da
-   `v0.8.0`. Enquanto não forem, o workflow `publish` constrói imagens de código antigo.
+## O que falta, por ordem
 
-## Decisões de âmbito já tomadas (não reabrir sem razão nova)
+1. **Deploy.** Decidido a 2026-09-01: **Contabo com Ubuntu**, e o domínio será `.pt`
+   (~12 €/ano no Site.pt; a Cloudflare não vende `.pt`). Falta comprar, e falta **o proxy
+   com HTTPS** — o `docker-compose.prod.yml` não tem nada a escutar em 80/443. O Caddy é a
+   peça em falta e pode ser escrita antes de haver servidor.
+2. **Rodar as chaves** do Resend e do DeepSeek antes de publicar, e escolher password de
+   admin. Passaram por conversa em texto simples.
+3. **Instalar o cron dos backups** e apontar `BACKUP_MIRROR_DIR` para fora da máquina. Hoje
+   é uma segunda pasta local: protege de apagar por engano, não de perder o disco.
+4. **`Actions: read` no PAT** — só visibilidade, o CI está verde.
+5. **RF-03**, o último "Must" por cumprir: heatmap de contribuições anual e métricas da
+   WakaTime numa secção própria. A tira de 45 dias na capa cobre parte disto.
+6. **Verificar o painel no browser.** Toda a lógica está provada pela API e pelo proxy, mas
+   os formulários nunca foram vistos por mim — não escrevo passwords em formulários.
 
-- **RF-03** (secção Atividade / heatmap): fica por cumprir. Os dados existem na base de
-  dados; falta desenho. Registado no `PENDENTES.md` 2.1.
-- **RF-12** (dark mode): **saiu do documento**. O site tem tema único, por decisão de desenho.
-- **Spotify e Strava**: removidos a 2026-08-24 — ambas as APIs exigem subscrição paga. O
-  Spotify devolve `403` até no `/me` com conta gratuita. Com eles saiu o fluxo de OAuth
-  manual e a tabela `integration_oauth_token` (migração `V14`); o código está nos commits
-  `b82a7bc`..`23c4b88`.
-- **SoundCloud**: avaliado e descartado — a API exige Artist Pro (pago) e não tem estado de
-  reprodução. Se um dia se quiser "a ouvir agora" com conta gratuita, o caminho é o
-  **Last.fm** (API grátis, recebe o que se toca no Spotify via scrobbler).
-- **Sem Playwright** e **sem `next-intl`**: razões nos planos das Semanas 6 e 8.
+## Decisões de âmbito (não reabrir sem razão nova)
 
-## Coisas que só se aprendem à segunda
+- **RF-09** (Spotify/Strava) e **RF-12** (dark mode): fora de âmbito, razões no `PENDENTES.md`.
+- **RF-05** (notificação em tempo real): bloqueado pelo deploy.
+- **Cores e tipografia não são configuráveis.** O contraste está medido; uma cor de
+  destaque editável parte a acessibilidade sem ninguém dar por isso.
+- **Imagens trocam-se por ficheiro**, com nomes fixos (`retrato.jpg`, `logotipo.svg`,
+  `icon.png`). Upload pelo painel exigia armazenamento que o sistema não tem.
+- **"Trabalho atual" e "formação atual" vêm da experiência**, não do perfil — duplicá-los
+  criava duas verdades na mesma página.
+- **O destaque da stack é editorial**, não derivado do GitHub: o que se domina não é o que
+  tem mais linhas escritas.
 
-- **Uma integração só está provada quando a conta real responde.** O Spotify e o Strava
-  passaram todos os testes com WireMock e só falharam ao ligar as contas verdadeiras.
-- **`.next/dev/cache`** — para ver o site degradado em desenvolvimento é preciso apagá-lo,
-  senão o Next continua a servir os dados antigos.
-- **`./mvnw test` precisa de `JWT_SECRET`** no ambiente, senão *todos* os `@SpringBootTest`
-  falham com `Could not resolve placeholder`.
-- **O `npm start` antigo não morre com `pkill`** no Windows: confirmar que o PID que serve
-  a porta 3000 é mais recente do que o `.next/BUILD_ID` antes de medir seja o que for.
-- O resto está em `docs/PENDENTES.md`, Parte 5.
+## Desenho, como ficou a 2026-09-01
+
+- Hero: nome, cargo, uma linha. **Sem botão** — a secção dos projetos vem logo a seguir.
+- Secção `SOBRE`: **fundo escuro**, com os cartões AGORA e atividade **a branco**.
+- Tira de atividade: 45 dias, degraus medidos (2.03 / 2.00 / 2.26:1), cheio em `accent-deep`.
+- Cartões de projeto: todos com 488px. Sem excerto de código mostram a barra de linguagens.
+- Stack: destacados a **preto**, não a azul — o azul é a cor de ação e não deve competir.
+
+## Armadilhas (custaram tempo)
+
+- **A WakaTime tem dois endpoints e um deles mente.** O `/stats/last_7_days` é
+  pré-calculado e, no plano gratuito, devolve `total_seconds: 0` com `is_up_to_date: true`
+  e `status: ok`. O `/summaries` tem os dados verdadeiros.
+- **A guarda da sincronização era uma só para todas as fontes.** Pedir GitHub e WakaTime ao
+  mesmo tempo fazia a segunda responder `200` sem fazer nada. Hoje é por fonte.
+- **Duas vezes no mesmo dia a sincronização disse sucesso sem trazer nada.** Nada compara o
+  que a sincronização diz ter feito com o que ficou na base de dados — vale a pena mostrar
+  no painel o que a última sincronização trouxe, e não só a hora.
+- **Consola do Windows corrompe acentos.** JSON com acentos enviado por `curl` chega como
+  `CertificaÃ§Ã£o`; comparar texto acentuado com `grep` dá falso negativo. Usar ficheiro em
+  UTF-8 com `--data-binary`, e verificar no browser.
+- **`npm audit fix --omit=dev` poda as dependências de desenvolvimento** e parte o build
+  com `Cannot find module '@tailwindcss/postcss'`. Recupera-se com `npm install` **e**
+  apagando o `.next`, que fica envenenado.
+- **`void carregar()` não satisfaz `react-hooks/set-state-in-effect`.** A guarda de
+  cancelamento dentro do efeito satisfaz — e evita escrever em componente desmontado.
+- **`flex-[1_1_340px]` numa coluna flex é altura, não largura.** Foi assim que o painel da
+  atividade ficou com 340px para mostrar 25px de quadrados.
+- **`docs/` está no `.gitignore`** (decisão do David). Ficheiros novos nessa pasta precisam
+  de `git add -f`; os já versionados continuam a ser seguidos.
+- **`.next/dev/cache`**: sem o apagar **e** reiniciar o servidor de desenvolvimento, o site
+  serve dados antigos. A alternativa é chamar `/api/revalidate`.
+- **`./mvnw test` precisa de `JWT_SECRET`**, e o smoke do GitHub precisa também de
+  `GITHUB_USERNAME` — sem ela falha por não encontrar repositórios.
 
 ## Como correr
 
-Docker Desktop aberto. Back-end e base de dados:
+Duplo clique em **`correr.bat`**, que faz tudo: verifica o Docker, sobe a base de dados e o
+back-end, espera pelo health check, instala dependências na primeira vez e abre o browser.
+
+À mão:
 
 ```bash
 docker compose up -d --build backend
-```
-
-Front-end (num terminal próprio, para não morrer com a sessão):
-
-```bash
 npm run dev --prefix frontend
 ```
 
-Site em `http://localhost:3000` (redireciona para `/pt`), API em `http://localhost:8080`,
-painel em `/admin` com o `ADMIN_EMAIL`/`ADMIN_PASSWORD` do `.env`.
+Site em `http://localhost:3000`, API em `http://localhost:8080`, painel em `/admin` com o
+`ADMIN_EMAIL`/`ADMIN_PASSWORD` do `.env`.
 
-Forçar uma sincronização sem esperar pelo cron, com token de admin:
-
-```bash
-curl -X POST -H "Authorization: Bearer <token>" http://localhost:8080/api/v1/admin/sync/github
-```
+Forçar sincronização sem esperar pelo cron: botão **Sincronizar agora** no painel, que
+cobre as duas fontes.
