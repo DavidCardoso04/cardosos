@@ -7,6 +7,7 @@ import org.junit.jupiter.api.Test;
 import org.springframework.boot.health.contributor.Status;
 import org.springframework.test.util.ReflectionTestUtils;
 
+import java.time.Duration;
 import java.time.Instant;
 import java.util.Optional;
 
@@ -24,7 +25,7 @@ class SyncHealthIndicatorTest {
 
     private final IntegrationSyncLogRepository repository = mock(IntegrationSyncLogRepository.class);
     private final CircuitBreakerRegistry registry = CircuitBreakerRegistry.ofDefaults();
-    private final SyncHealthIndicator indicator = new SyncHealthIndicator(repository, registry);
+    private final SyncHealthIndicator indicator = new SyncHealthIndicator(repository, registry, Duration.ofHours(6));
 
     private static IntegrationSyncLog logTerminadoEm(Instant finishedAt) {
         IntegrationSyncLog log = new IntegrationSyncLog("GITHUB", "MANUAL");
