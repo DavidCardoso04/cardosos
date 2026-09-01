@@ -51,22 +51,28 @@ export function ProjectCard({ project, badges, headingLevel = 3 }: ProjectCardPr
         </div>
       )}
 
-      {/* Sem excerto, um bloco neutro com a mesma altura do painel: a grelha tinha um
-          cartao com peso visual e dois que pareciam por acabar. O conteudo e a barra de
-          linguagens ampliada — dado real, diferente em cada projeto, e nao decoracao. */}
+      {/* Sem excerto, um bloco com a mesma altura do painel: a grelha tinha um cartao com
+          peso visual e dois que pareciam por acabar. O conteudo e a barra de linguagens
+          ampliada — dado real, diferente em cada projeto, e nao decoracao.
+
+          Fundo escuro igual ao do painel de codigo (2026-09-01): claro, os dois cartoes
+          sem excerto continuavam a ler-se como caixas vazias ao lado do primeiro. Liso e
+          sem degrade, para ser a MESMA superficie e nao uma parecida.
+
+          As cores vem dos tokens de fundo escuro, nao das de fundo claro — o accent sobre
+          o codeblock da 2.1:1 e a barra desaparecia. */}
       {!temPainel && (
-        <div className="relative flex aspect-[16/10] flex-col justify-end overflow-hidden bg-paper px-[22px] py-5">
-          <div aria-hidden="true" className="absolute inset-0 bg-[radial-gradient(circle_at_75%_20%,rgba(26,79,163,0.07),transparent_60%)]" />
+        <div className="relative flex aspect-[16/10] flex-col justify-end overflow-hidden bg-codeblock px-[22px] py-5">
           {project.languages.length > 0 && (
-            <div className="relative flex flex-col gap-2">
+            <div className="flex flex-col gap-2">
               {project.languages.slice(0, 3).map((lingua) => (
                 <div key={lingua.name} className="flex items-center gap-2.5">
-                  <span className="w-[86px] shrink-0 font-mono text-[9.5px] uppercase tracking-[0.07em] text-ink-faint">
+                  <span className="w-[86px] shrink-0 font-mono text-[9.5px] uppercase tracking-[0.07em] text-paper-faint">
                     {lingua.name}
                   </span>
-                  <span className="h-[3px] flex-1 overflow-hidden rounded-full bg-hairline">
+                  <span className="h-[3px] flex-1 overflow-hidden rounded-full bg-hairline-dark">
                     <span
-                      className="block h-full rounded-full bg-accent/70"
+                      className="block h-full rounded-full bg-paper-soft"
                       style={{ width: `${Math.max(lingua.percentage, 3)}%` }}
                     />
                   </span>
@@ -75,7 +81,7 @@ export function ProjectCard({ project, badges, headingLevel = 3 }: ProjectCardPr
             </div>
           )}
           {selo && (
-            <span className="absolute right-3.5 top-3.5 rounded-chip border border-hairline-strong bg-surface px-2 py-[5px] font-mono text-[9px] font-medium uppercase tracking-[0.1em] text-ink-soft">
+            <span className="absolute right-3.5 top-3.5 rounded-chip bg-paper/[0.94] px-2 py-[5px] font-mono text-[9px] font-medium uppercase tracking-[0.1em] text-ink">
               {selo}
             </span>
           )}
