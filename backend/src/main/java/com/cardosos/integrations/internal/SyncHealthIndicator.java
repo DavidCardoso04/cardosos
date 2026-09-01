@@ -3,6 +3,7 @@ package com.cardosos.integrations.internal;
 import com.cardosos.integrations.domain.IntegrationSyncLog;
 import com.cardosos.integrations.domain.IntegrationSyncLogRepository;
 import io.github.resilience4j.circuitbreaker.CircuitBreakerRegistry;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.health.contributor.Health;
 import org.springframework.boot.health.contributor.HealthIndicator;
 import org.springframework.stereotype.Component;
@@ -24,17 +25,20 @@ import java.time.Instant;
 @Component("sync")
 class SyncHealthIndicator implements HealthIndicator {
 
-    // Mesmo criterio do SystemStatusController: o job corre de 6 em 6h, e "stale" e
-    // passar do dobro do intervalo esperado (Documento de Design §5).
-    private static final Duration EXPECTED_INTERVAL = Duration.ofHours(6);
-
     private final IntegrationSyncLogRepository syncLogRepository;
     private final CircuitBreakerRegistry circuitBreakerRegistry;
+    // O mesmo sync.max-age que manda no agendador: "stale" e passar do dobro dele
+    // (Documento de Design §5). Estava escrito 6h aqui e no SystemStatusController, e
+    // mudar a cadencia sem mexer nos dois deixava o painel a dizer que dados velhos
+    // estavam frescos.
+    private final Duration intervaloEsperado;
 
     SyncHealthIndicator(IntegrationSyncLogRepository syncLogRepository,
-                        CircuitBreakerRegistry circuitBreakerRegistry) {
+                        CircuitBreakerRegistry circuitBreakerRegistry,
+                        @Value("${sync.max-age}") Duration intervaloEsperado) {
         this.syncLogRepository = syncLogRepository;
         this.circuitBreakerRegistry = circuitBreakerRegistry;
+        this.intervaloEsperado = intervaloEsperado;
     }
 
     @Override
@@ -46,7 +50,7 @@ class SyncHealthIndicator implements HealthIndicator {
                 .map(IntegrationSyncLog::getFinishedAt)
                 .map(syncedAt -> {
                     boolean stale = Duration.between(syncedAt, Instant.now())
-                            .compareTo(EXPECTED_INTERVAL.multipliedBy(2)) > 0;
+                            .compareTo(intervaloEsperado.multipliedBy(2)) > 0;
                     return health
                             .withDetail("lastSuccessfulSync", syncedAt.toString())
                             .withDetail("state", stale ? "stale" : "live")

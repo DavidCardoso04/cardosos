@@ -48,6 +48,18 @@ resilience4j:
         wait-duration: 1s
         exponential-backoff-multiplier: 2
 
+sync:
+  # Sincroniza-se por idade dos dados e nao a horas fixas: de check-interval em
+  # check-interval ve-se cada fonte e dispara-se a que ja passou do max-age. Ver a nota
+  # no SyncScheduler para porque se compara com a ultima TENTATIVA e nao com o sucesso.
+  #
+  # Este valor e tambem o que define "dados velhos" no painel e no /actuator/health —
+  # e a unica definicao, e nao tres copias como ate 2026-09-01.
+  max-age: ${SYNC_MAX_AGE:PT2H}
+  check-interval: PT10M
+  # Da tempo ao arranque antes da primeira verificacao, que quase sempre dispara.
+  initial-delay: PT1M
+
 wakatime:
   # Sem chave, a sincronizacao nao corre e o cartao AGORA mostra a fonte como
   # "por ligar" — nao e erro, e integracao por configurar.
