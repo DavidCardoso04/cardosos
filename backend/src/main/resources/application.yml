@@ -83,14 +83,27 @@ frontend:
   revalidate-url: ${FRONTEND_REVALIDATE_URL:http://localhost:3000/api/revalidate}
   revalidate-secret: ${REVALIDATE_SECRET:}
 
+app:
+  # Salt do hash dos IPs. O IP nunca e guardado em claro; o que fica na base de dados e
+  # nos contadores de rate limit e SHA-256(salt + ip). Em producao TEM de ser definido:
+  # com o valor abaixo, que esta no repositorio, o hash nao protege nada — ha 4 mil
+  # milhoes de enderecos IPv4 e percorrem-se em minutos.
+  ip-salt: ${IP_SALT:cardosos-local}
+  # Origens que o browser pode usar para chamar esta API diretamente. Em producao fica
+  # vazio de proposito: o browser fala com o Next, e o Next fala com esta API por dentro
+  # da rede do Docker. Nada disto passa pelo CORS.
+  cors-origins: ${CORS_ORIGINS:http://localhost:3000}
+
 server:
   port: 8080
 
 management:
   endpoints:
     web:
+      # So o health. O info e o modulith estavam expostos aqui mas o denyAll() do
+      # SecurityConfig apanha-os na mesma — expor sem dar acesso nao servia nada.
       exposure:
-        include: health,info,modulith
+        include: health
   endpoint:
     health:
       # when-authorized: o /actuator/health continua publico (o Docker precisa dele para
