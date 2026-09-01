@@ -93,10 +93,19 @@ O GitHub e a WakaTime só são chamados pelos jobs de sincronização. É isto q
 continuar a servir quando uma fonte está em baixo, e há um teste que o prova apagando a
 resposta do GitHub.
 
+**Uma leitura incompleta do GitHub é destrutiva, não é só incompleta.** A reconciliação
+apaga da base de dados os projetos que não vierem na listagem. Por isso o
+`listOwnedRepositories` pagina até ao fim e rebenta se truncar, e o `fetchReadmeMarkdown`
+só engole o 404 — devolver `null` numa falha passageira apagava o README guardado.
+
 **Chamadas externas nunca dentro de uma transação.** Uma chamada ao DeepSeek demora até 30
-segundos; com o pool a 10 ligações, dez pedidos em paralelo deixavam o site inteiro sem
-base de dados. É por isso que o `ChatController` não é `@Transactional` e as escritas
-vivem no `ChatStore`, em transações curtas.
+segundos; a sincronização do GitHub faz 2N+2 chamadas. Com o pool a 10 ligações isso
+deixava o site inteiro sem base de dados. Por isso há três pares job/store — `ChatStore`,
+`GithubSyncStore`, `WakatimeSyncStore`: quem chama a API não é transacional, quem escreve é.
+
+O `store` tem de ser **um bean à parte**. `@Transactional` só vale quando a chamada passa
+pelo proxy do Spring, e um método a chamar `this.guardar()` na mesma classe não passa —
+fica sem transação nenhuma, em silêncio.
 
 **Falta de dados não é erro.** Sem `WAKATIME_API_KEY` a fonte aparece como *por ligar*, não
 como avariada. Sem `LLM_API_KEY` o chat responde que está indisponível. A aplicação arranca
@@ -119,6 +128,10 @@ nunca disparava.
 **`WakatimeStatsDto` não é a resposta do `/stats`.** É o agregado do `/summaries`. O
 `/stats/last_7_days` é pré-calculado e no plano gratuito devolve `total_seconds: 0` com
 `is_up_to_date: true` e `status: ok` — não há erro nenhum, só não há dados.
+
+**Coleções `@ElementCollection` são lazy e `open-in-view` está desligado.** Ler
+`languageBytes` fora de uma transação lança `LazyInitializationException`; lê-la em ciclo
+faz N+1. Os métodos de listagem do `ProjectRepository` têm `@EntityGraph` por isso.
 
 **`./mvnw test` precisa de `JWT_SECRET`.** Ver acima.
 
