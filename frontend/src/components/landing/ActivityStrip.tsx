@@ -31,10 +31,10 @@ export function ultimosDias(calendar: ContributionCalendar): Dia[] {
  * novos separam-se o suficiente para a tira dizer alguma coisa.
  */
 function intensidade(count: number): string {
-  if (count === 0) return "bg-ink/[0.07]";
-  if (count <= 2) return "bg-accent/45";
-  if (count <= 5) return "bg-accent/75";
-  return "bg-accent";
+  if (count === 0) return "bg-ink/[0.14]";
+  if (count <= 2) return "bg-accent/55";
+  if (count <= 5) return "bg-accent/85";
+  return "bg-accent-deep";
 }
 
 /**
@@ -66,14 +66,14 @@ export function ActivityStrip({ calendar }: { calendar: ContributionCalendar | n
         </span>
       </div>
 
-      <ol className="flex flex-wrap gap-[3px]">
+      <ol className="flex flex-wrap gap-[4px]">
         {dias.map((dia) => (
           <li
             key={dia.date}
             // O título é o que dá o dado a quem passa o rato e a quem usa leitor de ecrã:
             // sem ele, isto seriam quarenta e cinco quadrados sem significado nenhum.
             title={`${new Date(dia.date).toLocaleDateString(locale, { day: "numeric", month: "short" })} · ${dia.count}`}
-            className={`h-[11px] w-[11px] rounded-[2px] ${intensidade(dia.count)}`}
+            className={`h-[13px] w-[13px] rounded-[3px] ${intensidade(dia.count)}`}
           />
         ))}
       </ol>
