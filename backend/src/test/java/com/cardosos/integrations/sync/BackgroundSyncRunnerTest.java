@@ -29,7 +29,7 @@ class BackgroundSyncRunnerTest {
         OrquestradorFalso orquestrador = new OrquestradorFalso();
         BackgroundSyncRunner runner = new BackgroundSyncRunner(orquestrador, new SyncTaskExecutor());
 
-        assertThat(runner.trigger(SyncSource.GITHUB)).isTrue();
+        assertThat(runner.trigger(SyncSource.GITHUB, TriggerType.WEBHOOK)).isTrue();
         assertThat(orquestrador.chamadas).containsExactly(TriggerType.WEBHOOK);
     }
 
@@ -40,8 +40,8 @@ class BackgroundSyncRunnerTest {
         List<Runnable> pendentes = new ArrayList<>();
         BackgroundSyncRunner runner = new BackgroundSyncRunner(orquestrador, pendentes::add);
 
-        assertThat(runner.trigger(SyncSource.GITHUB)).isTrue();
-        assertThat(runner.trigger(SyncSource.GITHUB))
+        assertThat(runner.trigger(SyncSource.GITHUB, TriggerType.WEBHOOK)).isTrue();
+        assertThat(runner.trigger(SyncSource.GITHUB, TriggerType.WEBHOOK))
                 .as("com uma sincronizacao em curso, a segunda e ignorada")
                 .isFalse();
         assertThat(pendentes).hasSize(1);
@@ -52,10 +52,10 @@ class BackgroundSyncRunnerTest {
         OrquestradorFalso orquestrador = new OrquestradorFalso();
         BackgroundSyncRunner runner = new BackgroundSyncRunner(orquestrador, new SyncTaskExecutor());
 
-        assertThat(runner.trigger(SyncSource.GITHUB)).isTrue();
+        assertThat(runner.trigger(SyncSource.GITHUB, TriggerType.WEBHOOK)).isTrue();
         // Se a guarda ficasse presa, o webhook deixava de sincronizar para sempre depois
         // do primeiro push — e nada no site daria por isso.
-        assertThat(runner.trigger(SyncSource.GITHUB)).isTrue();
+        assertThat(runner.trigger(SyncSource.GITHUB, TriggerType.WEBHOOK)).isTrue();
         assertThat(orquestrador.chamadas).hasSize(2);
     }
 
@@ -70,13 +70,13 @@ class BackgroundSyncRunnerTest {
         List<Runnable> pendentes = new ArrayList<>();
         BackgroundSyncRunner runner = new BackgroundSyncRunner(orquestrador, pendentes::add);
 
-        assertThat(runner.trigger(SyncSource.GITHUB)).isTrue();
-        assertThat(runner.trigger(SyncSource.WAKATIME))
+        assertThat(runner.trigger(SyncSource.GITHUB, TriggerType.WEBHOOK)).isTrue();
+        assertThat(runner.trigger(SyncSource.WAKATIME, TriggerType.WEBHOOK))
                 .as("fontes diferentes correm em paralelo")
                 .isTrue();
 
         // A mesma fonte, essa sim, continua a ser ignorada enquanto a anterior nao acaba.
-        assertThat(runner.trigger(SyncSource.GITHUB)).isFalse();
+        assertThat(runner.trigger(SyncSource.GITHUB, TriggerType.WEBHOOK)).isFalse();
         assertThat(pendentes).hasSize(2);
     }
 }

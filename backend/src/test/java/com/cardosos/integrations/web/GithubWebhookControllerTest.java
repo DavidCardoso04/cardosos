@@ -2,6 +2,7 @@ package com.cardosos.integrations.web;
 
 import com.cardosos.integrations.sync.BackgroundSyncRunner;
 import com.cardosos.integrations.sync.SyncSource;
+import com.cardosos.integrations.sync.TriggerType;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -116,7 +117,7 @@ class GithubWebhookControllerTest {
                         .content(corpo))
                 .andExpect(status().isAccepted());
 
-        verify(backgroundSyncRunner).trigger(SyncSource.GITHUB);
+        verify(backgroundSyncRunner).trigger(SyncSource.GITHUB, TriggerType.WEBHOOK);
     }
 
     @Test
