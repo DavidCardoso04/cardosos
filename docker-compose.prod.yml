@@ -44,6 +44,28 @@ services:
     labels:
       - "com.centurylinklabs.watchtower.enable=true"
 
+  # A porta de entrada. E o unico servico com portas publicadas: tudo o resto so se
+  # alcanca por dentro desta rede. Pede o certificado a Let's Encrypt no arranque e
+  # renova-o sozinho — o volume caddy_data guarda-o, e sem ele cada reinicio pedia um
+  # certificado novo ate bater no limite semanal da Let's Encrypt.
+  caddy:
+    image: caddy:2-alpine
+    ports:
+      - "80:80"
+      - "443:443"
+    environment:
+      SITE_DOMAIN: ${SITE_DOMAIN:?e preciso definir SITE_DOMAIN}
+    volumes:
+      - ./caddy/Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    depends_on: [backend, frontend]
+    restart: unless-stopped
+    # Atualizar o proxy sozinho deixaria o site inalcancavel se a versao nova nao
+    # subir. Este atualiza-se a mao.
+    labels:
+      - "com.centurylinklabs.watchtower.enable=false"
+
   # Deteta uma tag :latest nova no GHCR e reinicia o container. Escolhido em vez de
   # deploy por SSH porque nao exige guardar uma chave de producao nos segredos do
   # GitHub (§1265). Custo: ate 2 min de atraso.
@@ -56,3 +78,5 @@ services:
 
 volumes:
   pgdata:
+  caddy_data:
+  caddy_config:

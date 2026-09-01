@@ -1,0 +1,27 @@
+# O unico container exposto a internet. Publica 80 e 443, trata dos certificados e
+# encaminha para dentro. O Postgres, o back-end e o front-end continuam sem porta
+# publicada — so se alcancam pela rede interna do Docker.
+#
+# SITE_DOMAIN=localhost para testar em local: o Caddy assina com a CA interna dele e
+# nem chega a falar com a Let's Encrypt.
+#
+# Sobre o X-Forwarded-For, que aqui e o cabecalho que conta: o Caddy descarta o que o
+# cliente mandar e escreve o IP verdadeiro, porque nao confia em proxy nenhum por
+# omissao. Verificado a 2026-09-01 com um pedido a forjar 9.9.9.9 — nao passou. Nao
+# acrescentar `trusted_proxies` sem pensar nisto: passaria a aceitar o valor do
+# cliente, e o back-end conta por ele os 3 contactos/hora e as 20 perguntas/hora.
+
+{$SITE_DOMAIN} {
+	encode zstd gzip
+
+	# O unico caminho do back-end que precisa de entrar de fora. Todo o resto da API
+	# e alcancado pelo Next por dentro da rede do Docker: o browser nunca conhece o
+	# endereco do Spring, e /api/v1/admin nunca fica exposto.
+	handle /webhooks/* {
+		reverse_proxy backend:8080
+	}
+
+	handle {
+		reverse_proxy frontend:3000
+	}
+}
