@@ -23,23 +23,23 @@ export function AboutSection({
   const paragrafos = profile ? profile.bio.split(/\n\s*\n/).filter(Boolean) : [];
 
   return (
-    <SectionShell id="sobre" label={t.about.label}>
+    <SectionShell id="sobre" label={t.about.label} tone="dark">
       <div className="flex flex-wrap items-start gap-[clamp(40px,5vw,80px)]">
         <div className="min-w-0 flex-[1_1_440px]">
           <div className="flex max-w-[560px] flex-col gap-[18px]">
             {profile ? (
               paragrafos.map((paragrafo, i) => (
-                <p key={i} className="font-body text-lead text-ink/[0.82] text-pretty">
+                <p key={i} className="font-body text-lead text-paper-soft text-pretty">
                   {paragrafo}
                 </p>
               ))
             ) : (
-              <SourceUnavailable source="api" />
+              <SourceUnavailable source="api" tone="dark" />
             )}
           </div>
           <LocaleLink
             href="/sobre"
-            className="mt-7 inline-flex items-center gap-2 rounded-pill border border-hairline-strong px-[18px] py-[11px] font-body text-nav font-medium text-ink hover:border-ink hover:bg-ink hover:text-paper"
+            className="mt-7 inline-flex items-center gap-2 rounded-pill border border-hairline-dark px-[18px] py-[11px] font-body text-nav font-medium text-paper hover:border-paper hover:bg-paper hover:text-ink"
           >
             {t.about.more}
             <span aria-hidden="true">→</span>
