@@ -7,6 +7,9 @@ import com.cardosos.auth.domain.RefreshTokenRepository;
 import com.cardosos.auth.internal.JwtService;
 import com.cardosos.auth.web.dto.LoginRequest;
 import com.cardosos.auth.web.dto.TokenResponse;
+import com.cardosos.shared.ratelimit.PersistentRateLimiter;
+import com.cardosos.shared.web.ClientIp;
+import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.crypto.password.PasswordEncoder;
@@ -17,6 +20,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.server.ResponseStatusException;
 
+import java.time.Duration;
 import java.time.Instant;
 import java.util.Map;
 
@@ -27,22 +31,40 @@ class AuthController {
     /** Hash BCrypt válido mas de uma password impossível — ver a nota em login(). */
     private static final String DUMMY_HASH = "$2a$10$N9qo8uLOickgx2ZMRZoMyeIjZAgcfl7p92ldGxad68LJZdL17lhWy";
 
+    /**
+     * 10 tentativas por hora e por IP. Havia exatamente zero: o /login e permitAll e
+     * ficava a aceitar tentativas ate acertar. Dez chegam para quem se enganou a
+     * escrever, e nao chegam para percorrer um dicionario.
+     */
+    private static final int MAX_TENTATIVAS = 10;
+    private static final Duration JANELA = Duration.ofHours(1);
+
     private final AdminUserRepository users;
     private final RefreshTokenRepository refreshTokens;
     private final JwtService jwt;
     private final PasswordEncoder passwordEncoder;
+    private final PersistentRateLimiter rateLimiter;
+    private final ClientIp clientIp;
 
     AuthController(AdminUserRepository users, RefreshTokenRepository refreshTokens,
-                   JwtService jwt, PasswordEncoder passwordEncoder) {
+                   JwtService jwt, PasswordEncoder passwordEncoder,
+                   PersistentRateLimiter rateLimiter, ClientIp clientIp) {
         this.users = users;
         this.refreshTokens = refreshTokens;
         this.jwt = jwt;
         this.passwordEncoder = passwordEncoder;
+        this.rateLimiter = rateLimiter;
+        this.clientIp = clientIp;
     }
 
     @PostMapping("/login")
     @Transactional
-    TokenResponse login(@Valid @RequestBody LoginRequest request) {
+    TokenResponse login(@Valid @RequestBody LoginRequest request, HttpServletRequest http) {
+        if (!rateLimiter.tryAcquireCommitted("login:" + clientIp.hashedFrom(http), MAX_TENTATIVAS, JANELA)) {
+            throw new ResponseStatusException(HttpStatus.TOO_MANY_REQUESTS,
+                    "Demasiadas tentativas. Tenta daqui a uma hora.");
+        }
+
         AdminUser user = users.findByEmail(request.email()).orElse(null);
 
         // Verificar sempre a password, mesmo sem utilizador, contra um hash descartável:
