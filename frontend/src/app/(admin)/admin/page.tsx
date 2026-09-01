@@ -2,7 +2,8 @@ import { AdminPanel } from "@/components/admin/AdminPanel";
 import { BackLink } from "@/components/layout/BackLink";
 
 export const metadata = {
-  title: "Admin — David Cardoso",
+  // Painel, nao pagina publica: o titulo nao precisa do nome de ninguem.
+  title: "Painel de administracao",
   // O painel não tem por que aparecer em motores de busca.
   robots: { index: false, follow: false },
 };

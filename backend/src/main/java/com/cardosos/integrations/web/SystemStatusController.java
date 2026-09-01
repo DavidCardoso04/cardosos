@@ -14,11 +14,12 @@ import java.util.List;
 @RestController
 public class SystemStatusController {
 
-    private static final List<String> KNOWN_SOURCES = List.of("GITHUB", "WAKATIME", "SPOTIFY", "STRAVA");
+    // Strava e Spotify sairam a 2026-08-24: ambas as APIs exigem subscricao paga.
+    private static final List<String> KNOWN_SOURCES = List.of("GITHUB", "WAKATIME");
 
     // Intervalo esperado do único sync job que existe hoje (GithubSyncJob, cron de 6h em
     // SyncScheduler) — Documento de Design §5: stale = última sincronização > 2x o
-    // intervalo. WAKATIME/SPOTIFY/STRAVA ainda não têm SyncJob (chegam Semana 5+), por isso
+    // intervalo. O SPOTIFY le-se na hora e nao tem SyncJob de proposito, por isso
     // nunca têm log de SUCCESS e caem sempre no ramo "fault" abaixo, independentemente deste
     // valor — reutilizá-lo para elas é só um placeholder inofensivo até essa semana.
     private static final Duration EXPECTED_INTERVAL = Duration.ofHours(6);

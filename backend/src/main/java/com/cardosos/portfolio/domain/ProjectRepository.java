@@ -12,6 +12,9 @@ public interface ProjectRepository extends JpaRepository<Project, UUID> {
 
     Optional<Project> findBySlugAndHiddenFalse(String slug);
 
+    /** Inclui os escondidos — o painel tem de os poder editar para os voltar a mostrar. */
+    Optional<Project> findBySlug(String slug);
+
     List<Project> findByHiddenFalseOrderBySortOrderAscPushedAtDesc();
 
     List<Project> findByHiddenFalseAndFeaturedTrueOrderBySortOrderAscPushedAtDesc();

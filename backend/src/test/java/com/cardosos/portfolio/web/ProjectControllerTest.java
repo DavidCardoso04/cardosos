@@ -1,6 +1,7 @@
 package com.cardosos.portfolio.web;
 
 import com.cardosos.portfolio.domain.Project;
+import com.cardosos.portfolio.domain.ProjectEditorial;
 import com.cardosos.portfolio.domain.ProjectRepository;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -49,5 +50,31 @@ class ProjectControllerTest {
 
         mockMvc.perform(get("/api/v1/projects/nao-existe"))
                 .andExpect(status().isNotFound());
+    }
+
+    @Test
+    void englishLocaleReturnsEnglishDescription() throws Exception {
+        Project projeto = new Project(20L, "bilingue");
+        projeto.applyEditorial(new ProjectEditorial(null, null, null, null,
+                "descrição em português", "description in english", null, null));
+        when(projectRepository.findByHiddenFalseOrderBySortOrderAscPushedAtDesc())
+                .thenReturn(List.of(projeto));
+
+        mockMvc.perform(get("/api/v1/projects?locale=en"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data[0].description").value("description in english"));
+    }
+
+    @Test
+    void fallsBackToPortugueseWhenEnglishIsMissing() throws Exception {
+        Project projeto = new Project(21L, "so-pt");
+        projeto.applyEditorial(new ProjectEditorial(null, null, null, null,
+                "só em português", null, null, null));
+        when(projectRepository.findByHiddenFalseOrderBySortOrderAscPushedAtDesc())
+                .thenReturn(List.of(projeto));
+
+        mockMvc.perform(get("/api/v1/projects?locale=en"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data[0].description").value("só em português"));
     }
 }

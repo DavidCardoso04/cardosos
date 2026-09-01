@@ -18,4 +18,10 @@ public interface PortfolioApi {
      * assistente recusar inventar o que nao sabe.
      */
     String knowledgeBaseAsText();
+
+    /**
+     * O nome de quem e o portfolio. O modulo chat precisa dele para o prompt e nao pode
+     * ler a tabela do perfil diretamente — a fronteira e esta.
+     */
+    String ownerName();
 }

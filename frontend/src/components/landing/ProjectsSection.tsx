@@ -1,16 +1,17 @@
 "use client";
 
 import { useState } from "react";
-import type { ProjectSummary } from "@/lib/api/types";
+import type { ProjectStatus, ProjectSummary } from "@/lib/api/types";
 import { useLocale } from "@/lib/i18n/LocaleProvider";
 import { SectionShell } from "@/components/layout/SectionShell";
 import { SourceRail } from "@/components/layout/SourceRail";
 import { ProjectGrid } from "@/components/portfolio/ProjectGrid";
 import { SourceUnavailable } from "@/components/layout/SourceUnavailable";
 import { LocaleLink } from "@/components/layout/LocaleLink";
-import { editorialFor } from "@/lib/data/projectEditorial";
 
-type Filter = "all" | "done" | "wip";
+type Filter = "all" | ProjectStatus;
+
+const FILTROS: Filter[] = ["all", "DONE", "IN_PROGRESS", "STARTING", "PENDING"];
 
 export function ProjectsSection({
   projects,
@@ -22,10 +23,7 @@ export function ProjectsSection({
   const { t } = useLocale();
   const [filter, setFilter] = useState<Filter>("all");
 
-  const visible =
-    filter === "all" ? projects : projects.filter((p) => editorialFor(p.slug)?.category === filter);
-
-  const filters: Filter[] = ["all", "done", "wip"];
+  const visible = filter === "all" ? projects : projects.filter((p) => p.status === filter);
 
   return (
     <SectionShell
@@ -43,7 +41,7 @@ export function ProjectsSection({
     >
       <div className="mb-7 flex flex-wrap items-center justify-between gap-6">
         <div className="flex gap-2">
-          {filters.map((key) => (
+          {FILTROS.map((key) => (
             <button
               key={key}
               type="button"

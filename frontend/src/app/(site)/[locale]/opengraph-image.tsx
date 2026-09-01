@@ -1,9 +1,10 @@
 import { ImageResponse } from "next/og";
 import { isLocale } from "@/lib/i18n/routing";
+import { perfilParaSeo } from "@/lib/seo/metadata";
 
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
-export const alt = "David Cardoso — Application Support & Development";
+export const alt = "Imagem de partilha do site";
 
 /**
  * Gerada e não um PNG no repositório: o texto muda com a língua, e um binário no git
@@ -12,6 +13,8 @@ export const alt = "David Cardoso — Application Support & Development";
 export default async function Image({ params }: { params: Promise<{ locale: string }> }) {
   const { locale } = await params;
   const en = isLocale(locale) && locale === "en";
+  const perfil = await perfilParaSeo(locale);
+  const nome = (perfil?.ownerName ?? "").toUpperCase();
 
   return new ImageResponse(
     (
@@ -27,7 +30,7 @@ export default async function Image({ params }: { params: Promise<{ locale: stri
           color: "#14161b",
         }}
       >
-        <div style={{ fontSize: 88, fontWeight: 700, letterSpacing: -3 }}>DAVID CARDOSO</div>
+        <div style={{ fontSize: 88, fontWeight: 700, letterSpacing: -3 }}>{nome}</div>
         <div style={{ fontSize: 34, marginTop: 18, color: "#1a4fa3" }}>
           Application Support &amp; Development
         </div>

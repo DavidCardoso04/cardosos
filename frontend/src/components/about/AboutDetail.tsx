@@ -4,26 +4,48 @@ import { useLocale } from "@/lib/i18n/LocaleProvider";
 import { PageHeader } from "@/components/layout/PageHeader";
 import { SourceRail } from "@/components/layout/SourceRail";
 import { SourceUnavailable } from "@/components/layout/SourceUnavailable";
-import type { TechStack } from "@/lib/api/types";
+import { Portrait } from "@/components/about/Portrait";
+import { QuickFacts } from "@/components/about/QuickFacts";
+import type { Experience, Profile, TechStack } from "@/lib/api/types";
 
 export function AboutDetail({
   stack,
   unavailable = false,
+  experience,
+  experienceUnavailable = false,
+  profile,
 }: {
   stack: TechStack[];
   unavailable?: boolean;
+  experience: Experience[];
+  experienceUnavailable?: boolean;
+  profile: Profile | null;
 }) {
   const { t } = useLocale();
+  const paragrafos = profile ? profile.bio.split(/\n\s*\n/).filter(Boolean) : [];
   const byCategory = Object.groupBy(stack, (item) => item.category);
 
   return (
     <div className="mx-auto max-w-[1120px] px-[clamp(20px,3.4vw,56px)] py-14">
-      <PageHeader label={t.about.label} lead={t.pages.aboutLead} />
+      <PageHeader label={t.about.label} lead={profile?.aboutLead} />
+
+      <div className="mb-12 grid items-start gap-9 min-[900px]:grid-cols-[360px_1fr]">
+        <div className="max-w-[320px] min-[900px]:max-w-none">
+          <Portrait profile={profile} />
+        </div>
+        <QuickFacts experience={experience} profile={profile} unavailable={experienceUnavailable} />
+      </div>
 
       <div className="flex max-w-[68ch] flex-col gap-[18px]">
-        <p className="font-body text-lead text-ink/[0.82] text-pretty">{t.about.p1}</p>
-        <p className="font-body text-lead text-ink/[0.82] text-pretty">{t.about.p2}</p>
-        <p className="font-body text-lead text-ink/[0.82] text-pretty">{t.about.p3}</p>
+        {profile ? (
+          paragrafos.map((paragrafo, i) => (
+            <p key={i} className="font-body text-lead text-ink/[0.82] text-pretty">
+              {paragrafo}
+            </p>
+          ))
+        ) : (
+          <SourceUnavailable source="api" />
+        )}
       </div>
 
       <div className="mt-14 border-t border-hairline pt-10">
@@ -51,7 +73,14 @@ export function AboutDetail({
                 {items?.map((item) => (
                   <li
                     key={item.name}
-                    className="rounded-pill border border-hairline bg-surface px-3.5 py-1.5 font-body text-[13px] font-medium text-ink"
+                    // O destaque e editorial: marca-se no painel o que se domina, que nao
+                    // e o mesmo que aquilo em que se escreveram mais linhas. Sem ele a
+                    // seccao eram trinta chips iguais, sem hierarquia nenhuma.
+                    className={
+                      item.featured
+                        ? "rounded-pill border border-ink bg-ink px-3.5 py-1.5 font-body text-[13px] font-semibold text-paper"
+                        : "rounded-pill border border-hairline bg-surface px-3.5 py-1.5 font-body text-[13px] font-medium text-ink-soft"
+                    }
                   >
                     {item.name}
                   </li>

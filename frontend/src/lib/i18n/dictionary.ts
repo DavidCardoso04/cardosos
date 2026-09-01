@@ -5,7 +5,9 @@ export const DICTIONARY = {
   pt: {
     skip: "Saltar para o conteúdo",
     meta: {
-      title: "David Cardoso — Suporte e Desenvolvimento Aplicacional",
+      // Queda para quando o perfil nao pode ser lido — no build sem back-end, por
+      // exemplo. Generico de proposito: sem perfil o site nao sabe de quem e.
+      title: "Portfólio",
       description:
         "Portfólio que se lê a si próprio: os projetos, as linguagens e o percurso vêm do GitHub e da base de dados, não de texto escrito há seis meses.",
     },
@@ -14,10 +16,9 @@ export const DICTIONARY = {
     states: {
       unavailable: "{source} indisponível · o site não conseguiu ler esta secção",
     },
-    // RF-10: o site diz quando se atualizou sozinho. O texto é montado no cliente e não
-    // vem da API — o `summary` do back-end existe só em português.
+    // RF-10: o site diz quando se atualizou sozinho, na linha do GitHub do cartão AGORA.
+    // O texto é montado no cliente — o `summary` do back-end existe só em português.
     status: {
-      title: "estado do sistema",
       live: "sincronizado",
       stale: "dados de",
       never: "por sincronizar",
@@ -29,35 +30,40 @@ export const DICTIONARY = {
       colophon: "Este site",
       contact: "Contacto",
     },
-    hero: {
-      role: "Application Support & Development",
-      line: "Mantenho aplicações de pé num banco e construo as ferramentas internas que faltam. Back-end com Java é onde me sinto melhor.",
-      cta: "Ver projetos",
-    },
     about: {
       label: "SOBRE",
       more: "Ver mais sobre mim",
-      p1: "Estudante do 3.º ano de Gestão de Sistemas e Computação, em horário pós-laboral. A experiência prática veio do percurso académico, de dois estágios e de uma academia de desenvolvimento.",
-      p2: "Hoje faço suporte e desenvolvimento aplicacional em contexto bancário — diagnosticar o que falhou, corrigir, e perceber porque aconteceu. O meu forte é back-end com Java, e procuro projetos que me obriguem a consolidar o que sei.",
-      p3: "Este site é um desses projetos. Não é uma página estática: lê-se a si próprio — os projetos, as linguagens e o percurso vêm de APIs e da base de dados, não de texto que escrevi há seis meses.",
+      facts: {
+        rail: "fonte · editorial + base de dados",
+        base: "base",
+        availability: "disponibilidade",
+        languages: "línguas",
+        now: "agora",
+        education: "formação",
+      },
     },
     now: {
       title: "AGORA",
-      rail: "fonte · wakatime · spotify · strava",
-      note: "as fontes por ligar aparecem assinaladas — nunca com dados de exemplo",
-      labels: { coding: "esta semana", music: "a ouvir", activity: "última atividade" },
+      rail: "fonte · github · wakatime",
+      note: "o que aqui está vem das APIs — nunca de dados de exemplo",
+      labels: { repos: "repositórios", coding: "esta semana" },
+      reposMeta: "o site lê o GitHub sozinho, de 6 em 6 horas",
       notConnected: "por ligar",
       notConnectedHint: "integração agendada",
       noData: "ainda sem dados",
       neverSynced: "por sincronizar",
+    },
+    activity: {
+      label: "atividade · 45 dias",
+      total: "{n} contribuições",
     },
     projects: {
       label: "PROJETOS",
       all: "Ver todos",
       rail: "fonte · github api",
       empty: "Sem projetos visíveis ainda.",
-      filters: { all: "Todos", done: "Feitos", wip: "A explorar" },
-      badges: { done: "Feito", wip: "A explorar" },
+      filters: { all: "Todos", DONE: "Terminados", IN_PROGRESS: "Em progresso", STARTING: "Em início", PENDING: "Pendentes" },
+      badges: { DONE: "Terminado", IN_PROGRESS: "Em progresso", STARTING: "Em início", PENDING: "Pendente" },
     },
     stack: {
       label: "STACK",
@@ -83,12 +89,20 @@ export const DICTIONARY = {
         CERTIFICATION: "certificação",
       },
       note: "conteúdo editorial · gerido na base de dados",
+      blocks: {
+        professional: "PERCURSO PROFISSIONAL",
+        education: "FORMAÇÃO",
+        certifications: "CERTIFICAÇÕES",
+      },
+      expires: "válida até",
+      verify: "verificar",
     },
     cta: {
       label: "CONTACTO",
-      title: "Tens um sistema que precisa de quem o mantenha?",
+      title: "Queres falar comigo?",
+      lead: "Escreve aqui — a mensagem chega-me sem saíres desta página.",
       button: "Falar comigo",
-      handle: "linkedin.com/in/davidcardoso",
+      secondary: "ou vê o meu perfil no LinkedIn",
     },
     chat: {
       fab: "Perguntar sobre mim",
@@ -110,7 +124,6 @@ export const DICTIONARY = {
     pages: {
       backHome: "Voltar à capa",
       backProjects: "Voltar aos projetos",
-      aboutLead: "Estudante de Gestão de Sistemas e Computação. Back-end com Java, e suporte aplicacional em contexto bancário.",
       expLead: "Percurso completo, com as durações calculadas a partir das datas de cada entrada.",
     },
     contact: {
@@ -125,6 +138,9 @@ export const DICTIONARY = {
       ok: "Mensagem enviada. Obrigado — respondo assim que puder.",
       error: "Não foi possível enviar. Tenta outra vez, ou fala comigo pelo LinkedIn.",
       tooMany: "Já enviaste várias mensagens. Espera um pouco antes de tentar de novo.",
+      // O site guarda as mensagens para o David poder responder e voltar a lê-las.
+      // Se guarda, diz — é a mesma regra de não afirmar o que não é.
+      stored: "A mensagem fica guardada para eu poder responder.",
     },
     footer: {
       sitemap: [
@@ -140,7 +156,7 @@ export const DICTIONARY = {
   en: {
     skip: "Skip to content",
     meta: {
-      title: "David Cardoso — Application Support & Development",
+      title: "Portfolio",
       description:
         "A portfolio that reads itself: the projects, languages and track record come from GitHub and the database, not from text written six months ago.",
     },
@@ -148,7 +164,6 @@ export const DICTIONARY = {
       unavailable: "{source} unavailable · the site could not read this section",
     },
     status: {
-      title: "system status",
       live: "synced",
       stale: "data from",
       never: "not synced yet",
@@ -160,35 +175,42 @@ export const DICTIONARY = {
       colophon: "This site",
       contact: "Contact",
     },
-    hero: {
-      role: "Application Support & Development",
-      line: "I keep applications running at a bank and build the internal tools that are missing. Back-end with Java is where I am most at home.",
-      cta: "See projects",
-    },
     about: {
       label: "ABOUT",
       more: "More about me",
-      p1: "Third-year student of Systems Management and Computing, studying in the evenings. The hands-on experience came from coursework, two internships and a development academy.",
-      p2: "Today I do application support and development in banking — diagnose what broke, fix it, and understand why it happened. Back-end with Java is my strength, and I look for projects that force me to consolidate what I know.",
-      p3: "This site is one of those projects. It is not a static page: it reads itself — the projects, the languages and the track record come from APIs and the database, not from copy I wrote six months ago.",
+      // Os valores de `now` e `education` vêm da base de dados e só existem em português,
+      // como já acontece na secção de experiência. Traduzir cargos seria inventá-los.
+      facts: {
+        rail: "source · editorial + database",
+        base: "based in",
+        availability: "availability",
+        languages: "languages",
+        now: "now",
+        education: "education",
+      },
     },
     now: {
       title: "NOW",
-      rail: "source · wakatime · spotify · strava",
-      note: "sources that are not wired up say so — never example data",
-      labels: { coding: "this week", music: "now playing", activity: "last activity" },
+      rail: "source · github · wakatime",
+      note: "everything here comes from the APIs — never from example data",
+      labels: { repos: "repositories", coding: "this week" },
+      reposMeta: "the site reads GitHub on its own, every 6 hours",
       notConnected: "not wired up",
       notConnectedHint: "integration scheduled",
       noData: "no data yet",
       neverSynced: "not synced yet",
+    },
+    activity: {
+      label: "activity · 45 days",
+      total: "{n} contributions",
     },
     projects: {
       label: "PROJECTS",
       all: "View all",
       rail: "source · github api",
       empty: "No visible projects yet.",
-      filters: { all: "All", done: "Shipped", wip: "Exploring" },
-      badges: { done: "Shipped", wip: "Exploring" },
+      filters: { all: "All", DONE: "Shipped", IN_PROGRESS: "In progress", STARTING: "Starting", PENDING: "Pending" },
+      badges: { DONE: "Shipped", IN_PROGRESS: "In progress", STARTING: "Starting", PENDING: "Pending" },
     },
     stack: {
       label: "STACK",
@@ -214,12 +236,20 @@ export const DICTIONARY = {
         CERTIFICATION: "certification",
       },
       note: "editorial content · managed in the database",
+      blocks: {
+        professional: "PROFESSIONAL TRACK",
+        education: "EDUCATION",
+        certifications: "CERTIFICATIONS",
+      },
+      expires: "valid until",
+      verify: "verify",
     },
     cta: {
       label: "CONTACT",
-      title: "Got a system that needs someone to keep it alive?",
+      title: "Want to talk?",
+      lead: "Write here — the message reaches me without leaving this page.",
       button: "Talk to me",
-      handle: "linkedin.com/in/davidcardoso",
+      secondary: "or take a look at my LinkedIn profile",
     },
     chat: {
       fab: "Ask about me",
@@ -241,7 +271,6 @@ export const DICTIONARY = {
     pages: {
       backHome: "Back to home",
       backProjects: "Back to projects",
-      aboutLead: "Systems Management and Computing student. Back-end with Java, and application support in banking.",
       expLead: "Full track record, with durations computed from each entry's dates.",
     },
     contact: {
@@ -256,6 +285,7 @@ export const DICTIONARY = {
       ok: "Message sent. Thanks — I'll reply as soon as I can.",
       error: "Could not send. Try again, or reach me on LinkedIn.",
       tooMany: "You've sent several messages already. Please wait a bit before trying again.",
+      stored: "Your message is stored so I can get back to you.",
     },
     footer: {
       sitemap: [

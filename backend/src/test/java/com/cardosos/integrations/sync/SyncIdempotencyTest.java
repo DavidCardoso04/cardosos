@@ -3,6 +3,7 @@ package com.cardosos.integrations.sync;
 import com.cardosos.integrations.domain.IntegrationSnapshot;
 import com.cardosos.integrations.domain.IntegrationSnapshotRepository;
 import com.cardosos.portfolio.domain.Project;
+import com.cardosos.portfolio.domain.ProjectEditorial;
 import com.cardosos.portfolio.domain.ProjectRepository;
 import com.github.tomakehurst.wiremock.junit5.WireMockExtension;
 import org.junit.jupiter.api.BeforeEach;
@@ -95,7 +96,8 @@ class SyncIdempotencyTest {
         // Edicao manual no painel admin: e isto que uma sincronizacao nao pode desfazer.
         Project destacado = projectRepository.findAll().stream()
                 .filter(p -> p.getSlug().equals("cardosos")).findFirst().orElseThrow();
-        destacado.applyEditorial(true, 1, "Descricao escrita a mao");
+        destacado.applyEditorial(new ProjectEditorial(true, null, 1, null,
+                "Descricao escrita a mao", null, null, null));
         projectRepository.save(destacado);
 
         List<Estado> depoisDaPrimeira = estadoAtual();

@@ -5,7 +5,6 @@ import { usePathname } from "next/navigation";
 import { useLocale } from "@/lib/i18n/LocaleProvider";
 import { stripLocale } from "@/lib/i18n/routing";
 import { LocaleLink } from "./LocaleLink";
-import { LINKEDIN_URL } from "@/lib/data/socials";
 import { formatDuration } from "@/lib/utils/duration";
 
 // null = a API não respondeu. Um 0 aqui seria uma afirmação falsa ("zero projetos",
@@ -13,9 +12,14 @@ import { formatDuration } from "@/lib/utils/duration";
 export function Nav({
   projectCount,
   experienceMonths,
+  siteName,
+  linkedinUrl,
 }: {
   projectCount: number | null;
   experienceMonths: number | null;
+  /** Do perfil. Sem ele o nav nao mostra nome nenhum — nao inventa um. */
+  siteName: string | null;
+  linkedinUrl: string | null;
 }) {
   const { locale, t } = useLocale();
   const pathname = usePathname();
@@ -42,12 +46,12 @@ export function Nav({
         {/* Escondido na capa: lá já se está em casa, e o hero mostra o nome em grande.
             Nas sub-páginas é a única forma óbvia de voltar — e devolve-lhes identidade,
             que o redesenho tinha tirado ao remover o Header da Semana 3. */}
-        {!isHome && (
+        {!isHome && siteName && (
           <LocaleLink
             href="/"
             className="font-display text-[15px] font-semibold tracking-[-0.01em] text-ink hover:text-accent"
           >
-            CardosOS
+            {siteName}
           </LocaleLink>
         )}
 
@@ -100,7 +104,7 @@ export function Nav({
           </LocaleLink>
           <span aria-hidden="true" className="h-4 w-px bg-hairline-strong" />
           <a
-            href={LINKEDIN_URL}
+            href={linkedinUrl ?? "#"}
             className="flex items-center gap-2 rounded-pill bg-ink px-[18px] py-[11px] font-body text-[13px] font-medium text-paper hover:bg-accent"
           >
             {t.nav.contact}

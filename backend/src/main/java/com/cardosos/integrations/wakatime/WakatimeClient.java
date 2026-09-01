@@ -30,16 +30,24 @@ public class WakatimeClient {
         return apiKey != null && !apiKey.isBlank();
     }
 
-    /** @return estatisticas dos ultimos 7 dias, ou null se nao houver chave configurada. */
+    /**
+     * @return estatisticas dos ultimos 7 dias, ou null se nao houver chave configurada.
+     *
+     * Le o /summaries e nao o /stats: o segundo e pre-calculado e, no plano gratuito,
+     * devolve zeros com is_up_to_date=true mesmo com tempo registado. Verificado a
+     * 2026-09-01 contra a conta real — o stats dizia "0 secs" para a semana em que o
+     * summaries dava 2h11 num unico dia.
+     */
     public WakatimeStatsDto lastSevenDays() {
         if (!isConfigured()) {
             return null;
         }
         String basic = Base64.getEncoder().encodeToString(apiKey.getBytes(StandardCharsets.UTF_8));
-        return restClient.get()
-                .uri("/users/current/stats/last_7_days")
+        WakatimeSummariesDto resumo = restClient.get()
+                .uri("/users/current/summaries?range=last_7_days")
                 .header("Authorization", "Basic " + basic)
                 .retrieve()
-                .body(WakatimeStatsDto.class);
+                .body(WakatimeSummariesDto.class);
+        return resumo == null ? null : resumo.agregar();
     }
 }

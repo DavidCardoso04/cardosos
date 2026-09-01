@@ -1,4 +1,17 @@
-import { SOCIALS, type Social } from "@/lib/data/socials";
+import type { Profile } from "@/lib/api/types";
+
+type Social = { tag: string; name: string; url: string | null };
+
+/**
+ * Os links vinham de um ficheiro estatico. Passam a vir do perfil: sao identidade, e
+ * quem adota o projeto tem de os poder mudar no painel.
+ */
+function chipsDoPerfil(profile: Profile | null): Social[] {
+  return [
+    { tag: "gh", name: "GitHub", url: profile?.githubUrl || null },
+    { tag: "in", name: "LinkedIn", url: profile?.linkedinUrl || null },
+  ];
+}
 
 const SHELL =
   "flex items-center gap-2.5 rounded-pill border border-hairline bg-surface py-2 pl-2.5 pr-[15px] font-body text-[13px] font-medium";
@@ -17,7 +30,7 @@ function Tag({ tag }: { tag: string }) {
 function Chip({ social, minWidth }: { social: Social; minWidth?: boolean }) {
   const width = minWidth ? "min-w-[148px]" : "";
 
-  // Sem URL (Spotify/Strava, até haver perfil a apontar): fica um <span>, não um link.
+  // Sem URL: fica um <span>, não um link.
   // Um <a> sem href não é focável nem anunciado como ligação, e um href inventado dava 404.
   if (!social.url) {
     return (
@@ -36,10 +49,16 @@ function Chip({ social, minWidth }: { social: Social; minWidth?: boolean }) {
   );
 }
 
-export function SocialChips({ minWidth = false }: { minWidth?: boolean }) {
+export function SocialChips({
+  profile,
+  minWidth = false,
+}: {
+  profile: Profile | null;
+  minWidth?: boolean;
+}) {
   return (
     <>
-      {SOCIALS.map((social) => (
+      {chipsDoPerfil(profile).map((social) => (
         <Chip key={social.tag} social={social} minWidth={minWidth} />
       ))}
     </>

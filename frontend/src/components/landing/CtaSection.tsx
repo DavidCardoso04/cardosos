@@ -1,9 +1,19 @@
 "use client";
 
 import { useLocale } from "@/lib/i18n/LocaleProvider";
-import { LINKEDIN_URL } from "@/lib/data/socials";
+import type { Profile } from "@/lib/api/types";
+import { ContactForm } from "@/components/contact/ContactForm";
 
-export function CtaSection() {
+/**
+ * Secção final da capa. Até 2026-08-25 era um botão que atirava o visitante para o
+ * LinkedIn — ou seja, mandava-o para fora do site no momento em que ele decidia falar.
+ *
+ * Agora escreve-se aqui: o formulário é o mesmo do /contacto, com variante escura e sem
+ * o campo de assunto. A mensagem vai para a base de dados e para o email, e aparece no
+ * painel de administração. O LinkedIn fica como link secundário — há quem prefira ver o
+ * perfil antes de escrever.
+ */
+export function CtaSection({ profile }: { profile: Profile | null }) {
   const { t } = useLocale();
 
   return (
@@ -16,15 +26,16 @@ export function CtaSection() {
       </div>
 
       <div className="relative z-[1] mx-auto max-w-[1000px] px-[clamp(20px,3.4vw,56px)]">
-        <h2 className="mb-8 font-display text-cta text-balance">{t.cta.title}</h2>
-        <a
-          href={LINKEDIN_URL}
-          className="inline-flex items-center gap-[9px] rounded-pill bg-paper px-[26px] py-4 font-body text-[15px] font-medium text-ink hover:bg-accent hover:text-paper"
-        >
-          {t.cta.button}
-          <span aria-hidden="true" className="text-[12px]">↗</span>
-        </a>
-        <p className="mt-[18px] font-mono text-[12px] tracking-[0.02em] text-paper-faint">{t.cta.handle}</p>
+        <h2 className="mb-3 font-display text-cta text-balance">{t.cta.title}</h2>
+        <p className="mb-9 font-body text-lead text-paper-soft text-pretty">{t.cta.lead}</p>
+
+        <ContactForm tone="dark" compact />
+
+        <p className="mt-9 font-mono text-[12px] tracking-[0.02em] text-paper-faint">
+          <a href={profile?.linkedinUrl ?? "#"} className="border-b border-hairline-dark pb-0.5 hover:text-paper">
+            {t.cta.secondary}
+          </a>
+        </p>
       </div>
     </section>
   );

@@ -1,0 +1,11 @@
+-- O Spotify e o Strava sairam do projeto a 2026-08-24: ambas as APIs passaram a exigir
+-- subscricao paga (o Spotify recusa a Web API inteira com 403 "Active premium
+-- subscription required for the owner of the app").
+--
+-- Com eles saiu o fluxo de OAuth manual, que nao tinha mais nenhum consumidor. A tabela
+-- vai atras: guardar tokens de servicos que ja nao se chamam nao protege nada e ainda
+-- deixa segredos em claro na base de dados.
+--
+-- O codigo esta no historico do git (V13 e os commits b82a7bc..23c4b88) para o dia em
+-- que entrar um servico com OAuth.
+DROP TABLE IF EXISTS integration_oauth_token;

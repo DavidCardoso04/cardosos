@@ -8,4 +8,6 @@ import java.util.UUID;
 public interface ContactMessageRepository extends JpaRepository<ContactMessage, UUID> {
 
     List<ContactMessage> findTop50ByOrderBySubmittedAtDesc();
+
+    long countByReadAtIsNull();
 }

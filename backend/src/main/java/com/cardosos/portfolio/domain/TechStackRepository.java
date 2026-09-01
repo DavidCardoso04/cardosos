@@ -8,4 +8,8 @@ import java.util.UUID;
 public interface TechStackRepository extends JpaRepository<TechStack, UUID> {
 
     List<TechStack> findByVisibleTrueOrderBySortOrderAscNameAsc();
+
+    List<TechStack> findAllByOrderBySortOrderAscNameAsc();
+
+    boolean existsByNameIgnoreCase(String name);
 }

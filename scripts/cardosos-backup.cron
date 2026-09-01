@@ -1,0 +1,25 @@
+# Agendamento dos backups do CardosOS, para a VPS.
+#
+# Instalar com:  crontab scripts/cardosos-backup.cron
+# Ver o que esta instalado:  crontab -l
+#
+# As variaveis tem de estar aqui: o cron corre com um ambiente quase vazio e nao le o
+# .bashrc nem o .profile. Foi por isso que "funciona na minha shell" e falhou no cron em
+# metade dos projetos do mundo.
+
+SHELL=/bin/bash
+PATH=/usr/local/bin:/usr/bin:/bin
+# Onde vive a chave publica que cifra os dumps.
+GNUPGHOME=/home/cardosos/.gnupg
+# Identidade da chave publica (email ou impressao digital).
+BACKUP_GPG_RECIPIENT=
+# Segunda copia. Trocar por uma montagem de rede ou remoto quando existir.
+BACKUP_MIRROR_DIR=/var/backups/cardosos
+RETENTION_DAYS=30
+
+# Backup todos os dias as 03:15, antes da sincronizacao das 06:00.
+15 3 * * * /opt/cardosos/scripts/backup.sh >> /var/log/cardosos-backup.log 2>&1
+
+# Restauro de verificacao a segunda-feira as 04:00, num container descartavel.
+# Um backup nunca restaurado e uma suposicao: isto transforma-a em garantia semanal.
+0 4 * * 1 /opt/cardosos/scripts/verificar-backup.sh >> /var/log/cardosos-backup.log 2>&1

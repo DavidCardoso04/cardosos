@@ -1,8 +1,10 @@
 "use client";
 
 import { useState } from "react";
+import { guardarToken } from "@/lib/admin/useAdminToken";
 
-export function LoginForm({ onToken }: { onToken: (token: string) => void }) {
+/** Guardar o token avisa o store; nao ha prop de retorno porque nao e precisa. */
+export function LoginForm() {
   const [error, setError] = useState(false);
   const [busy, setBusy] = useState(false);
 
@@ -23,8 +25,7 @@ export function LoginForm({ onToken }: { onToken: (token: string) => void }) {
         return;
       }
       const { accessToken } = await res.json();
-      sessionStorage.setItem("cardosos-admin-token", accessToken);
-      onToken(accessToken);
+      guardarToken(accessToken);
     } catch {
       setError(true);
     } finally {

@@ -58,4 +58,25 @@ class BackgroundSyncRunnerTest {
         assertThat(runner.trigger(SyncSource.GITHUB)).isTrue();
         assertThat(orquestrador.chamadas).hasSize(2);
     }
+
+    /**
+     * A guarda era uma so para todas as fontes: pedir GitHub e WakaTime ao mesmo tempo
+     * fazia a segunda ser ignorada em silencio. Apareceu quando o botao do painel passou
+     * a sincronizar as duas — o GitHub corria, a WakaTime dizia 200 e nao fazia nada.
+     */
+    @Test
+    void differentSourcesDoNotBlockEachOther() {
+        OrquestradorFalso orquestrador = new OrquestradorFalso();
+        List<Runnable> pendentes = new ArrayList<>();
+        BackgroundSyncRunner runner = new BackgroundSyncRunner(orquestrador, pendentes::add);
+
+        assertThat(runner.trigger(SyncSource.GITHUB)).isTrue();
+        assertThat(runner.trigger(SyncSource.WAKATIME))
+                .as("fontes diferentes correm em paralelo")
+                .isTrue();
+
+        // A mesma fonte, essa sim, continua a ser ignorada enquanto a anterior nao acaba.
+        assertThat(runner.trigger(SyncSource.GITHUB)).isFalse();
+        assertThat(pendentes).hasSize(2);
+    }
 }

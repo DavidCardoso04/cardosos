@@ -2,16 +2,17 @@
 
 import { useLocale } from "@/lib/i18n/LocaleProvider";
 import { localizedPath } from "@/lib/i18n/routing";
+import type { Profile } from "@/lib/api/types";
 import { SocialChips } from "./SocialChips";
 
-export function Footer() {
+export function Footer({ profile }: { profile: Profile | null }) {
   const { locale, t } = useLocale();
 
   return (
     <footer className="border-t border-hairline bg-footer px-0 pb-[30px] pt-[clamp(40px,5vw,56px)]">
       <div className="mx-auto max-w-[1560px] px-[clamp(20px,3.4vw,56px)]">
         <div className="flex flex-wrap gap-2.5 border-b border-hairline pb-11">
-          <SocialChips />
+          <SocialChips profile={profile} />
         </div>
 
         <div className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,150px),1fr))] gap-8 pb-2 pt-10">

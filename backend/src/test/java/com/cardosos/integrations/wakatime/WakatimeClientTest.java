@@ -27,38 +27,62 @@ class WakatimeClientTest {
                 wireMock.baseUrl(), apiKey);
     }
 
+    /**
+     * O summaries devolve um objeto por dia. A soma e feita do nosso lado, e as
+     * percentagens sao recalculadas: as que vem em cada dia sao a fatia desse dia, e
+     * somar percentagens de dias diferentes nao significa nada.
+     */
     @Test
-    void readsTheSevenDayWindow() {
-        wireMock.stubFor(get(urlPathEqualTo("/users/current/stats/last_7_days"))
+    void addsUpTheDaysOfTheSevenDayWindow() {
+        wireMock.stubFor(get(urlPathEqualTo("/users/current/summaries"))
                 .willReturn(aResponse().withHeader("Content-Type", "application/json").withBody("""
-                        { "data": {
-                            "total_seconds": 51720.5,
-                            "human_readable_total": "14 hrs 22 mins",
-                            "languages": [
-                              { "name": "TypeScript", "percent": 62.0, "total_seconds": 32066.7 },
-                              { "name": "Java", "percent": 38.0, "total_seconds": 19653.8 }
-                            ] } }
+                        { "data": [
+                            { "grand_total": { "total_seconds": 3600 },
+                              "languages": [
+                                { "name": "Java", "percent": 100.0, "total_seconds": 3600 } ] },
+                            { "grand_total": { "total_seconds": 1800 },
+                              "languages": [
+                                { "name": "Java", "percent": 50.0, "total_seconds": 900 },
+                                { "name": "TypeScript", "percent": 50.0, "total_seconds": 900 } ] }
+                        ] }
                         """)));
 
         WakatimeStatsDto stats = client("chave").lastSevenDays();
 
-        assertThat(stats.data().totalSeconds()).isEqualTo(51720.5);
-        assertThat(stats.data().humanReadableTotal()).isEqualTo("14 hrs 22 mins");
+        assertThat(stats.data().totalSeconds()).isEqualTo(5400);
+        assertThat(stats.data().humanReadableTotal()).isEqualTo("1 hrs 30 mins");
+        // Ordenado por tempo: Java com 4500s a frente de TypeScript com 900s.
         assertThat(stats.data().languages()).extracting(WakatimeStatsDto.Language::name)
-                .containsExactly("TypeScript", "Java");
+                .containsExactly("Java", "TypeScript");
+        assertThat(stats.data().languages().get(0).totalSeconds()).isEqualTo(4500);
+        assertThat(stats.data().languages().get(0).percent()).isEqualTo(4500 * 100.0 / 5400);
+    }
+
+    /** Semana sem tempo nenhum: total a zero e nenhuma linguagem inventada. */
+    @Test
+    void anEmptyWeekIsZeroAndNotAnError() {
+        wireMock.stubFor(get(urlPathEqualTo("/users/current/summaries"))
+                .willReturn(aResponse().withHeader("Content-Type", "application/json").withBody("""
+                        { "data": [ { "grand_total": { "total_seconds": 0 }, "languages": [] } ] }
+                        """)));
+
+        WakatimeStatsDto stats = client("chave").lastSevenDays();
+
+        assertThat(stats.data().totalSeconds()).isZero();
+        assertThat(stats.data().languages()).isEmpty();
     }
 
     @Test
     void authenticatesWithBasicAndTheKeyInBase64() {
-        wireMock.stubFor(get(urlPathEqualTo("/users/current/stats/last_7_days"))
+        wireMock.stubFor(get(urlPathEqualTo("/users/current/summaries"))
                 .willReturn(aResponse().withHeader("Content-Type", "application/json")
-                        .withBody("{\"data\":{\"total_seconds\":0,\"human_readable_total\":\"0 secs\",\"languages\":[]}}")));
+                        .withBody("{\"data\":[]}")));
 
         client("chave-secreta").lastSevenDays();
 
         String esperado = "Basic " + Base64.getEncoder()
                 .encodeToString("chave-secreta".getBytes(StandardCharsets.UTF_8));
-        wireMock.verify(getRequestedFor(urlPathEqualTo("/users/current/stats/last_7_days"))
+        wireMock.verify(getRequestedFor(urlPathEqualTo("/users/current/summaries"))
                 .withHeader("Authorization", equalTo(esperado)));
     }
 
@@ -71,6 +95,6 @@ class WakatimeClientTest {
 
         // Sem chave, chamar dava 401 da WakaTime e uma sincronizacao falhada por dia,
         // para sempre. Fonte por ligar nao e fonte avariada.
-        wireMock.verify(0, getRequestedFor(urlPathEqualTo("/users/current/stats/last_7_days")));
+        wireMock.verify(0, getRequestedFor(urlPathEqualTo("/users/current/summaries")));
     }
 }

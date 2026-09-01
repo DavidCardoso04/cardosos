@@ -1,10 +1,10 @@
-import type { ProjectSummary } from "@/lib/api/types";
+import type { ProjectStatus, ProjectSummary } from "@/lib/api/types";
 import { ProjectCard } from "./ProjectCard";
 
 type ProjectGridProps = {
   projects: ProjectSummary[];
   emptyLabel: string;
-  badges: { done: string; wip: string };
+  badges: Record<ProjectStatus, string>;
   /** Ver a nota em ProjectCard: depende de haver ou não uma secção h2 por cima. */
   headingLevel?: 2 | 3;
 };

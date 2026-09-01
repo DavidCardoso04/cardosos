@@ -1,6 +1,7 @@
 "use client";
 
-import type { ApiResult, CodingStats } from "@/lib/api/types";
+import { useEffect, useState } from "react";
+import type { ApiResult, CodingStats, SystemStatus } from "@/lib/api/types";
 import { useLocale } from "@/lib/i18n/LocaleProvider";
 import { SourceRail } from "@/components/layout/SourceRail";
 import { SourceUnavailable } from "@/components/layout/SourceUnavailable";
@@ -46,7 +47,9 @@ function Linha({
             {estado === "ligada" ? value : estado === "sem-dados" ? t.now.noData : t.now.notConnected}
           </span>
           <span className="font-mono text-[11px] text-ink-soft">
-            {estado === "ligada" ? meta : t.now.notConnectedHint}
+            {/* "integração agendada" só faz sentido em fontes por ligar. Uma fonte ligada
+                mas ainda sem valores não tem nada a acrescentar — melhor calada. */}
+            {estado === "ligada" ? meta : estado === "por-ligar" ? t.now.notConnectedHint : null}
           </span>
         </>
       )}
@@ -55,18 +58,54 @@ function Linha({
 }
 
 /**
- * Cartão "AGORA". Até 2026-08-22 mostrava uma música e uma corrida inventadas; agora a
- * WakaTime vem da API e as duas integrações que faltam dizem que faltam. O site não
- * afirma nada que não saiba (P2 do Documento de Design).
+ * Cartão "AGORA". Até 2026-08-22 mostrava uma música e uma corrida inventadas; hoje as
+ * duas linhas vêm de APIs reais — e a que não conseguir ler diz que não conseguiu. O
+ * site não afirma nada que não saiba (P2 do Documento de Design).
+ *
+ * Strava e Spotify estiveram aqui e saíram a 2026-08-24: ambas as APIs passaram a exigir
+ * subscrição paga, e uma linha permanentemente "por ligar" é ruído.
+ *
+ * Desde 2026-08-23 mostra também o GitHub, com a hora da última sincronização. É aqui
+ * que vive o RF-10 (§4.1, "elemento assinatura"): o site a dizer quando se atualizou
+ * sozinho. Houve uma tira separada acima do rodapé a fazer isto, e foi removida — duas
+ * zonas a dizer o mesmo estado é uma a mais, e esta é a que o visitante lê.
  */
 export function NowCard({ coding }: { coding: ApiResult<CodingStats> }) {
   const { locale, t } = useLocale();
+  const [status, setStatus] = useState<SystemStatus | null>(null);
+  const [statusFalhou, setStatusFalhou] = useState(false);
 
-  const codingEstado: Estado = coding.ok
-    ? "ligada"
-    : coding.reason === "unreachable"
-      ? "indisponivel"
+  // Cliente e não servidor: é a única linha da página que quer estar fresca a cada
+  // visita, e no servidor ficava presa à cache ISR de 5 minutos — precisamente o que
+  // esta informação existe para desmentir.
+  useEffect(() => {
+    let vivo = true;
+    fetch("/api/proxy/system-status", { cache: "no-store" })
+      .then((r) => (r.ok ? r.json() : Promise.reject(new Error(String(r.status)))))
+      // O proxy devolve { sources: [] } quando o back-end nao responde — lista vazia
+      // aqui e falha de leitura, nao "nao ha fontes".
+      .then((d: SystemStatus) => vivo && (d.sources.length > 0 ? setStatus(d) : setStatusFalhou(true)))
+      .catch(() => vivo && setStatusFalhou(true));
+    return () => {
+      vivo = false;
+    };
+  }, []);
+
+  const github = status?.sources.find((f) => f.source === "GITHUB");
+  const githubEstado: Estado = statusFalhou
+    ? "indisponivel"
+    : github?.syncedAt
+      ? "ligada"
       : "sem-dados";
+
+  // Zero segundos e a resposta honesta de uma conta sem tempo registado ainda — mostrar
+  // "0 secs" seria verdade e nao diria nada a ninguem.
+  const codingEstado: Estado = !coding.ok
+    ? estadoDe(coding)
+    : coding.data.totalSeconds > 0
+      ? "ligada"
+      : "sem-dados";
+
 
   const linguagens = coding.ok
     ? coding.data.languages
@@ -82,12 +121,12 @@ export function NowCard({ coding }: { coding: ApiResult<CodingStats> }) {
         <span className="flex items-center gap-1.5 font-mono text-[10.5px] text-ink-faint">
           <span
             aria-hidden="true"
-            className={`h-1.5 w-1.5 rounded-full ${coding.ok && coding.syncedAt ? "bg-accent" : "bg-ink-ghost"}`}
-            style={coding.ok && coding.syncedAt ? { animation: "live-pulse 2.4s ease-in-out infinite" } : undefined}
+            className={`h-1.5 w-1.5 rounded-full ${github?.syncedAt ? "bg-accent" : "bg-ink-ghost"}`}
+            style={github?.syncedAt ? { animation: "live-pulse 2.4s ease-in-out infinite" } : undefined}
           />
           {/* Sem sincronização não há hora nenhuma para mostrar — antes dizia sempre
               "há 4 min", que era texto fixo a fingir de relógio. */}
-          {coding.ok && coding.syncedAt ? `⟳ ${relativo(coding.syncedAt, locale)}` : t.now.neverSynced}
+          {github?.syncedAt ? `⟳ ${relativo(github.syncedAt, locale)}` : t.now.neverSynced}
         </span>
       </div>
 
@@ -97,14 +136,25 @@ export function NowCard({ coding }: { coding: ApiResult<CodingStats> }) {
 
       <div className="flex flex-col">
         <Linha
+          label={t.now.labels.repos}
+          source="github"
+          estado={githubEstado}
+          value={
+            github?.syncedAt
+              ? `${github.state === "stale" ? t.status.stale : t.status.live} ${relativo(github.syncedAt, locale)}`
+              : undefined
+          }
+          // O `summary` que a API devolve existe só em português — o texto é montado
+          // aqui para acompanhar a língua da página.
+          meta={t.now.reposMeta}
+        />
+        <Linha
           label={t.now.labels.coding}
           source="wakatime"
           estado={codingEstado}
           value={coding.ok ? coding.data.humanReadable : undefined}
           meta={linguagens}
         />
-        <Linha label={t.now.labels.music} source="spotify" estado="por-ligar" />
-        <Linha label={t.now.labels.activity} source="strava" estado="por-ligar" />
       </div>
 
       <p className="mt-3.5 font-mono text-mono-data text-ink-ghost">{t.now.note}</p>
@@ -119,4 +169,11 @@ function relativo(iso: string, locale: string): string {
   if (minutos < 60) return formatter.format(-minutos, "minute");
   if (minutos < 60 * 24) return formatter.format(-Math.round(minutos / 60), "hour");
   return formatter.format(-Math.round(minutos / (60 * 24)), "day");
+}
+
+/** 404 é "ainda não há"; falha de rede é "não consegui ler". A diferença vem da
+ *  Semana 6 e é o que evita o cartão afirmar o que não sabe. */
+function estadoDe(resultado: ApiResult<unknown>): Estado {
+  if (resultado.ok) return "ligada";
+  return resultado.reason === "unreachable" ? "indisponivel" : "por-ligar";
 }

@@ -1,13 +1,12 @@
 "use client";
 
 import { LocaleLink } from "@/components/layout/LocaleLink";
-import type { ProjectSummary } from "@/lib/api/types";
-import { editorialFor } from "@/lib/data/projectEditorial";
+import type { ProjectStatus, ProjectSummary } from "@/lib/api/types";
 import { LanguageBar } from "./LanguageBar";
 
 type ProjectCardProps = {
   project: ProjectSummary;
-  badges: { done: string; wip: string };
+  badges: Record<ProjectStatus, string>;
   /**
    * Na capa o cartão vive dentro de uma secção com h2, logo é h3. Em /projetos vem
    * logo a seguir ao h1 da página, e h3 saltaria o h2 — o Lighthouse apanha isso.
@@ -16,7 +15,10 @@ type ProjectCardProps = {
 };
 
 export function ProjectCard({ project, badges, headingLevel = 3 }: ProjectCardProps) {
-  const editorial = editorialFor(project.slug);
+  // O painel escuro so existe com excerto real; o selo depende so do estado. Um projeto
+  // com estado e sem codigo mostra o selo no corpo do cartao, mais abaixo.
+  const temPainel = Boolean(project.codeFile && project.codeSnippet);
+  const selo = project.status ? badges[project.status] : null;
   const Heading = headingLevel === 2 ? "h2" : "h3";
 
   return (
@@ -24,26 +26,59 @@ export function ProjectCard({ project, badges, headingLevel = 3 }: ProjectCardPr
       href={`/projetos/${project.slug}`}
       className="group block overflow-hidden rounded-card border border-hairline bg-surface text-ink hover:border-ink/[0.34] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
     >
-      {editorial && (
+      {temPainel && (
         <div className="relative aspect-[16/10] overflow-hidden bg-codeblock px-[22px] py-5">
           <div className="flex items-center gap-2">
             <span aria-hidden="true" className="h-px w-3.5 bg-accent/90" />
-            <span className="font-mono text-[9.5px] tracking-[0.07em] text-white/[0.6]">{editorial.file}</span>
+            <span className="font-mono text-[9.5px] tracking-[0.07em] text-white/[0.6]">{project.codeFile}</span>
           </div>
-          <pre className="mt-3 whitespace-pre font-mono text-mono-code text-white/[0.72]">{editorial.code}</pre>
+          <pre className="mt-3 whitespace-pre font-mono text-mono-code text-white/[0.72]">{project.codeSnippet}</pre>
           <div
             aria-hidden="true"
             className="absolute inset-x-0 bottom-0 h-16 bg-gradient-to-b from-transparent to-codeblock"
           />
-          <span className="absolute right-3.5 top-3.5 rounded-chip bg-paper/[0.94] px-2 py-[5px] font-mono text-[9px] font-medium uppercase tracking-[0.1em] text-ink">
-            {badges[editorial.category]}
-          </span>
+          {selo && (
+            <span className="absolute right-3.5 top-3.5 rounded-chip bg-paper/[0.94] px-2 py-[5px] font-mono text-[9px] font-medium uppercase tracking-[0.1em] text-ink">
+              {selo}
+            </span>
+          )}
           <span
             aria-hidden="true"
             className="absolute bottom-4 right-4 flex h-[42px] w-[42px] translate-y-1.5 items-center justify-center rounded-full bg-paper text-base text-ink opacity-0 transition-all duration-200 group-hover:translate-y-0 group-hover:opacity-100"
           >
             ↗
           </span>
+        </div>
+      )}
+
+      {/* Sem excerto, um bloco neutro com a mesma altura do painel: a grelha tinha um
+          cartao com peso visual e dois que pareciam por acabar. O conteudo e a barra de
+          linguagens ampliada — dado real, diferente em cada projeto, e nao decoracao. */}
+      {!temPainel && (
+        <div className="relative flex aspect-[16/10] flex-col justify-end overflow-hidden bg-paper px-[22px] py-5">
+          <div aria-hidden="true" className="absolute inset-0 bg-[radial-gradient(circle_at_75%_20%,rgba(26,79,163,0.07),transparent_60%)]" />
+          {project.languages.length > 0 && (
+            <div className="relative flex flex-col gap-2">
+              {project.languages.slice(0, 3).map((lingua) => (
+                <div key={lingua.name} className="flex items-center gap-2.5">
+                  <span className="w-[86px] shrink-0 font-mono text-[9.5px] uppercase tracking-[0.07em] text-ink-faint">
+                    {lingua.name}
+                  </span>
+                  <span className="h-[3px] flex-1 overflow-hidden rounded-full bg-hairline">
+                    <span
+                      className="block h-full rounded-full bg-accent/70"
+                      style={{ width: `${Math.max(lingua.percentage, 3)}%` }}
+                    />
+                  </span>
+                </div>
+              ))}
+            </div>
+          )}
+          {selo && (
+            <span className="absolute right-3.5 top-3.5 rounded-chip border border-hairline-strong bg-surface px-2 py-[5px] font-mono text-[9px] font-medium uppercase tracking-[0.1em] text-ink-soft">
+              {selo}
+            </span>
+          )}
         </div>
       )}
 

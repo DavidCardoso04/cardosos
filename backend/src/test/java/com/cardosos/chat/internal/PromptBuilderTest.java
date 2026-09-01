@@ -51,4 +51,21 @@ class PromptBuilderTest {
 
         verify(api, times(2)).knowledgeBaseAsText();
     }
+
+    /**
+     * O nome estava escrito no template, tres vezes. Quem adotasse o projeto ficava com
+     * um assistente a falar do David — e a citar dados de outra pessoa.
+     */
+    @Test
+    void usesTheOwnerNameFromTheProfile() {
+        PortfolioApi api = mock(PortfolioApi.class);
+        when(api.knowledgeBaseAsText()).thenReturn("PERCURSO: nada");
+        when(api.ownerName()).thenReturn("Ana Marques");
+
+        String prompt = new PromptBuilder(api).systemPrompt();
+
+        assertThat(prompt).contains("portfólio de Ana Marques");
+        assertThat(prompt).contains("Fala de Ana Marques na terceira pessoa");
+        assertThat(prompt).doesNotContain("David");
+    }
 }
