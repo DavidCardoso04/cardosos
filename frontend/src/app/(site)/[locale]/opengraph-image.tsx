@@ -1,5 +1,4 @@
 import { ImageResponse } from "next/og";
-import { isLocale } from "@/lib/i18n/routing";
 import { perfilParaSeo } from "@/lib/seo/metadata";
 
 export const size = { width: 1200, height: 630 };
@@ -12,7 +11,6 @@ export const alt = "Imagem de partilha do site";
  */
 export default async function Image({ params }: { params: Promise<{ locale: string }> }) {
   const { locale } = await params;
-  const en = isLocale(locale) && locale === "en";
   const perfil = await perfilParaSeo(locale);
   const nome = (perfil?.ownerName ?? "").toUpperCase();
 
@@ -31,12 +29,9 @@ export default async function Image({ params }: { params: Promise<{ locale: stri
         }}
       >
         <div style={{ fontSize: 88, fontWeight: 700, letterSpacing: -3 }}>{nome}</div>
-        <div style={{ fontSize: 34, marginTop: 18, color: "#1a4fa3" }}>
-          Application Support &amp; Development
-        </div>
-        <div style={{ fontSize: 26, marginTop: 40, color: "rgba(20,22,27,0.64)" }}>
-          {en ? "this site reads itself: GitHub, database, no stale copy" : "este site lê-se a si próprio: GitHub, base de dados, nada escrito à mão"}
-        </div>
+        {/* Do perfil e nao escrito aqui: era o ultimo sitio onde mudar o cargo no painel
+            nao mudava nada. O role ja vem na lingua da pagina. */}
+        <div style={{ fontSize: 34, marginTop: 18, color: "#1a4fa3" }}>{perfil?.role ?? ""}</div>
       </div>
     ),
     size,

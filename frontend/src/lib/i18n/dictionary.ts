@@ -9,7 +9,7 @@ export const DICTIONARY = {
       // exemplo. Generico de proposito: sem perfil o site nao sabe de quem e.
       title: "Portfólio",
       description:
-        "Portfólio que se lê a si próprio: os projetos, as linguagens e o percurso vêm do GitHub e da base de dados, não de texto escrito há seis meses.",
+        "Portfólio pessoal. Os projetos e as horas de código vêm do GitHub e da WakaTime, e atualizam-se sozinhos.",
     },
     // Estado degradado (P2 do Documento de Design): quando a fonte não responde, a
     // secção diz isso — não diz que não há nada, que seria mentira.
@@ -45,7 +45,6 @@ export const DICTIONARY = {
     now: {
       title: "AGORA",
       rail: "fonte · github · wakatime",
-      note: "o que aqui está vem das APIs — nunca de dados de exemplo",
       labels: { repos: "repositórios", coding: "esta semana" },
       // Este intervalo tem de bater certo com o sync.max-age do back-end. Dizia 6
       // horas e o agendador passou a 2 a 2026-09-01 — o site andou a dizer aos
@@ -91,7 +90,7 @@ export const DICTIONARY = {
         EDUCATION: "formação",
         CERTIFICATION: "certificação",
       },
-      note: "conteúdo editorial · gerido na base de dados",
+      note: "escrito por mim",
       blocks: {
         professional: "PERCURSO PROFISSIONAL",
         education: "FORMAÇÃO",
@@ -103,7 +102,7 @@ export const DICTIONARY = {
     cta: {
       label: "CONTACTO",
       title: "Queres falar comigo?",
-      lead: "Escreve aqui — a mensagem chega-me sem saíres desta página.",
+      lead: "Escreve aqui. A mensagem chega-me sem saíres desta página.",
       button: "Falar comigo",
       secondary: "ou vê o meu perfil no LinkedIn",
     },
@@ -112,14 +111,14 @@ export const DICTIONARY = {
       placeholder: "Escreve a tua pergunta…",
       send: "Enviar",
       close: "Fechar",
-      disclaimer: "Respostas geradas por IA. Podem estar erradas — confirma o que for importante.",
+      disclaimer: "Respostas geradas por IA. Podem estar erradas, por isso confirma o que for importante.",
       states: {
         idle: "assistente ia · pronto",
         thinking: "a pensar…",
         error: "erro · assistente indisponível",
         limited: "limite atingido",
       },
-      seed: "Olá. Pergunta-me sobre a stack do David, os projetos ou o percurso — respondo com base no conteúdo deste site.",
+      seed: "Olá. Pergunta-me sobre o percurso do David ou sobre os projetos. Respondo a partir do que está neste site.",
       unavailable: "O assistente está indisponível de momento. Tenta daqui a pouco, ou usa o formulário de contacto.",
       tooMany: "Demasiadas perguntas seguidas. Espera um pouco antes de continuar.",
       quotaSpent: "O assistente atingiu o limite diário de perguntas. Tenta amanhã, ou usa o formulário de contacto.",
@@ -138,7 +137,7 @@ export const DICTIONARY = {
       message: "Mensagem",
       send: "Enviar",
       sending: "A enviar…",
-      ok: "Mensagem enviada. Obrigado — respondo assim que puder.",
+      ok: "Mensagem enviada. Obrigado, respondo assim que puder.",
       error: "Não foi possível enviar. Tenta outra vez, ou fala comigo pelo LinkedIn.",
       tooMany: "Já enviaste várias mensagens. Espera um pouco antes de tentar de novo.",
       // O site guarda as mensagens para o David poder responder e voltar a lê-las.
@@ -161,7 +160,7 @@ export const DICTIONARY = {
     meta: {
       title: "Portfolio",
       description:
-        "A portfolio that reads itself: the projects, languages and track record come from GitHub and the database, not from text written six months ago.",
+        "A personal portfolio. The projects and coding hours come from GitHub and WakaTime, and update on their own.",
     },
     states: {
       unavailable: "{source} unavailable · the site could not read this section",
@@ -195,7 +194,6 @@ export const DICTIONARY = {
     now: {
       title: "NOW",
       rail: "source · github · wakatime",
-      note: "everything here comes from the APIs — never from example data",
       labels: { repos: "repositories", coding: "this week" },
       reposMeta: "the site reads GitHub on its own, every 2 hours",
       notConnected: "not wired up",
@@ -238,7 +236,7 @@ export const DICTIONARY = {
         EDUCATION: "education",
         CERTIFICATION: "certification",
       },
-      note: "editorial content · managed in the database",
+      note: "written by me",
       blocks: {
         professional: "PROFESSIONAL TRACK",
         education: "EDUCATION",
@@ -250,7 +248,7 @@ export const DICTIONARY = {
     cta: {
       label: "CONTACT",
       title: "Want to talk?",
-      lead: "Write here — the message reaches me without leaving this page.",
+      lead: "Write here. The message reaches me without leaving this page.",
       button: "Talk to me",
       secondary: "or take a look at my LinkedIn profile",
     },
@@ -259,14 +257,14 @@ export const DICTIONARY = {
       placeholder: "Type your question…",
       send: "Send",
       close: "Close",
-      disclaimer: "AI-generated answers. They can be wrong — verify anything that matters.",
+      disclaimer: "AI-generated answers. They can be wrong, so verify anything that matters.",
       states: {
         idle: "ai assistant · ready",
         thinking: "thinking…",
         error: "error · assistant unavailable",
         limited: "limit reached",
       },
-      seed: "Hi. Ask me about David's stack, his projects or his track record — I answer from this site's content.",
+      seed: "Hi. Ask me about David's track record or his projects. I answer from what is on this site.",
       unavailable: "The assistant is unavailable right now. Try again shortly, or use the contact form.",
       tooMany: "Too many questions in a row. Please wait a moment before continuing.",
       quotaSpent: "The assistant has reached its daily question limit. Try tomorrow, or use the contact form.",
@@ -285,7 +283,7 @@ export const DICTIONARY = {
       message: "Message",
       send: "Send",
       sending: "Sending…",
-      ok: "Message sent. Thanks — I'll reply as soon as I can.",
+      ok: "Message sent. Thanks, I will reply as soon as I can.",
       error: "Could not send. Try again, or reach me on LinkedIn.",
       tooMany: "You've sent several messages already. Please wait a bit before trying again.",
       stored: "Your message is stored so I can get back to you.",

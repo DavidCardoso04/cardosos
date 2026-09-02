@@ -157,7 +157,6 @@ export function NowCard({ coding }: { coding: ApiResult<CodingStats> }) {
         />
       </div>
 
-      <p className="mt-3.5 font-mono text-mono-data text-ink-ghost">{t.now.note}</p>
     </div>
   );
 }
