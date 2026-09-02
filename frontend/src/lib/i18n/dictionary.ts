@@ -47,7 +47,10 @@ export const DICTIONARY = {
       rail: "fonte · github · wakatime",
       note: "o que aqui está vem das APIs — nunca de dados de exemplo",
       labels: { repos: "repositórios", coding: "esta semana" },
-      reposMeta: "o site lê o GitHub sozinho, de 6 em 6 horas",
+      // Este intervalo tem de bater certo com o sync.max-age do back-end. Dizia 6
+      // horas e o agendador passou a 2 a 2026-09-01 — o site andou a dizer aos
+      // visitantes uma coisa que nao acontecia.
+      reposMeta: "o site lê o GitHub sozinho, de 2 em 2 horas",
       notConnected: "por ligar",
       notConnectedHint: "integração agendada",
       noData: "ainda sem dados",
@@ -194,7 +197,7 @@ export const DICTIONARY = {
       rail: "source · github · wakatime",
       note: "everything here comes from the APIs — never from example data",
       labels: { repos: "repositories", coding: "this week" },
-      reposMeta: "the site reads GitHub on its own, every 6 hours",
+      reposMeta: "the site reads GitHub on its own, every 2 hours",
       notConnected: "not wired up",
       notConnectedHint: "integration scheduled",
       noData: "no data yet",
