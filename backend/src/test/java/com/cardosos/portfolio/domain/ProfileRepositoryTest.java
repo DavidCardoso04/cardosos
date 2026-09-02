@@ -76,6 +76,9 @@ class ProfileRepositoryTest {
         assertThat(perfil.getSiteUrl()).isEqualTo("https://cardosos.dev");
         assertThat(perfil.getMetaTitlePt()).isEqualTo("David Cardoso — Suporte e Desenvolvimento Aplicacional");
         assertThat(perfil.getMetaTitleEn()).isEqualTo("David Cardoso — Application Support & Development");
-        assertThat(perfil.getMetaDescriptionPt()).contains("Portfólio que se lê a si próprio");
+        // Presente e nao vazia, sem prender o build ao texto: a descricao e copy e muda
+        // quando se reescreve o site. O que este teste guarda e a identidade acima.
+        assertThat(perfil.getMetaDescriptionPt()).isNotBlank();
+        assertThat(perfil.getMetaDescriptionEn()).isNotBlank();
     }
 }

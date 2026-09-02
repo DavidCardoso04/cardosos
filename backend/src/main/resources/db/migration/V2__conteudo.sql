@@ -3,13 +3,19 @@
 -- Separado do esquema de proposito. O V1 cria as tabelas e nao escreve nada la dentro;
 -- este escreve e nao cria nada. Uma migracao nao faz as duas coisas.
 --
--- Extraido a 2026-09-02 do estado real da base de dados, e nao das migracoes antigas:
--- as duas certificacoes, os campos technologies e a ordem da stack tinham sido escritos
--- pelo painel de administracao e nunca chegaram a estar em migracao nenhuma. Vinham em
--- migracoes antigas apenas cinco experiencias das sete.
+-- Extraido do estado real da base de dados, e nao das migracoes antigas: as duas
+-- certificacoes, os campos technologies e a ordem da stack tinham sido escritos pelo
+-- painel de administracao e nunca chegaram a estar em migracao nenhuma.
+--
+-- Texto reescrito a 2026-09-02 a partir das notas do David. As descricoes anteriores
+-- estavam construidas a volta de substantivos, sem sujeito e sem um facto verificavel
+-- ("Forte utilizacao de SQL Server", "Participacao em projetos formativos"), e o chatbot
+-- respondia a partir delas. As descricoes em ingles nao existiam de todo: a versao /en
+-- do site mostrava o percurso sem descricao nenhuma.
 --
 -- ONDE FALTA INFORMACAO, O CAMPO FICA NULL. Nunca preencher por deducao: o chatbot
--- responde a partir daqui, e inventar aqui e mentir a quem pergunta.
+-- responde a partir daqui, e inventar aqui e mentir a quem pergunta. E por isso que a
+-- licenciatura e as duas certificacoes continuam sem descricao.
 --
 -- Os projetos nao estao aqui. Vem do GitHub pela sincronizacao, e numa base vazia o
 -- site nao tem projetos ate a primeira correr.
@@ -31,22 +37,22 @@ insert into portfolio_profile (
     site_name, site_url, meta_title_pt, meta_title_en, meta_description_pt, meta_description_en
 ) values (
     1, 'David Cardoso', 'Application Support & Development', 'Application Support & Development',
-    'Mantenho aplicações de pé num banco e construo as ferramentas internas que faltam. Back-end com Java é onde me sinto melhor.', 'I keep applications running at a bank and build the internal tools that are missing. Back-end with Java is where I am most at home.',
-    'Estudante do 3.º ano de Gestão de Sistemas e Computação, em horário pós-laboral. A experiência prática veio do percurso académico, de dois estágios e de uma academia de desenvolvimento.
+    'Mantenho aplicações de pé num banco e construo as ferramentas internas que faltam. Back-end em Java, e dados a sério por baixo.', 'I keep applications running at a bank and build the internal tools that are missing. Back end in Java, with real data underneath.',
+    'Estudante do 3.º ano de Gestão de Sistemas e Computação, em horário pós-laboral. De dia trabalho num banco, em suporte e desenvolvimento aplicacional.
 
-Hoje faço suporte e desenvolvimento aplicacional em contexto bancário, diagnosticar o que falhou, corrigir, e perceber porque aconteceu. O meu forte é back-end com Java, e procuro projetos que me obriguem a consolidar o que sei.
+Escolhi back-end porque é onde gosto de estar: dados, transações, segurança, e o que acontece entre um pedido e a resposta. O que me prende é o detalhe pequeno que ainda não deu problema — gosto de o encontrar antes de dar, e de perceber porquê. Cada coisa por resolver é um enigma, e eu gosto de pensar.
 
-Este site é um desses projetos. Não é uma página estática: lê-se a si próprio, os projetos, as linguagens e o percurso vêm de APIs e da base de dados, não de texto que escrevi há seis meses.',
-    'Third-year student of Systems Management and Computing, studying in the evenings. The hands-on experience came from coursework, two internships and a development academy.
+A seguir quero entrar a sério em IA: agentes, processos, e chegar a treinar um modelo meu. Pelo caminho, inglês a nível profissional, e alemão e russo do zero.',
+    'Third-year student of Systems Management and Computing, studying in the evenings. By day I work at a bank, in application support and development.
 
-Today I do application support and development in banking, diagnose what broke, fix it, and understand why it happened. Back-end with Java is my strength, and I look for projects that force me to consolidate what I know.
+I chose back end because it is where I like to be: data, transactions, security, and what happens between a request and its answer. What holds my attention is the small detail that has not caused trouble yet — I like finding it before it does, and understanding why. Anything unsolved is a puzzle, and I like to think.
 
-This site is one of those projects. It is not a static page: it reads itself, the projects, the languages and the track record come from APIs and the database, not from copy I wrote six months ago.',
-    'Estudante de Gestão de Sistemas e Computação. Back-end com Java, e suporte aplicacional em contexto bancário.',
-    'Systems Management and Computing student. Back-end with Java, and application support in banking.',
+Next I want to get properly into AI: agents, processes, and eventually training a model of my own. Along the way, English at a professional level, and German and Russian from scratch.',
+    'Estudante de Gestão de Sistemas e Computação. De dia, suporte e desenvolvimento aplicacional num banco. O resto do tempo, back-end em Java.',
+    'Systems Management and Computing student. By day, application support and development at a bank. The rest of the time, back end in Java.',
     'Lisboa, Portugal', 'Lisbon, Portugal', 'Aberto a conversas e propostas', 'Open to conversations and offers', 'Português nativo · Inglês C1', 'Portuguese native · English C1',
     'david cardoso · lisboa', 'david cardoso · lisbon', 'Retrato de David Cardoso', 'Portrait of David Cardoso', 'https://github.com/DavidCardoso04', 'https://www.linkedin.com/in/david-cardoso04',
-    'CardosOS', 'https://cardosos.dev', 'David Cardoso — Suporte e Desenvolvimento Aplicacional', 'David Cardoso — Application Support & Development', 'Portfólio que se lê a si próprio: os projetos, as linguagens e o percurso vêm do GitHub e da base de dados, não de texto escrito há seis meses.', 'A portfolio that reads itself: the projects, languages and track record come from GitHub and the database, not from text written six months ago.'
+    'CardosOS', 'https://cardosos.dev', 'David Cardoso — Suporte e Desenvolvimento Aplicacional', 'David Cardoso — Application Support & Development', 'Portfólio de David Cardoso — suporte e desenvolvimento aplicacional num banco, back-end em Java. Os projetos e as horas de código vêm do GitHub e atualizam-se sozinhos.', 'David Cardoso''s portfolio — application support and development at a bank, back end in Java. The projects and coding hours come from GitHub and update on their own.'
 );
 
 
@@ -59,13 +65,13 @@ insert into portfolio_experience
      description_pt, description_en, technologies, credential_id, credential_url,
      expires_at, sort_order)
 values
-    (gen_random_uuid(), 'INTERNSHIP', 'Haitong Bank', 'https://www.haitongib.com/pt/', 'IT Development & Application Support', 'Lisboa, Portugal', '2025-10-01', NULL, 'Suporte aplicacional em contexto bancário, com triagem, investigação e resolução de 70-100 tickets mensais. Forte utilização de SQL Server / T-SQL para análise de incidentes, validação de dados, automatizações, stored procedures, views e table-valued functions. Responsável pela gestão de configuração de uma aplicação bancária, incluindo utilizadores, grupos, permissões e conformidade com políticas internas. Colaboração com equipas de Finanças, Risco e outras áreas de negócio no desenvolvimento de alertas por email para deteção de anomalias de dados. Desenvolvimento e melhoria de ferramentas e processos internos com C#, ASP.NET Core e Active Directory, incluindo documentação técnica e procedimentos de suporte.', NULL, 'SQL, .NET, Linux', NULL, NULL, NULL, 0),
+    (gen_random_uuid(), 'INTERNSHIP', 'Haitong Bank', 'https://www.haitongib.com/pt/', 'IT Development & Application Support', 'Lisboa, Portugal', '2025-10-01', NULL, 'Sou o único da minha equipa em Portugal a tratar de pedidos de código, e quase todos passam por SQL Server: pacotes SSIS, funções, ligações entre bases de dados, e importações e exportações que antes alguém fazia à mão. Boa parte alimenta processos diários, semanais e mensais cujo resultado sai para o Banco de Portugal, para reguladores ou para auditorias. Os alertas por email são gerados pelo próprio SQL e dizem o que foi tratado, o que ficou de fora e porquê, em vez de obrigarem alguém a ir ver. Construí também ferramentas em C# com ASP.NET Core para os colegas chegarem aos dados sem passarem por mim, e escrevo bastante XML — templates, formatação, geração. Do lado do suporte trato de 70 a 100 tickets por mês, entre problemas de dados, permissões e manutenção de servidores. O que aprendi à força foi decidir sozinho: sou o único do departamento na sucursal com tarefas sensíveis e contacto direto com as áreas de negócio.', 'I am the only person on my team in Portugal who handles code requests, and nearly all of them end up in SQL Server: SSIS packages, functions, links between databases, and imports and exports that somebody used to do by hand. Much of it feeds daily, weekly and monthly processes whose output goes to the Bank of Portugal, to regulators or to audits. The email alerts are generated by SQL itself and say what was processed, what was left out and why, instead of making someone go and look. I have also built internal tools in C# with ASP.NET Core so colleagues can reach the data without going through me, and I write a fair amount of XML — templates, formatting, generation. On the support side I handle 70 to 100 tickets a month, across data problems, permissions and server maintenance. What I learned the hard way was to decide on my own: I am the only one in my department at the Portugal branch with sensitive work and direct contact with the business areas.', 'SQL, .NET, Linux', NULL, NULL, NULL, 0),
     (gen_random_uuid(), 'CERTIFICATION', 'Udemy', 'https://www.udemy.com', 'The Complete Java Certification Course', NULL, '2023-11-09', NULL, NULL, NULL, 'Java', 'UC-d92b32a5-282f-429c-b0b2-d3a1455c605e', 'https://www.udemy.com/certificate/UC-d92b32a5-282f-429c-b0b2-d3a1455c605e/', NULL, 0),
     (gen_random_uuid(), 'CERTIFICATION', 'EF Standard English Test (EF SET) ', 'https://www.efset.org', 'EFSET English Certificate (C1 Advanced)', NULL, '2023-08-25', NULL, NULL, NULL, NULL, 'FxTsPv', 'https://cert.efset.org/FxTsPv', NULL, 0),
-    (gen_random_uuid(), 'WORK', 'Infinite Digital', 'https://infinite-digital.eu', 'Junior Developer', 'Lisboa, Portugal', '2024-11-01', '2025-04-01', 'Participação em projetos formativos de desenvolvimento back-end, front-end e full-stack, com contacto prático com Java, JavaScript, Python e C. Integração em equipas com metodologias ágeis, incluindo planeamento de tarefas, acompanhamento de progresso e colaboração em ambiente técnico. Apoio na implementação de pequenas funcionalidades, testes e integração com bases de dados, reforçando bases de desenvolvimento de software.', NULL, 'Java, Python, C, MySQL, MongoDB', NULL, NULL, NULL, 1),
+    (gen_random_uuid(), 'WORK', 'Infinite Digital', 'https://infinite-digital.eu', 'Junior Developer', 'Lisboa, Portugal', '2024-11-01', '2025-04-01', 'Programa de formação, com o tempo sobretudo livre para construir pequenas aplicações. Não houve um projeto principal, e passei a maior parte das horas a experimentar Java, JavaScript, Python e C.', 'A training programme, with most of the time left free to build small applications. There was no main project, and I spent most of the hours trying things out in Java, JavaScript, Python and C.', 'Java, Python, C, MySQL, MongoDB', NULL, NULL, NULL, 1),
     (gen_random_uuid(), 'EDUCATION', 'Universidade Atlântica', 'https://uatlantica.pt', 'Licenciatura em Gestão de Sistemas e Computação', 'Lisboa, Oeiras', '2023-10-01', NULL, NULL, NULL, NULL, NULL, NULL, NULL, 2),
-    (gen_random_uuid(), 'INTERNSHIP', 'Infinite Digital', 'https://infinite-digital.eu', 'Junior Java Developer', 'Lisboa, Portugal', '2023-05-01', '2023-08-01', 'Estágio curricular. Desenvolvimento do back-end da aplicação Conversa-Amiga com Java 17 e Spring Boot 3, utilizando uma arquitetura baseada em microserviços. Criação de REST APIs para comunicação entre serviços, organização de dados e suporte às funcionalidades principais da aplicação. Configuração de componentes como API Gateway, Eureka e Zipkin para gestão de tráfego, descoberta de serviços e rastreabilidade de logs. Implementação de melhorias de pesquisa e estruturação de dados, contribuindo para respostas mais rápidas e melhor acesso à informação.', NULL, 'Java, Spring Boot, PostgreSQL', NULL, NULL, NULL, 3),
-    (gen_random_uuid(), 'EDUCATION', 'Escola Profissional de Artes, Tecnologias e Desporto (EPAD)', 'https://www.epad.edu.pt', 'Técnico de Gestão e Programação de Sistemas Informáticos', 'Lisboa, Picoas', '2019-09-01', '2023-08-01', 'Durante três anos, concentrei-me na concepção e desenvolvimento de diversas aplicações, APIs, websites e apps móveis, trabalhando com uma variedade de linguagens de programação voltadas para o desenvolvimento de APIs, programas móveis e web. Estas experiências deram-me aptidões e proporcionaram-me um acesso expandido ao vasto mundo tecnológico, aprofundando ainda mais a minha dedicação a este campo.', NULL, NULL, NULL, NULL, NULL, 4);
+    (gen_random_uuid(), 'INTERNSHIP', 'Infinite Digital', 'https://infinite-digital.eu', 'Junior Java Developer', 'Lisboa, Portugal', '2023-05-01', '2023-08-01', 'Estágio curricular. Fiz o back-end do Conversa-Amiga de ponta a ponta, com colegas de outros países, em Java 17 e Spring Boot 3 sobre microserviços. A aplicação veio substituir folhas de Word e Excel onde se registava quem precisava de ajuda — o que havia funcionava, mas obrigava a procurar à mão. Configurei o API Gateway, o Eureka e o Zipkin, para uma chamada entre serviços poder ser seguida quando alguma coisa falhasse.', 'Curricular internship. I built the whole back end of Conversa-Amiga, working with colleagues from other countries, in Java 17 and Spring Boot 3 on microservices. The application replaced Word and Excel sheets used to track who needed help — what existed worked, but it meant searching by hand. I set up the API Gateway, Eureka and Zipkin so a call between services could be followed when something failed.', 'Java, Spring Boot, PostgreSQL', NULL, NULL, NULL, 3),
+    (gen_random_uuid(), 'EDUCATION', 'Escola Profissional de Artes, Tecnologias e Desporto (EPAD)', 'https://www.epad.edu.pt', 'Técnico de Gestão e Programação de Sistemas Informáticos', 'Lisboa, Picoas', '2019-09-01', '2023-08-01', 'Curso técnico de três anos. Foi aqui que escrevi as primeiras aplicações a sério, em PHP, SQL e Java.', 'A three-year technical course. This is where I wrote my first real applications, in PHP, SQL and Java.', NULL, NULL, NULL, NULL, 4);
 
 
 -- ---------------------------------------------------------------------------
