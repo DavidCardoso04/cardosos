@@ -22,5 +22,7 @@ COPY --from=build --chown=node:node /app/public ./public
 # A imagem do node ja traz este utilizador; correr como root aqui nao servia para nada.
 USER node
 EXPOSE 3000
-HEALTHCHECK --interval=30s --timeout=5s --start-period=20s CMD wget -qO- http://localhost:3000/robots.txt || exit 1
+# 127.0.0.1 e nao localhost: o servidor liga-se a 0.0.0.0 (so IPv4) e o localhost do
+# container resolve primeiro para ::1, que da ligacao recusada.
+HEALTHCHECK --interval=30s --timeout=5s --start-period=20s CMD wget -qO- http://127.0.0.1:3000/robots.txt || exit 1
 CMD ["node", "server.js"]
