@@ -6,9 +6,8 @@ import { SourceUnavailable } from "@/components/layout/SourceUnavailable";
 import type { Experience, Profile } from "@/lib/api/types";
 
 /**
- * Ficha de factos da página "Sobre". As três primeiras linhas são editoriais e vivem no
- * dicionário; as duas últimas vêm da base de dados, para que mudar de emprego não obrigue
- * a editar o site.
+ * Ficha de factos da página "Sobre". Base, disponibilidade e línguas vêm do perfil;
+ * trabalho e formação vêm da experiência. "Fora do código" só aparece se estiver preenchido.
  */
 
 /** A entrada atual mais recente que passa no filtro. null quando não há nenhuma. */
@@ -49,6 +48,7 @@ export function QuickFacts({
         [t.about.facts.base, profile.base],
         [t.about.facts.availability, profile.availability],
         [t.about.facts.languages, profile.languages],
+        ...(profile.beyondCode ? ([[t.about.facts.beyond, profile.beyondCode]] as const) : []),
       ]
     : [];
 
