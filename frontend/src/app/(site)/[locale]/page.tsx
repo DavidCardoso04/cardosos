@@ -13,6 +13,14 @@ import { ProjectsSection } from "@/components/landing/ProjectsSection";
 import { ExperienceSection } from "@/components/landing/ExperienceSection";
 import { StackSection } from "@/components/landing/StackSection";
 import { CtaSection } from "@/components/landing/CtaSection";
+import { alternatesDaPagina } from "@/lib/seo/metadata";
+
+// Titulo e descricao vem do layout; aqui so o canonical/hreflang da capa, que deixou de
+// estar no layout para nao ser herdado pelas paginas interiores.
+export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }) {
+  const { locale } = await params;
+  return { alternates: alternatesDaPagina(locale) };
+}
 
 export default async function HomePage({ params }: { params: Promise<{ locale: string }> }) {
   const { locale } = await params;

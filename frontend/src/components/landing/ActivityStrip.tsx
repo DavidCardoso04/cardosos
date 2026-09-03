@@ -3,6 +3,7 @@
 import type { ContributionCalendar } from "@/lib/api/types";
 import { useLocale } from "@/lib/i18n/LocaleProvider";
 import { SourceUnavailable } from "@/components/layout/SourceUnavailable";
+import { formatDate } from "@/lib/utils/duration";
 
 const DIAS = 45;
 
@@ -72,7 +73,7 @@ export function ActivityStrip({ calendar }: { calendar: ContributionCalendar | n
             key={dia.date}
             // O título é o que dá o dado a quem passa o rato e a quem usa leitor de ecrã:
             // sem ele, isto seriam quarenta e cinco quadrados sem significado nenhum.
-            title={`${new Date(dia.date).toLocaleDateString(locale, { day: "numeric", month: "short" })} · ${dia.count}`}
+            title={`${formatDate(dia.date, locale, { day: "numeric", month: "short" })} · ${dia.count}`}
             className={`h-[13px] w-[13px] rounded-[3px] ${intensidade(dia.count)}`}
           />
         ))}

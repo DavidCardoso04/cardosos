@@ -5,7 +5,7 @@ import { useLocale } from "@/lib/i18n/LocaleProvider";
 import { PageHeader } from "@/components/layout/PageHeader";
 import { SourceRail } from "@/components/layout/SourceRail";
 import { SourceUnavailable } from "@/components/layout/SourceUnavailable";
-import { entryRange, formatDuration, totalExperience } from "@/lib/utils/duration";
+import { entryRange, formatDuration, monthYear, totalExperience } from "@/lib/utils/duration";
 
 /** Uma entrada do percurso: profissional, formação ou certificação. */
 function Entrada({ entry }: { entry: Experience }) {
@@ -44,7 +44,7 @@ function Entrada({ entry }: { entry: Experience }) {
               validade. Mostrar "4 m" numa certificação era afirmar uma coisa que não existe. */}
           {certificacao ? (
             <span className="whitespace-nowrap font-mono text-[12.5px] text-ink-soft">
-              {new Date(entry.startDate).toLocaleDateString(locale, { month: "short", year: "numeric" })}
+              {monthYear(entry.startDate, locale)}
             </span>
           ) : (
             <>
@@ -86,7 +86,7 @@ function Entrada({ entry }: { entry: Experience }) {
         <div className="mt-4 flex flex-wrap items-center gap-x-5 gap-y-2 font-mono text-mono-data text-ink-faint">
           {entry.expiresAt && (
             <span>
-              {t.exp.expires} {new Date(entry.expiresAt).toLocaleDateString(locale, { month: "short", year: "numeric" })}
+              {t.exp.expires} {monthYear(entry.expiresAt, locale)}
             </span>
           )}
           {entry.credentialId && <span>{entry.credentialId}</span>}

@@ -31,25 +31,19 @@ export async function generateMetadata({
   const titulo = perfilSeo?.metaTitle ?? t.meta.title;
   const descricao = perfilSeo?.metaDescription ?? t.meta.description;
 
-  const outro = locale === "en" ? "pt" : "en";
-
+  // canonical e hreflang NAO ficam aqui: o Next nao funde metadados em profundidade, e
+  // cada pagina que so definisse `title` herdava o canonical da capa. Cada page.tsx
+  // chama alternatesDaPagina() com o seu caminho.
   return {
     metadataBase: new URL(baseDoSite(perfilSeo)),
     title: titulo,
     description: descricao,
-    alternates: {
-      canonical: `/${locale}`,
-      // hreflang: sem isto, o Google trata as duas versoes como conteudo duplicado e
-      // escolhe uma delas sozinho — normalmente a que menos interessa.
-      languages: { pt: "/pt", en: "/en", "x-default": "/pt" },
-    },
     openGraph: {
       type: "website",
-      url: `/${locale}`,
       title: titulo,
       description: descricao,
       locale: locale === "en" ? "en_US" : "pt_PT",
-      alternateLocale: outro === "en" ? "en_US" : "pt_PT",
+      alternateLocale: locale === "en" ? "pt_PT" : "en_US",
     },
     twitter: { card: "summary_large_image", title: titulo, description: descricao },
   };

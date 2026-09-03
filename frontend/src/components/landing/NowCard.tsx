@@ -6,7 +6,7 @@ import { useLocale } from "@/lib/i18n/LocaleProvider";
 import { SourceRail } from "@/components/layout/SourceRail";
 import { SourceUnavailable } from "@/components/layout/SourceUnavailable";
 
-type Estado = "ligada" | "por-ligar" | "sem-dados" | "indisponivel";
+type Estado = "a-ler" | "ligada" | "por-ligar" | "sem-dados" | "indisponivel";
 
 function Linha({
   label,
@@ -44,7 +44,13 @@ function Linha({
               estado === "ligada" ? "text-ink" : "text-ink-ghost"
             }`}
           >
-            {estado === "ligada" ? value : estado === "sem-dados" ? t.now.noData : t.now.notConnected}
+            {estado === "ligada"
+              ? value
+              : estado === "a-ler"
+                ? t.now.loading
+                : estado === "sem-dados"
+                  ? t.now.noData
+                  : t.now.notConnected}
           </span>
           <span className="font-mono text-[11px] text-ink-soft">
             {/* "integração agendada" só faz sentido em fontes por ligar. Uma fonte ligada
@@ -92,11 +98,16 @@ export function NowCard({ coding }: { coding: ApiResult<CodingStats> }) {
   }, []);
 
   const github = status?.sources.find((f) => f.source === "GITHUB");
-  const githubEstado: Estado = statusFalhou
-    ? "indisponivel"
-    : github?.syncedAt
-      ? "ligada"
-      : "sem-dados";
+  // Enquanto o fetch nao volta, o cartao nao sabe nada — e nao afirma "sem dados" nem
+  // "por sincronizar" no primeiro render, como fazia ate 2026-09-03.
+  const aLer = status === null && !statusFalhou;
+  const githubEstado: Estado = aLer
+    ? "a-ler"
+    : statusFalhou
+      ? "indisponivel"
+      : github?.syncedAt
+        ? "ligada"
+        : "sem-dados";
 
   // Zero segundos e a resposta honesta de uma conta sem tempo registado ainda — mostrar
   // "0 secs" seria verdade e nao diria nada a ninguem.
@@ -126,7 +137,7 @@ export function NowCard({ coding }: { coding: ApiResult<CodingStats> }) {
           />
           {/* Sem sincronização não há hora nenhuma para mostrar — antes dizia sempre
               "há 4 min", que era texto fixo a fingir de relógio. */}
-          {github?.syncedAt ? `⟳ ${relativo(github.syncedAt, locale)}` : t.now.neverSynced}
+          {github?.syncedAt ? `⟳ ${relativo(github.syncedAt, locale)}` : aLer ? "…" : t.now.neverSynced}
         </span>
       </div>
 

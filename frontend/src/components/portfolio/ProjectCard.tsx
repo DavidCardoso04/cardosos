@@ -2,6 +2,8 @@
 
 import { LocaleLink } from "@/components/layout/LocaleLink";
 import type { ProjectStatus, ProjectSummary } from "@/lib/api/types";
+import { useLocale } from "@/lib/i18n/LocaleProvider";
+import { formatDate } from "@/lib/utils/duration";
 import { LanguageBar } from "./LanguageBar";
 
 type ProjectCardProps = {
@@ -15,6 +17,7 @@ type ProjectCardProps = {
 };
 
 export function ProjectCard({ project, badges, headingLevel = 3 }: ProjectCardProps) {
+  const { locale } = useLocale();
   // O painel escuro so existe com excerto real; o selo depende so do estado. Um projeto
   // com estado e sem codigo mostra o selo no corpo do cartao, mais abaixo.
   const temPainel = Boolean(project.codeFile && project.codeSnippet);
@@ -117,7 +120,7 @@ export function ProjectCard({ project, badges, headingLevel = 3 }: ProjectCardPr
           <span className="flex-1" />
           {project.pushedAt && (
             <span className="font-mono text-[10px] text-ink-ghost">
-              {new Date(project.pushedAt).toLocaleDateString("pt-PT")}
+              {formatDate(project.pushedAt, locale)}
             </span>
           )}
         </div>
