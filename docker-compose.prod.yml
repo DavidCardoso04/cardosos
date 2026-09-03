@@ -3,6 +3,12 @@
 #
 # NADA DISTO FOI CORRIDO NUM SERVIDOR. Ver docs/DEPLOY.md para o que esta verificado e
 # o que continua por verificar.
+#
+# Atualiza-se a mao, com `docker compose -f docker-compose.prod.yml pull` seguido de
+# `up -d`. Havia aqui um Watchtower a fazer isso sozinho; o projeto foi arquivado a
+# 2025-12-17 e fala com o Docker numa versao de API que os daemons atuais recusam, o que
+# o deixava em ciclo de reinicio. Ficar sem ele tambem tira da maquina um container
+# permanente com o socket do Docker montado, que e o equivalente a root.
 services:
   postgres:
     image: postgres:17-alpine
@@ -18,8 +24,6 @@ services:
       timeout: 5s
       retries: 10
     restart: unless-stopped
-    labels:
-      - "com.centurylinklabs.watchtower.enable=false"
 
   backend:
     image: ghcr.io/davidcardoso04/cardosos-backend:latest
@@ -31,8 +35,6 @@ services:
       postgres:
         condition: service_healthy
     restart: unless-stopped
-    labels:
-      - "com.centurylinklabs.watchtower.enable=true"
 
   frontend:
     image: ghcr.io/davidcardoso04/cardosos-frontend:latest
@@ -41,8 +43,6 @@ services:
       REVALIDATE_SECRET: ${REVALIDATE_SECRET:?e preciso definir REVALIDATE_SECRET}
     depends_on: [backend]
     restart: unless-stopped
-    labels:
-      - "com.centurylinklabs.watchtower.enable=true"
 
   # A porta de entrada. E o unico servico com portas publicadas: tudo o resto so se
   # alcanca por dentro desta rede. Pede o certificado a Let's Encrypt no arranque e
@@ -60,20 +60,6 @@ services:
       - caddy_data:/data
       - caddy_config:/config
     depends_on: [backend, frontend]
-    restart: unless-stopped
-    # Atualizar o proxy sozinho deixaria o site inalcancavel se a versao nova nao
-    # subir. Este atualiza-se a mao.
-    labels:
-      - "com.centurylinklabs.watchtower.enable=false"
-
-  # Deteta uma tag :latest nova no GHCR e reinicia o container. Escolhido em vez de
-  # deploy por SSH porque nao exige guardar uma chave de producao nos segredos do
-  # GitHub (§1265). Custo: ate 2 min de atraso.
-  watchtower:
-    image: containrrr/watchtower
-    volumes:
-      - /var/run/docker.sock:/var/run/docker.sock
-    command: --interval 120 --cleanup --label-enable
     restart: unless-stopped
 
 volumes:
