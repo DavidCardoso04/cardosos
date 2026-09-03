@@ -60,6 +60,13 @@ create table portfolio_profile (
     meta_title_en         varchar(200),
     meta_description_pt   text,
     meta_description_en   text,
+    -- Motivacoes (uma por linha) e a linha "fora do codigo" na ficha da pagina Sobre.
+    -- Nullable de proposito: a seccao some quando esta vazia, e o painel tem de
+    -- conseguir limpar o que la estava.
+    motivations_pt        text,
+    motivations_en        text,
+    beyond_code_pt        varchar(160),
+    beyond_code_en        varchar(160),
     updated_at            timestamptz  not null default now()
 );
 
