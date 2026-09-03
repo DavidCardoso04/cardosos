@@ -75,9 +75,9 @@ export type ProjectDetail = {
 
 export type SourceStatus = {
   source: string;
-  state: "fault" | "stale" | "live";
+  /** "off" = fonte por configurar (sem chave); "fault" = configurada mas nunca sincronizou. */
+  state: "off" | "fault" | "stale" | "live";
   syncedAt: string | null;
-  summary: string;
 };
 
 export type SystemStatus = { sources: SourceStatus[] };
@@ -146,7 +146,7 @@ export type StackItemAdmin = {
   featured: boolean;
 };
 
-/** Os vinte campos do perfil, nos dois idiomas — é o que o painel edita. */
+/** Os campos do perfil, nos dois idiomas — é o que o painel edita. */
 export type ProfileAdmin = {
   rolePt: string; roleEn: string;
   heroLinePt: string; heroLineEn: string;
@@ -161,6 +161,8 @@ export type ProfileAdmin = {
   ownerName: string; siteName: string | null; siteUrl: string | null;
   metaTitlePt: string | null; metaTitleEn: string | null;
   metaDescriptionPt: string | null; metaDescriptionEn: string | null;
+  motivationsPt: string | null; motivationsEn: string | null;
+  beyondCodePt: string | null; beyondCodeEn: string | null;
 };
 
 /** O texto que o site diz sobre o David, já resolvido no idioma pedido. */
@@ -182,4 +184,6 @@ export type Profile = {
   siteUrl: string | null;
   metaTitle: string;
   metaDescription: string | null;
+  motivations: string[];
+  beyondCode: string | null;
 };

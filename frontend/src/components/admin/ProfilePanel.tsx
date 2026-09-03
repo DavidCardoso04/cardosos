@@ -1,7 +1,9 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import type { ProfileAdmin } from "@/lib/api/types";
+import { adminFetch, useAdminResource } from "@/lib/admin/adminApi";
+import { alerta, botaoPrimario, campo, rotulo } from "./ui";
 
 /** Cada linha é um campo com as duas línguas lado a lado. */
 const CAMPOS: { pt: keyof ProfileAdmin; en: keyof ProfileAdmin; rotulo: string; linhas?: number }[] = [
@@ -12,71 +14,44 @@ const CAMPOS: { pt: keyof ProfileAdmin; en: keyof ProfileAdmin; rotulo: string; 
   { pt: "basePt", en: "baseEn", rotulo: "Base" },
   { pt: "availabilityPt", en: "availabilityEn", rotulo: "Disponibilidade" },
   { pt: "languagesPt", en: "languagesEn", rotulo: "Línguas" },
+  { pt: "motivationsPt", en: "motivationsEn", rotulo: "Motivações", linhas: 6 },
+  { pt: "beyondCodePt", en: "beyondCodeEn", rotulo: "Fora do código" },
   { pt: "photoCaptionPt", en: "photoCaptionEn", rotulo: "Legenda da fotografia" },
   { pt: "photoAltPt", en: "photoAltEn", rotulo: "Texto alternativo da fotografia" },
 ];
 
-const campo =
-  "w-full rounded-chip border border-hairline-strong bg-surface px-3 py-2 font-body text-[14px] text-ink";
-const rotulo = "mb-1 block font-mono text-mono-label uppercase tracking-[0.13em] text-ink-faint";
-
 export function ProfilePanel({ token }: { token: string }) {
-  const [perfil, setPerfil] = useState<ProfileAdmin | null>(null);
+  const recurso = useAdminResource<ProfileAdmin>(token, "profile", "Não foi possível carregar o perfil.");
+  // So as alteracoes vivem no estado; o perfil mostrado e o do servidor com elas por
+  // cima. Evita copiar dados para estado num efeito, que o linter apanha.
+  const [edicoes, setEdicoes] = useState<Partial<ProfileAdmin>>({});
   const [aGuardar, setAGuardar] = useState(false);
-  const [erro, setErro] = useState<string | null>(null);
   const [guardado, setGuardado] = useState(false);
-
-  // A leitura vive dentro do efeito, com guarda de cancelamento: se o separador fechar a
-  // meio do pedido, a resposta que chega depois nao escreve num componente desmontado.
-  useEffect(() => {
-    let cancelado = false;
-
-    async function carregar() {
-      const res = await fetch("/api/proxy/admin/profile", {
-        headers: { Authorization: `Bearer ${token}` },
-      });
-      if (cancelado) return;
-      if (!res.ok) {
-        setErro("Não foi possível carregar o perfil.");
-        return;
-      }
-      const dados = await res.json();
-      if (cancelado) return;
-      setErro(null);
-      setPerfil(dados);
-    }
-
-    carregar();
-    return () => {
-      cancelado = true;
-    };
-  }, [token]);
+  const perfil = recurso.dados ? { ...recurso.dados, ...edicoes } : null;
 
   function alterar(chave: keyof ProfileAdmin, valor: string) {
-    setPerfil((atual) => (atual ? { ...atual, [chave]: valor } : atual));
+    setEdicoes((atual) => ({ ...atual, [chave]: valor }));
     setGuardado(false);
   }
 
   async function guardar() {
     if (!perfil) return;
     setAGuardar(true);
-    setErro(null);
-    const res = await fetch("/api/proxy/admin/profile", {
-      method: "PATCH",
-      headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
-      body: JSON.stringify(perfil),
-    });
+    recurso.setErro(null);
+    const res = await adminFetch(token, "profile", { method: "PATCH", body: perfil });
     setAGuardar(false);
     if (!res.ok) {
-      setErro("Não foi possível guardar.");
+      recurso.setErro("Não foi possível guardar.");
       return;
     }
     setGuardado(true);
   }
 
+  const erro = recurso.erro;
+
   if (!perfil) {
     return erro ? (
-      <p role="alert" className="font-body text-[14px] text-fault">
+      <p role="alert" className={alerta}>
         {erro}
       </p>
     ) : (
@@ -92,6 +67,11 @@ export function ProfilePanel({ token }: { token: string }) {
           {pt === "bioPt" && (
             <p className="mb-2 font-body text-[13px] text-ink-faint">
               Uma linha em branco separa parágrafos.
+            </p>
+          )}
+          {pt === "motivationsPt" && (
+            <p className="mb-2 font-body text-[13px] text-ink-faint">
+              Uma motivação por linha. A secção some da página se ficar vazia.
             </p>
           )}
           <div className="grid gap-3 sm:grid-cols-2">
@@ -124,10 +104,14 @@ export function ProfilePanel({ token }: { token: string }) {
       <div>
         <p className="mb-2 font-display text-[15px] font-semibold">Links</p>
         <div className="grid gap-3 sm:grid-cols-2">
+          {/* type=url + pattern: o que aqui se escreve vai para href em todas as
+              paginas publicas. Um "javascript:" guardado era um link executavel. */}
           <label>
             <span className={rotulo}>GitHub</span>
             <input
               className={campo}
+              type="url"
+              pattern="https?://.*"
               value={perfil.githubUrl}
               onChange={(e) => alterar("githubUrl", e.target.value)}
             />
@@ -136,6 +120,8 @@ export function ProfilePanel({ token }: { token: string }) {
             <span className={rotulo}>LinkedIn</span>
             <input
               className={campo}
+              type="url"
+              pattern="https?://.*"
               value={perfil.linkedinUrl}
               onChange={(e) => alterar("linkedinUrl", e.target.value)}
             />
@@ -144,18 +130,13 @@ export function ProfilePanel({ token }: { token: string }) {
       </div>
 
       {erro && (
-        <p role="alert" className="font-body text-[14px] text-fault">
+        <p role="alert" className={alerta}>
           {erro}
         </p>
       )}
 
       <div className="flex items-center gap-3">
-        <button
-          type="button"
-          onClick={guardar}
-          disabled={aGuardar}
-          className="rounded-pill border border-ink bg-ink px-4 py-2 font-body text-[13px] font-medium text-paper disabled:opacity-60"
-        >
+        <button type="button" onClick={guardar} disabled={aGuardar} className={botaoPrimario}>
           {aGuardar ? "A guardar…" : "Guardar"}
         </button>
         {/* O site revalida no mesmo pedido, por isso a mensagem pode prometer isso. */}

@@ -1,14 +1,16 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useState } from "react";
 import type { ProjectAdmin } from "@/lib/api/types";
 import { esquecerToken, useAdminToken } from "@/lib/admin/useAdminToken";
+import { adminFetch, useAdminResource } from "@/lib/admin/adminApi";
 import { LoginForm } from "./LoginForm";
 import { MessagesPanel } from "./MessagesPanel";
 import { ProjectForm } from "./ProjectForm";
 import { ProfilePanel } from "./ProfilePanel";
 import { StackPanel } from "./StackPanel";
 import { ExperiencePanel } from "./ExperiencePanel";
+import { alerta, botao, botaoSecundario } from "./ui";
 
 type Separador = "projetos" | "perfil" | "experiencia" | "stack" | "mensagens";
 
@@ -16,75 +18,41 @@ export function AdminPanel() {
   // O token vem do sessionStorage por useSyncExternalStore: ler num efeito e escrever no
   // estado renderizava duas vezes e era o que o linter apanhava.
   const token = useAdminToken();
-  const [projects, setProjects] = useState<ProjectAdmin[]>([]);
+
+  // O min-h reserva o espaco do formulario: sem ele o conteudo aparecia do nada e
+  // empurrava a pagina, o que o Lighthouse media como layout shift de 0.14.
+  if (!token) {
+    return (
+      <div className="min-h-[248px]">
+        <LoginForm />
+      </div>
+    );
+  }
+
+  return <PainelComSessao token={token} />;
+}
+
+/** Separado para os hooks de leitura so correrem com sessao iniciada. */
+function PainelComSessao({ token }: { token: string }) {
+  const projetos = useAdminResource<ProjectAdmin[]>(token, "projects", "Não foi possível carregar os projetos.");
+  const projects = projetos.dados ?? [];
   const [aberto, setAberto] = useState<string | null>(null);
   const [aSincronizar, setASincronizar] = useState(false);
-  const [error, setError] = useState<string | null>(null);
   const [separador, setSeparador] = useState<Separador>("projetos");
   const [porLer, setPorLer] = useState(0);
 
-  const load = useCallback(async (bearer: string) => {
-    const res = await fetch("/api/proxy/admin/projects", {
-      headers: { Authorization: `Bearer ${bearer}` },
-    });
-    if (res.status === 401 || res.status === 403) {
-      // token expirado ou inválido — volta ao login em vez de mostrar lista vazia
-      esquecerToken();
-      return;
-    }
-    if (!res.ok) {
-      setError("Não foi possível carregar os projetos.");
-      return;
-    }
-    setError(null);
-    setProjects(await res.json());
-  }, []);
-
-  // Guarda de cancelamento: sair da pagina a meio do pedido fazia a resposta chegar a um
-  // componente ja desmontado.
-  useEffect(() => {
-    if (!token) return;
-    let cancelado = false;
-
-    async function primeiraLeitura(bearer: string) {
-      const res = await fetch("/api/proxy/admin/projects", {
-        headers: { Authorization: `Bearer ${bearer}` },
-      });
-      if (cancelado) return;
-      if (res.status === 401 || res.status === 403) {
-        esquecerToken();
-        return;
-      }
-      if (!res.ok) {
-        setError("Não foi possível carregar os projetos.");
-        return;
-      }
-      const dados = await res.json();
-      if (cancelado) return;
-      setError(null);
-      setProjects(dados);
-    }
-
-    primeiraLeitura(token);
-    return () => {
-      cancelado = true;
-    };
-  }, [token]);
-
   // RF-02: a ordem existia no back-end e no endpoint, e nunca teve controlo nenhum.
   async function mover(project: ProjectAdmin, delta: number) {
-    if (!token) return;
     const atual = project.sortOrder ?? 0;
-    const res = await fetch(`/api/proxy/admin/projects/${project.slug}`, {
+    const res = await adminFetch(token, `projects/${project.slug}`, {
       method: "PATCH",
-      headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
-      body: JSON.stringify({ sortOrder: atual + delta }),
+      body: { sortOrder: atual + delta },
     });
     if (!res.ok) {
-      setError("Não foi possível guardar a ordem.");
+      projetos.setErro("Não foi possível guardar a ordem.");
       return;
     }
-    load(token);
+    projetos.recarregar();
   }
 
   /**
@@ -97,50 +65,28 @@ export function AdminPanel() {
    * sem dizer o que falhou obriga a ir aos registos.
    */
   async function sincronizar() {
-    if (!token) return;
     setASincronizar(true);
-    setError(null);
+    projetos.setErro(null);
 
     const fontes = ["github", "wakatime"] as const;
     const respostas = await Promise.all(
-      fontes.map((fonte) =>
-        fetch(`/api/proxy/admin/sync/${fonte}`, {
-          method: "POST",
-          headers: { Authorization: `Bearer ${token}` },
-        }).then(
-          (r) => ({ fonte, ok: r.ok }),
-          () => ({ fonte, ok: false }),
-        ),
-      ),
+      fontes.map((fonte) => adminFetch(token, `sync/${fonte}`, { method: "POST" }).then((r) => ({ fonte, ok: r.ok }))),
     );
 
     setASincronizar(false);
     const falhadas = respostas.filter((r) => !r.ok).map((r) => r.fonte);
-    setError(falhadas.length === 0 ? null : `Falhou a sincronização: ${falhadas.join(", ")}.`);
-    load(token);
+    projetos.setErro(falhadas.length === 0 ? null : `Falhou a sincronização: ${falhadas.join(", ")}.`);
+    projetos.recarregar();
   }
 
   function logout() {
     esquecerToken();
-    setProjects([]);
-    setAberto(null);
-    setSeparador("projetos");
   }
 
   const aba = (ativo: boolean) =>
     `rounded-pill border px-4 py-2 font-body text-[13px] font-medium ${
       ativo ? "border-ink bg-ink text-paper" : "border-hairline-strong bg-transparent text-ink"
     }`;
-
-  // O min-h reserva o espaco do formulario: sem ele o conteudo aparecia do nada e
-  // empurrava a pagina, o que o Lighthouse media como layout shift de 0.14.
-  if (!token) {
-    return (
-      <div className="min-h-[248px]">
-        <LoginForm />
-      </div>
-    );
-  }
 
   return (
     <div>
@@ -165,25 +111,16 @@ export function AdminPanel() {
           </button>
         </div>
         <div className="flex gap-2">
-          <button
-            type="button"
-            onClick={sincronizar}
-            disabled={aSincronizar}
-            className="rounded-pill border border-hairline-strong px-4 py-2 font-body text-[13px] font-medium text-ink hover:border-ink disabled:opacity-60"
-          >
+          <button type="button" onClick={sincronizar} disabled={aSincronizar} className={botaoSecundario}>
             {aSincronizar ? "A sincronizar…" : "Sincronizar agora"}
           </button>
-          <button
-            type="button"
-            onClick={logout}
-            className="rounded-pill border border-hairline-strong px-4 py-2 font-body text-[13px] font-medium text-ink hover:border-ink"
-          >
+          <button type="button" onClick={logout} className={botaoSecundario}>
             Sair
           </button>
         </div>
       </div>
 
-      {error && <p role="alert" className="mb-4 font-body text-[14px] text-fault">{error}</p>}
+      {projetos.erro && <p role="alert" className={`mb-4 ${alerta}`}>{projetos.erro}</p>}
 
       {separador === "perfil" && <ProfilePanel token={token} />}
       {separador === "experiencia" && <ExperiencePanel token={token} />}
@@ -204,27 +141,17 @@ export function AdminPanel() {
                 </p>
               </div>
               <div className="flex gap-2">
-                <button
-                  type="button"
-                  onClick={() => mover(project, -1)}
-                  aria-label={`Subir ${project.name}`}
-                  className="rounded-pill border border-hairline-strong px-3 py-2 font-body text-[13px]"
-                >
+                <button type="button" onClick={() => mover(project, -1)} aria-label={`Subir ${project.name}`} className={botao}>
                   ↑
                 </button>
-                <button
-                  type="button"
-                  onClick={() => mover(project, 1)}
-                  aria-label={`Descer ${project.name}`}
-                  className="rounded-pill border border-hairline-strong px-3 py-2 font-body text-[13px]"
-                >
+                <button type="button" onClick={() => mover(project, 1)} aria-label={`Descer ${project.name}`} className={botao}>
                   ↓
                 </button>
                 <button
                   type="button"
                   onClick={() => setAberto(aberto === project.slug ? null : project.slug)}
                   aria-expanded={aberto === project.slug}
-                  className="rounded-pill border border-hairline-strong px-4 py-2 font-body text-[13px] font-medium"
+                  className={`${botao} font-medium`}
                 >
                   {aberto === project.slug ? "Fechar" : "Editar"}
                 </button>
@@ -232,7 +159,7 @@ export function AdminPanel() {
             </div>
 
             {aberto === project.slug && (
-              <ProjectForm project={project} token={token} onSaved={() => load(token)} />
+              <ProjectForm project={project} token={token} onSaved={projetos.recarregar} />
             )}
           </li>
         ))}

@@ -2,7 +2,7 @@ import { revalidatePath } from "next/cache";
 import { LOCALES } from "@/lib/i18n/routing";
 
 // As páginas que dependem de dados sincronizados ou editados, em cada língua.
-const ROTAS = ["", "/projetos", "/experiencia", "/sobre"] as const;
+const ROTAS = ["", "/projetos", "/experiencia", "/sobre", "/contacto", "/este-site"] as const;
 
 /**
  * Usada pela rota que o back-end chama depois de sincronizar e pelo proxy do painel

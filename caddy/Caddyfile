@@ -14,6 +14,15 @@
 {$SITE_DOMAIN} {
 	encode zstd gzip
 
+	# HSTS fica aqui e nao no Next, porque e o Caddy quem termina o TLS. Um ano, sem
+	# preload: preload e irreversivel a escala de meses e este dominio ainda esta a
+	# comecar. Os restantes cabecalhos (nosniff, frame-ancestors, referrer) vem do
+	# next.config.ts, para tambem existirem em desenvolvimento.
+	header {
+		Strict-Transport-Security "max-age=31536000; includeSubDomains"
+		-Server
+	}
+
 	# O unico caminho do back-end que precisa de entrar de fora. Todo o resto da API
 	# e alcancado pelo Next por dentro da rede do Docker: o browser nunca conhece o
 	# endereco do Spring, e /api/v1/admin nunca fica exposto.

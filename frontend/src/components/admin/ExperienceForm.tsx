@@ -2,6 +2,8 @@
 
 import { useState } from "react";
 import type { ExperienceAdmin, ExperienceKind } from "@/lib/api/types";
+import { adminFetch } from "@/lib/admin/adminApi";
+import { alerta, botaoPrimario, botaoSecundario, campo, rotulo } from "./ui";
 
 const TIPOS: { valor: ExperienceKind; texto: string }[] = [
   { valor: "WORK", texto: "Trabalho" },
@@ -9,10 +11,6 @@ const TIPOS: { valor: ExperienceKind; texto: string }[] = [
   { valor: "EDUCATION", texto: "Formação" },
   { valor: "CERTIFICATION", texto: "Certificação" },
 ];
-
-const campo =
-  "w-full rounded-chip border border-hairline-strong bg-surface px-3 py-2 font-body text-[14px] text-ink";
-const rotulo = "mb-1 block font-mono text-mono-label uppercase tracking-[0.13em] text-ink-faint";
 
 /** Vazio no formulário significa "sem valor"; a API espera null nas datas. */
 function dataOuNulo(valor: string): string | null {
@@ -71,18 +69,13 @@ export function ExperienceForm({
       expiresAt: certificacao ? dataOuNulo(expiresAt) : null,
     };
 
-    const res = await fetch(
-      entrada ? `/api/proxy/admin/experience/${entrada.id}` : "/api/proxy/admin/experience",
-      {
-        method: entrada ? "PATCH" : "POST",
-        headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
-        body: JSON.stringify(corpo),
-      },
-    );
+    const res = await adminFetch(token, entrada ? `experience/${entrada.id}` : "experience", {
+      method: entrada ? "PATCH" : "POST",
+      body: corpo,
+    });
     setAGuardar(false);
     if (!res.ok) {
-      const detalhe = await res.text();
-      setErro(res.status === 400 ? `Dados inválidos. ${detalhe}` : "Não foi possível guardar.");
+      setErro(res.status === 400 ? `Dados inválidos. ${res.text}` : "Não foi possível guardar.");
       return;
     }
     onSaved();
@@ -111,7 +104,7 @@ export function ExperienceForm({
         </label>
         <label>
           <span className={rotulo}>Link da organização</span>
-          <input className={campo} value={organizationUrl} onChange={(e) => setOrganizationUrl(e.target.value)} />
+          <input className={campo} type="url" pattern="https?://.*" value={organizationUrl} onChange={(e) => setOrganizationUrl(e.target.value)} />
         </label>
         <label>
           <span className={rotulo}>Local</span>
@@ -134,7 +127,7 @@ export function ExperienceForm({
             </label>
             <label className="sm:col-span-2">
               <span className={rotulo}>URL de verificação</span>
-              <input className={campo} value={credentialUrl} onChange={(e) => setCredentialUrl(e.target.value)} />
+              <input className={campo} type="url" pattern="https?://.*" value={credentialUrl} onChange={(e) => setCredentialUrl(e.target.value)} />
             </label>
           </>
         ) : (
@@ -159,25 +152,16 @@ export function ExperienceForm({
       </label>
 
       {erro && (
-        <p role="alert" className="font-body text-[14px] text-fault">
+        <p role="alert" className={alerta}>
           {erro}
         </p>
       )}
 
       <div className="flex gap-2">
-        <button
-          type="button"
-          onClick={guardar}
-          disabled={aGuardar}
-          className="rounded-pill border border-ink bg-ink px-4 py-2 font-body text-[13px] font-medium text-paper disabled:opacity-60"
-        >
+        <button type="button" onClick={guardar} disabled={aGuardar} className={botaoPrimario}>
           {aGuardar ? "A guardar…" : "Guardar"}
         </button>
-        <button
-          type="button"
-          onClick={onCancel}
-          className="rounded-pill border border-hairline-strong px-4 py-2 font-body text-[13px] font-medium text-ink"
-        >
+        <button type="button" onClick={onCancel} className={botaoSecundario}>
           Cancelar
         </button>
       </div>

@@ -2,6 +2,8 @@
 
 import { useState } from "react";
 import type { ProjectAdmin, ProjectStatus } from "@/lib/api/types";
+import { adminFetch } from "@/lib/admin/adminApi";
+import { alerta, botaoPrimario, campo, rotulo } from "./ui";
 
 const ESTADOS: { valor: ProjectStatus | ""; texto: string }[] = [
   { valor: "", texto: "Sem estado" },
@@ -10,10 +12,6 @@ const ESTADOS: { valor: ProjectStatus | ""; texto: string }[] = [
   { valor: "STARTING", texto: "Em início" },
   { valor: "PENDING", texto: "Pendente" },
 ];
-
-const campo =
-  "w-full rounded-chip border border-hairline-strong bg-surface px-3 py-2 font-body text-[14px] text-ink";
-const rotulo = "mb-1 block font-mono text-mono-label uppercase tracking-[0.13em] text-ink-faint";
 
 export function ProjectForm({
   project,
@@ -37,11 +35,10 @@ export function ProjectForm({
   async function guardar() {
     setAGuardar(true);
     setErro(null);
-    const res = await fetch(`/api/proxy/admin/projects/${project.slug}`, {
+    const res = await adminFetch(token, `projects/${project.slug}`, {
       method: "PATCH",
-      headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
       // Cadeia vazia limpa o campo; null significaria "não mexer".
-      body: JSON.stringify({
+      body: {
         status: estado === "" ? null : estado,
         hidden: privado,
         featured: destaque,
@@ -49,7 +46,7 @@ export function ProjectForm({
         descriptionEn: descricaoEn,
         codeFile: ficheiro,
         codeSnippet: excerto,
-      }),
+      },
     });
     setAGuardar(false);
     if (!res.ok) {
@@ -133,18 +130,13 @@ export function ProjectForm({
       </label>
 
       {erro && (
-        <p role="alert" className="font-body text-[14px] text-fault">
+        <p role="alert" className={alerta}>
           {erro}
         </p>
       )}
 
       <div>
-        <button
-          type="button"
-          onClick={guardar}
-          disabled={aGuardar}
-          className="rounded-pill border border-ink bg-ink px-4 py-2 font-body text-[13px] font-medium text-paper disabled:opacity-60"
-        >
+        <button type="button" onClick={guardar} disabled={aGuardar} className={botaoPrimario}>
           {aGuardar ? "A guardar…" : "Guardar"}
         </button>
       </div>
