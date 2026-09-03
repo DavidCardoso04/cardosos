@@ -1,23 +1,3 @@
--- Esquema completo do CardosOS.
---
--- Escrito a 2026-09-02 a partir do estado real da base de dados, juntando as vinte
--- migracoes numeradas que existiam ate aqui. Aquelas tinham dois problemas que so se
--- resolviam assim: o estilo mudou a meio do projeto (maiusculas ate a decima quinta,
--- minusculas dali para a frente) e havia uma tabela criada numa e apagada na seguinte.
--- O Flyway guarda a soma de verificacao de cada migracao aplicada, portanto nada disso
--- se podia corrigir sem recomecar.
---
--- REGRAS DAQUI PARA A FRENTE
---   - Nunca editar este ficheiro depois de aplicado. Mudancas vao numa migracao nova.
---   - Esquema aqui, conteudo no V2__conteudo.sql. Uma migracao nao faz as duas coisas.
---   - Minusculas nas palavras-chave, uma tabela por bloco, indices a seguir ao grupo.
---
--- O gen_random_uuid() e nativo desde o PostgreSQL 13; nao e preciso extensao nenhuma.
-
-
--- Tudo em UTC. O Hikari ja manda SET TIME ZONE 'UTC' em cada ligacao, mas isto apanha
--- tambem quem entre por psql ou por outra ferramenta. Escrito com current_database()
--- e nao com o nome fixo, que obrigava a base a chamar-se sempre "cardosos".
 do $$
 begin
     execute format('alter database %I set timezone to ''UTC''', current_database());
@@ -37,8 +17,6 @@ create table auth_admin_user (
     created_at      timestamptz  not null default now(),
     last_login_at   timestamptz
 );
-
--- Opacos e guardados em hash: o token que sai para o cliente nunca fica em claro.
 create table auth_refresh_token (
     id          uuid primary key,
     user_id     uuid         not null references auth_admin_user(id) on delete cascade,
@@ -47,16 +25,12 @@ create table auth_refresh_token (
     revoked_at  timestamptz,
     created_at  timestamptz  not null default now()
 );
-
--- Parcial: so os que ainda valem. Os revogados ficam para auditoria e nao se procuram.
 create index idx_refresh_token_user on auth_refresh_token (user_id) where revoked_at is null;
 
 
 -- ---------------------------------------------------------------------------
 -- portfolio - o que o site mostra
 -- ---------------------------------------------------------------------------
-
--- Uma linha so, garantida pelo check: o site tem um dono.
 create table portfolio_profile (
     id                    smallint primary key default 1 check (id = 1),
     owner_name            varchar(120) not null,
@@ -111,7 +85,6 @@ create table portfolio_experience (
 create index idx_experience_start on portfolio_experience (start_date desc);
 
 -- As colunas de origem externa vem do GitHub; as editoriais escrevem-se no painel.
--- Uma coluna e de uma ou de outra, nunca das duas (Documento Tecnico, 644).
 create table portfolio_project (
     id                 uuid primary key default gen_random_uuid(),
     github_id          bigint unique,
@@ -150,7 +123,6 @@ create table portfolio_project_language (
     primary key (project_id, language)
 );
 
--- Editorial e nao derivada do GitHub: o que se domina nao e o que tem mais linhas.
 create table portfolio_tech_stack (
     id           uuid primary key,
     name         varchar(64) not null unique,
@@ -165,7 +137,6 @@ create table portfolio_tech_stack (
 -- integrations - GitHub e WakaTime
 -- ---------------------------------------------------------------------------
 
--- A resposta crua, tal como veio. O is_current marca a que o site le.
 create table integration_snapshot (
     id           uuid primary key default gen_random_uuid(),
     source       varchar(32) not null,
@@ -174,12 +145,10 @@ create table integration_snapshot (
     captured_at  timestamptz not null default now(),
     is_current   boolean     not null default true
 );
-
--- Unico e parcial: garante que ha no maximo um snapshot atual por fonte e tipo.
 create unique index idx_snapshot_current on integration_snapshot (source, kind) where is_current;
 create index idx_snapshot_history on integration_snapshot (source, kind, captured_at desc);
 
--- Historico proprio: o plano gratuito da WakaTime so devolve 14 dias (709).
+-- Historico wakatime
 create table integration_metric (
     id            uuid primary key default gen_random_uuid(),
     source        varchar(32)   not null,
@@ -190,10 +159,9 @@ create table integration_metric (
     captured_at   timestamptz   not null default now(),
     unique (source, metric_key, captured_for)
 );
-
 create index idx_metric_source_date on integration_metric (source, captured_for desc);
 
--- O relogio do SyncScheduler e o que o painel mostra em "sincronizado ha N min".
+-- O relogio do SyncScheduler "sincronizado ha N min".
 create table integration_sync_log (
     id             bigserial primary key,
     source         varchar(32) not null,
@@ -205,7 +173,6 @@ create table integration_sync_log (
     started_at     timestamptz not null default now(),
     finished_at    timestamptz
 );
-
 create index idx_sync_log_recent on integration_sync_log (source, started_at desc);
 
 
@@ -221,7 +188,6 @@ create table chat_conversation (
     created_at    timestamptz not null default now(),
     last_seen_at  timestamptz not null default now()
 );
-
 create table chat_message (
     id                 bigserial primary key,
     conversation_id    uuid        not null references chat_conversation(id) on delete cascade,
@@ -233,9 +199,7 @@ create table chat_message (
     latency_ms         integer,
     created_at         timestamptz not null default now()
 );
-
 create index idx_chat_message_conv on chat_message (conversation_id, created_at);
--- Serve a contagem do teto diario, que filtra por created_at.
 create index idx_chat_message_created on chat_message (created_at desc);
 
 
@@ -274,8 +238,6 @@ create table rate_limit_hit (
     hits          integer      not null default 0,
     primary key (bucket_key, window_start)
 );
-
--- Serve a limpeza horaria das janelas passadas.
 create index idx_rate_limit_window on rate_limit_hit (window_start);
 
 
