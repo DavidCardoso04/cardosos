@@ -67,8 +67,13 @@ services:
         condition: service_healthy
     # robots.txt e gerado pelo proprio Next sem tocar no back-end: se responde, o
     # servidor esta de pe. Pedir uma pagina inteira faria um fetch a API por health check.
+    #
+    # 127.0.0.1 e nao localhost: o servidor do Next liga-se a 0.0.0.0, que e so IPv4, e
+    # dentro do container o localhost resolve primeiro para ::1 — a ligacao era recusada
+    # e o container ficava unhealthy com o Next a servir na mesma. O back-end escapa
+    # porque a JVM abre um socket dual-stack.
     healthcheck:
-      test: ["CMD", "wget", "-qO-", "http://localhost:3000/robots.txt"]
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:3000/robots.txt"]
       interval: 30s
       timeout: 5s
       retries: 5
