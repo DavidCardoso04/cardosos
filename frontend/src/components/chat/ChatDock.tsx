@@ -15,11 +15,27 @@ const STATE_COLOR: Record<ChatState, string> = {
 
 const SESSION_STORAGE_KEY = "cardosos-chat-session";
 
-/** Reutilizada entre perguntas para o back-end manter o histórico da conversa. */
+/**
+ * Reutilizada entre perguntas para o back-end manter o histórico da conversa.
+ *
+ * Escrita com getRandomValues e não com crypto.randomUUID, que só existe em contexto
+ * seguro — HTTPS ou localhost. Servido por HTTP simples num IP, o randomUUID é
+ * `undefined` e rebentava antes de o pedido sair: o chat dizia "indisponível" sem
+ * nunca ter falado com o servidor. Apanhado a 2026-09-02, no servidor ainda sem
+ * domínio. O getRandomValues não tem essa limitação.
+ *
+ * 32 caracteres hexadecimais, dentro do [A-Za-z0-9-] e do 8-64 que o ChatRequest exige.
+ */
+function novaChave(): string {
+  const bytes = new Uint8Array(16);
+  crypto.getRandomValues(bytes);
+  return Array.from(bytes, (b) => b.toString(16).padStart(2, "0")).join("");
+}
+
 function sessionKey(): string {
   let key = sessionStorage.getItem(SESSION_STORAGE_KEY);
   if (!key) {
-    key = crypto.randomUUID();
+    key = novaChave();
     sessionStorage.setItem(SESSION_STORAGE_KEY, key);
   }
   return key;
