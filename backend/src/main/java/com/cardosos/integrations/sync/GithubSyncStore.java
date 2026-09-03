@@ -15,7 +15,7 @@ import java.time.Instant;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
-import java.util.stream.Collectors;
+import java.util.Set;
 
 /**
  * As escritas da sincronizacao do GitHub, sem nenhuma chamada externa la dentro.
@@ -46,8 +46,13 @@ class GithubSyncStore {
         this.objectMapper = objectMapper;
     }
 
+    /**
+     * @param repositorios os que se atualizam (ativos, com linguagens e README ja lidos)
+     * @param conhecidos   todos os identificadores que a listagem devolveu, arquivados
+     *                     incluidos — e contra este conjunto que se reconcilia
+     */
     @Transactional
-    int guardar(List<DadosDoRepo> repositorios, ContributionCalendarDto contribuicoes) {
+    int guardar(List<DadosDoRepo> repositorios, Set<Long> conhecidos, ContributionCalendarDto contribuicoes) {
         List<GithubRepoDto> repos = repositorios.stream().map(DadosDoRepo::repo).toList();
         guardarSnapshot("REPOSITORIES", repos);
 
@@ -67,18 +72,22 @@ class GithubSyncStore {
         //
         // Chegar aqui ja garante que a listagem veio completa: o GithubClient rebenta em
         // vez de devolver paginas truncadas, precisamente porque isto apaga.
-        if (!repos.isEmpty()) {
-            events.publishEvent(new RepoSyncCompletedEvent(
-                    repos.stream().map(GithubRepoDto::id).collect(Collectors.toSet()), sincronizadoEm));
+        if (!conhecidos.isEmpty()) {
+            events.publishEvent(new RepoSyncCompletedEvent(Set.copyOf(conhecidos), sincronizadoEm));
         }
 
         guardarSnapshot("CONTRIBUTIONS", contribuicoes);
         return repos.size();
     }
 
+    /**
+     * Guarda o snapshot novo como atual e apaga os anteriores. So o atual e lido (os
+     * controladores pedem findFirst...CurrentTrue); os antigos so ocupavam espaco — a
+     * listagem de repositorios com READMEs, de 2 em 2 horas, para sempre.
+     */
     private void guardarSnapshot(String tipo, Object conteudo) {
         try {
-            snapshots.markAllNotCurrent(SyncSource.GITHUB.name(), tipo);
+            snapshots.deleteBySourceAndKind(SyncSource.GITHUB.name(), tipo);
             snapshots.save(new IntegrationSnapshot(SyncSource.GITHUB.name(), tipo,
                     objectMapper.writeValueAsString(conteudo)));
         } catch (Exception e) {

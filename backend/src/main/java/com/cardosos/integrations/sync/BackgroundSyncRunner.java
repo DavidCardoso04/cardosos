@@ -38,6 +38,9 @@ public class BackgroundSyncRunner {
                                 @Qualifier("applicationTaskExecutor") TaskExecutor taskExecutor) {
         this.orchestrator = orchestrator;
         this.taskExecutor = taskExecutor;
+        for (SyncSource source : SyncSource.values()) {
+            aCorrer.put(source, new AtomicBoolean(false));
+        }
     }
 
     /**
@@ -48,25 +51,29 @@ public class BackgroundSyncRunner {
      * vai ao registo perceber porque e que uma sincronizacao correu, essa mentira custa.
      */
     public boolean trigger(SyncSource source, TriggerType tipo) {
-        AtomicBoolean guarda;
-        synchronized (aCorrer) {
-            guarda = aCorrer.computeIfAbsent(source, s -> new AtomicBoolean(false));
-        }
+        AtomicBoolean guarda = aCorrer.get(source);
         if (!guarda.compareAndSet(false, true)) {
             log.info("Sincronizacao de {} pedida com outra da mesma fonte a correr — ignorada", source);
             return false;
         }
-        taskExecutor.execute(() -> {
-            try {
-                orchestrator.run(source, tipo);
-            } catch (Exception e) {
-                // O orquestrador ja regista a falha no sync_log; aqui so nao se deixa a
-                // excecao morrer sem rasto dentro do executor.
-                log.warn("Sincronizacao de {} ({}) falhou", source, tipo, e);
-            } finally {
-                guarda.set(false);
-            }
-        });
+        try {
+            taskExecutor.execute(() -> {
+                try {
+                    orchestrator.run(source, tipo);
+                } catch (Exception e) {
+                    // O orquestrador ja regista a falha no sync_log; aqui so nao se deixa a
+                    // excecao morrer sem rasto dentro do executor.
+                    log.warn("Sincronizacao de {} ({}) falhou", source, tipo, e);
+                } finally {
+                    guarda.set(false);
+                }
+            });
+        } catch (RuntimeException e) {
+            // Executor cheio: a tarefa nunca correu, portanto o finally la de dentro nunca
+            // ia libertar a guarda — e a fonte ficava "a correr" ate reiniciar.
+            guarda.set(false);
+            throw e;
+        }
         return true;
     }
 }

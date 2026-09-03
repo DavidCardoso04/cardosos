@@ -34,9 +34,15 @@ class SyncSchedulerTest {
     void preparar() {
         logs = mock(IntegrationSyncLogRepository.class);
         runner = mock(BackgroundSyncRunner.class);
-        SyncJob github = mock(SyncJob.class);
-        when(github.source()).thenReturn(SyncSource.GITHUB);
-        scheduler = new SyncScheduler(List.of(github), runner, logs, DUAS_HORAS);
+        scheduler = new SyncScheduler(List.of(job(SyncSource.GITHUB)), runner, logs, DUAS_HORAS);
+    }
+
+    /** Um mock de SyncJob devolve false no isEnabled(), e uma fonte desligada nunca corre. */
+    private SyncJob job(SyncSource fonte) {
+        SyncJob job = mock(SyncJob.class);
+        when(job.source()).thenReturn(fonte);
+        when(job.isEnabled()).thenReturn(true);
+        return job;
     }
 
     private void ultimaTentativaHa(Duration idade) {
@@ -94,11 +100,8 @@ class SyncSchedulerTest {
     /** Uma fonte velha nao arrasta outra que esteja fresca. */
     @Test
     void cadaFonteTemOSeuRelogio() {
-        SyncJob github = mock(SyncJob.class);
-        when(github.source()).thenReturn(SyncSource.GITHUB);
-        SyncJob wakatime = mock(SyncJob.class);
-        when(wakatime.source()).thenReturn(SyncSource.WAKATIME);
-        scheduler = new SyncScheduler(List.of(github, wakatime), runner, logs, DUAS_HORAS);
+        scheduler = new SyncScheduler(
+                List.of(job(SyncSource.GITHUB), job(SyncSource.WAKATIME)), runner, logs, DUAS_HORAS);
 
         ultimaTentativaHa(Duration.ofHours(5));
         IntegrationSyncLog fresca = mock(IntegrationSyncLog.class);
@@ -109,5 +112,19 @@ class SyncSchedulerTest {
 
         verify(runner).trigger(SyncSource.GITHUB, TriggerType.SCHEDULED);
         verify(runner, never()).trigger(eq(SyncSource.WAKATIME), any());
+    }
+
+    /** Fonte por configurar: nem se chega a perguntar pela idade dos dados. */
+    @Test
+    void naoSincronizaFonteDesligada() {
+        SyncJob desligado = mock(SyncJob.class);
+        when(desligado.source()).thenReturn(SyncSource.WAKATIME);
+        when(desligado.isEnabled()).thenReturn(false);
+        scheduler = new SyncScheduler(List.of(desligado), runner, logs, DUAS_HORAS);
+
+        scheduler.sincronizarOQueEstiverVelho();
+
+        verify(runner, never()).trigger(any(), any());
+        verify(logs, never()).findFirstBySourceOrderByStartedAtDesc(any());
     }
 }

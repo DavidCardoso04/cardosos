@@ -58,7 +58,7 @@ class SyncScheduler {
     void sincronizarOQueEstiverVelho() {
         for (SyncJob job : jobs) {
             SyncSource fonte = job.source();
-            if (precisaDeSincronizar(fonte)) {
+            if (job.isEnabled() && precisaDeSincronizar(fonte)) {
                 runner.trigger(fonte, TriggerType.SCHEDULED);
             }
         }

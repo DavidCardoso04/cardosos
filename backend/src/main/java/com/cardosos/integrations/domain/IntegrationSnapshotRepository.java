@@ -11,7 +11,11 @@ public interface IntegrationSnapshotRepository extends JpaRepository<Integration
 
     Optional<IntegrationSnapshot> findFirstBySourceAndKindAndCurrentTrue(String source, String kind);
 
+    /**
+     * Apaga todos os snapshots de uma fonte/tipo, antes de guardar o novo. Substituiu o
+     * markAllNotCurrent: os antigos nunca eram lidos e a tabela so crescia.
+     */
     @Modifying
-    @Query("update IntegrationSnapshot s set s.current = false where s.source = :source and s.kind = :kind and s.current = true")
-    void markAllNotCurrent(String source, String kind);
+    @Query("delete from IntegrationSnapshot s where s.source = :source and s.kind = :kind")
+    void deleteBySourceAndKind(String source, String kind);
 }

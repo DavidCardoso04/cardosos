@@ -8,6 +8,8 @@ import org.springframework.stereotype.Component;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Set;
+import java.util.stream.Collectors;
 
 /**
  * Vai buscar tudo ao GitHub e so depois entrega ao GithubSyncStore, que escreve.
@@ -36,12 +38,19 @@ class GithubSyncJob implements SyncJob {
 
     @Override
     public int run() {
-        List<GithubRepoDto> repos = githubClient.listOwnedRepositories().stream()
-                .filter(repo -> !repo.fork() && !repo.archived())
+        List<GithubRepoDto> proprios = githubClient.listOwnedRepositories().stream()
+                .filter(repo -> !repo.fork())
                 .toList();
 
-        List<GithubSyncStore.DadosDoRepo> dados = new ArrayList<>(repos.size());
-        for (GithubRepoDto repo : repos) {
+        // Os arquivados nao se atualizam (ficaram congelados no GitHub, e o site ja tem o
+        // que tinham), mas continuam a existir: a reconciliacao so pode apagar o que deixou
+        // mesmo de vir na listagem. Ate 2026-09-03 eram filtrados antes desse conjunto e
+        // arquivar um repositorio apagava o projeto — com destaque, ordem e descricoes.
+        List<GithubRepoDto> ativos = proprios.stream().filter(repo -> !repo.archived()).toList();
+        Set<Long> conhecidos = proprios.stream().map(GithubRepoDto::id).collect(Collectors.toSet());
+
+        List<GithubSyncStore.DadosDoRepo> dados = new ArrayList<>(ativos.size());
+        for (GithubRepoDto repo : ativos) {
             dados.add(new GithubSyncStore.DadosDoRepo(
                     repo,
                     githubClient.listLanguages(repo.fullName()),
@@ -50,6 +59,6 @@ class GithubSyncJob implements SyncJob {
 
         ContributionCalendarDto contribuicoes = graphQlClient.fetchContributionCalendar();
 
-        return store.guardar(dados, contribuicoes);
+        return store.guardar(dados, conhecidos, contribuicoes);
     }
 }
