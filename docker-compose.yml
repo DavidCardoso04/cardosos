@@ -5,8 +5,12 @@ services:
       POSTGRES_DB: cardosos
       POSTGRES_USER: ${DB_USER:-cardosos}
       POSTGRES_PASSWORD: ${DB_PASSWORD:-cardosos}
+    # 127.0.0.1: so a maquina de desenvolvimento chega aqui. Sem o prefixo, o Docker
+    # publica em 0.0.0.0 e, numa rede partilhada, o Postgres com a password por omissao
+    # (cardosos/cardosos) e a API sem proxy ficavam ao alcance de quem quisesse — e
+    # qualquer pedido direto a API podia forjar o X-Forwarded-For.
     ports:
-      - "5432:5432"
+      - "127.0.0.1:5432:5432"
     volumes:
       - pgdata:/var/lib/postgresql/data
     healthcheck:
@@ -33,7 +37,7 @@ services:
     extra_hosts:
       - "host.docker.internal:host-gateway"
     ports:
-      - "8080:8080"
+      - "127.0.0.1:8080:8080"
     healthcheck:
       test: ["CMD", "wget", "-qO-", "http://localhost:8080/actuator/health"]
       interval: 10s

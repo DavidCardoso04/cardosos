@@ -29,12 +29,17 @@ jobs:
           password: ${{ secrets.GITHUB_TOKEN }}
       # O nome do repositorio no GHCR tem de estar em minusculas — com maiusculas o push
       # falha com "invalid reference format".
+      # :latest so a partir de main. Um workflow_dispatch noutro branch publica a imagem
+      # pelo SHA (para se poder experimentar com IMAGE_TAG no compose), mas nao pode
+      # substituir a que a producao puxa por omissao.
       - uses: docker/build-push-action@v6
         with:
           context: ${{ matrix.contexto }}
           push: true
+          build-args: |
+            NEXT_PUBLIC_SITE_URL=${{ vars.NEXT_PUBLIC_SITE_URL }}
           tags: |
-            ghcr.io/davidcardoso04/cardosos-${{ matrix.nome }}:latest
             ghcr.io/davidcardoso04/cardosos-${{ matrix.nome }}:${{ github.sha }}
+            ${{ github.ref == 'refs/heads/main' && format('ghcr.io/davidcardoso04/cardosos-{0}:latest', matrix.nome) || '' }}
           cache-from: type=gha
           cache-to: type=gha,mode=max

@@ -20,4 +20,5 @@ WORKDIR /app
 COPY --from=extract --chown=app:app /app/extracted/ ./
 USER app
 EXPOSE 8080
+HEALTHCHECK --interval=30s --timeout=5s --start-period=60s CMD wget -qO- http://localhost:8080/actuator/health || exit 1
 ENTRYPOINT ["java", "-jar", "app.jar"]
