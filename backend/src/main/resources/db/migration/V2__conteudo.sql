@@ -34,7 +34,8 @@ insert into portfolio_profile (
     about_lead_en,
     base_pt, base_en, availability_pt, availability_en, languages_pt, languages_en,
     photo_caption_pt, photo_caption_en, photo_alt_pt, photo_alt_en, github_url, linkedin_url,
-    site_name, site_url, meta_title_pt, meta_title_en, meta_description_pt, meta_description_en
+    site_name, site_url, meta_title_pt, meta_title_en, meta_description_pt, meta_description_en,
+    motivations_pt, motivations_en, beyond_code_pt, beyond_code_en
 ) values (
     1, 'David Cardoso', 'Application Support & Development', 'Application Support & Development',
     'Mantenho aplicações de pé num banco e construo as ferramentas internas que faltam. Back-end em Java, e dados a sério por baixo.', 'I keep applications running at a bank and build the internal tools that are missing. Back end in Java, with real data underneath.',
@@ -48,7 +49,17 @@ I got here through games. I chose back end because it is where I like to be: dat
     'Systems Management and Computing student. By day, application support and development at a bank. The rest of the time, an entrepreneur with more ideas than time.',
     'Lisboa, Portugal', 'Lisbon, Portugal', 'Aberto a conversas e propostas', 'Open to conversations and offers', 'Português nativo · Inglês C1', 'Portuguese native · English C1',
     'david cardoso · lisboa', 'david cardoso · lisbon', 'Retrato de David Cardoso', 'Portrait of David Cardoso', 'https://github.com/DavidCardoso04', 'https://www.linkedin.com/in/david-cardoso04',
-    'CardosOS', 'https://cardosos.dev', 'David Cardoso — Suporte e Desenvolvimento Aplicacional', 'David Cardoso — Application Support & Development', 'Portfólio de David Cardoso: suporte e desenvolvimento aplicacional num banco, back-end em Java. Os projetos e as horas de código vêm do GitHub e atualizam-se sozinhos.', 'David Cardoso''s portfolio: application support and development at a bank, back end in Java. The projects and coding hours come from GitHub and update on their own.'
+    'CardosOS', 'https://cardosos.dev', 'David Cardoso — Suporte e Desenvolvimento Aplicacional', 'David Cardoso — Application Support & Development', 'Portfólio de David Cardoso: suporte e desenvolvimento aplicacional num banco, back-end em Java. Os projetos e as horas de código vêm do GitHub e atualizam-se sozinhos.', 'David Cardoso''s portfolio: application support and development at a bank, back end in Java. The projects and coding hours come from GitHub and update on their own.',
+    -- Uma motivacao por linha: o ProfileDto parte pelas quebras de linha.
+    $pt$Quero construir sistemas com IA e aprofundar em infraestrutura.
+Trabalhar com equipas de culturas diferentes é o que mais pretendo. E aprender alemão, russo e inglês a nível profissional é um passo que pretendo tomar.
+Aprender, ouvir e experimentar coisas novas. É assim que quero continuar.
+Ando no ginásio há cinco anos. Sendo que o mundo do trabalho funciona da mesma maneira: consistência, trabalho e paciência.$pt$,
+    $en$I want to build systems with AI, and to go deeper into infrastructure.
+Working with teams from different cultures is what I want most. And learning German, Russian and English at a professional level is a step I want to take.
+Learning, listening and trying new things. That is how I want to keep going.
+I have been going to the gym for five years. The working world runs the same way: consistency, effort and patience.$en$,
+    'Ginásio, natureza sem telemóvel, cinema, séries, música electrónica', 'Gym, nature with the phone off, films, series, electronic music'
 );
 
 
