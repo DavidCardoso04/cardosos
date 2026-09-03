@@ -24,7 +24,9 @@ public final class ProfileFixture {
                 "https://github.com/x", "https://linkedin.com/in/x",
                 "Pessoa de Teste", "SiteDeTeste", "https://exemplo.invalid",
                 "Pessoa de Teste — Suporte", "Test Person — Support",
-                "descricao meta pt", "meta description en"));
+                "descricao meta pt", "meta description en",
+                "Gosto de sistemas que se aguentam.\nPrefiro código que se lê.", null,
+                "música e corrida", null));
         return perfil;
     }
 }

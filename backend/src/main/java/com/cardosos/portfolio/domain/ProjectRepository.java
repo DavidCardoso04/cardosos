@@ -16,6 +16,8 @@ public interface ProjectRepository extends JpaRepository<Project, UUID> {
     /** Inclui os escondidos — o painel tem de os poder editar para os voltar a mostrar. */
     Optional<Project> findBySlug(String slug);
 
+    boolean existsBySlug(String slug);
+
     // languageBytes e @ElementCollection, portanto LAZY: sem o EntityGraph, montar os DTOs
     // fazia mais uma consulta por projeto (N+1), e o filtro ?lang= forcava-as a todas.
     @EntityGraph(attributePaths = "languageBytes")

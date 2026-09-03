@@ -41,13 +41,17 @@ class ProfileRepositoryTest {
         assertThat(perfil.getGithubUrl()).isEqualTo("https://github.com/DavidCardoso04");
     }
 
-    /** Os tres paragrafos da biografia sobrevivem a viagem para a base de dados. */
+    /**
+     * As quebras de paragrafo da biografia sobrevivem a viagem para a base de dados.
+     * Sao duas: o terceiro paragrafo passou a ser o campo motivations, para a pagina
+     * nao dizer o mesmo duas vezes.
+     */
     @Test
-    void bioKeepsItsThreeParagraphs() {
+    void bioKeepsItsParagraphBreaks() {
         Profile perfil = perfis.carregar().orElseThrow();
 
-        assertThat(perfil.getBioPt().split("\\n\\s*\\n")).hasSize(3);
-        assertThat(perfil.getBioEn().split("\\n\\s*\\n")).hasSize(3);
+        assertThat(perfil.getBioPt().split("\\n\\s*\\n")).hasSize(2);
+        assertThat(perfil.getBioEn().split("\\n\\s*\\n")).hasSize(2);
     }
 
     @Test
@@ -57,7 +61,8 @@ class ProfileRepositoryTest {
 
         perfil.applyEdit(new ProfileEdit(null, null, null, null, null, null, null, null,
                 null, null, "Indisponível até janeiro", null, null, null, null, null, null,
-                null, null, null, null, null, null, null, null, null, null));
+                null, null, null, null, null, null, null, null, null, null,
+                null, null, null, null));
 
         assertThat(perfil.getBasePt()).isEqualTo(baseAntes);
         assertThat(perfil.getAvailabilityPt()).isEqualTo("Indisponível até janeiro");
@@ -80,5 +85,27 @@ class ProfileRepositoryTest {
         // quando se reescreve o site. O que este teste guarda e a identidade acima.
         assertThat(perfil.getMetaDescriptionPt()).isNotBlank();
         assertThat(perfil.getMetaDescriptionEn()).isNotBlank();
+    }
+
+    /** Os campos opcionais tem de se poder limpar: o painel envia o perfil inteiro. */
+    @Test
+    void blankOptionalFieldsClearStoredText() {
+        Profile perfil = perfis.carregar().orElseThrow();
+        perfil.applyEdit(new ProfileEdit(null, null, null, null, null, null, null, null,
+                null, null, null, null, null, null, null, null, null, null, null, null,
+                null, null, null, null, null, null, null,
+                "Gosto de sistemas que se aguentam.", null, "música", null));
+
+        assertThat(perfil.getMotivationsPt()).isEqualTo("Gosto de sistemas que se aguentam.");
+        assertThat(perfil.getBeyondCodePt()).isEqualTo("música");
+
+        perfil.applyEdit(new ProfileEdit(null, null, null, null, null, null, null, null,
+                null, null, null, null, null, null, null, null, null, null, null, null,
+                null, null, null, null, null, null, null,
+                "", null, "", null));
+
+        assertThat(perfil.getMotivationsPt()).isNull();
+        assertThat(perfil.getBeyondCodePt()).isNull();
+        assertThat(perfil.getRolePt()).isEqualTo("Application Support & Development");
     }
 }

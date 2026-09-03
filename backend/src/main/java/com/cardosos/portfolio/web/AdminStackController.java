@@ -1,11 +1,13 @@
 package com.cardosos.portfolio.web;
 
+import com.cardosos.portfolio.PortfolioChangedEvent;
 import com.cardosos.portfolio.domain.TechStack;
 import com.cardosos.portfolio.domain.TechStackRepository;
 import com.cardosos.portfolio.web.dto.StackCreateRequest;
 import com.cardosos.portfolio.web.dto.StackEditRequest;
 import com.cardosos.portfolio.web.dto.StackItemAdminDto;
 import jakarta.validation.Valid;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.http.HttpStatus;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.bind.annotation.DeleteMapping;
@@ -32,9 +34,11 @@ import java.util.UUID;
 class AdminStackController {
 
     private final TechStackRepository stack;
+    private final ApplicationEventPublisher events;
 
-    AdminStackController(TechStackRepository stack) {
+    AdminStackController(TechStackRepository stack, ApplicationEventPublisher events) {
         this.stack = stack;
+        this.events = events;
     }
 
     /** Inclui os invisiveis, ao contrario do endpoint publico. */
@@ -57,6 +61,7 @@ class AdminStackController {
                 request.sortOrder() == null ? 0 : request.sortOrder(),
                 request.visible() == null || request.visible());
         item.applyEdit(null, null, null, null, request.featured());
+        events.publishEvent(new PortfolioChangedEvent());
         return StackItemAdminDto.from(stack.save(item));
     }
 
@@ -71,6 +76,7 @@ class AdminStackController {
         }
         item.applyEdit(request.name(), request.category(), request.sortOrder(), request.visible(),
                 request.featured());
+        events.publishEvent(new PortfolioChangedEvent());
         return StackItemAdminDto.from(item);
     }
 
@@ -81,5 +87,6 @@ class AdminStackController {
         TechStack item = stack.findById(id)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Tecnologia nao encontrada"));
         stack.delete(item);
+        events.publishEvent(new PortfolioChangedEvent());
     }
 }

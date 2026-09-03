@@ -1,11 +1,13 @@
 package com.cardosos.portfolio.web;
 
+import com.cardosos.portfolio.PortfolioChangedEvent;
 import com.cardosos.portfolio.domain.Experience;
+import com.cardosos.portfolio.domain.ExperienceEdit;
 import com.cardosos.portfolio.domain.ExperienceKind;
 import com.cardosos.portfolio.domain.ExperienceRepository;
 import com.cardosos.portfolio.web.dto.ExperienceAdminDto;
-import com.cardosos.portfolio.web.dto.ExperienceWriteRequest;
 import jakarta.validation.Valid;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.http.HttpStatus;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.bind.annotation.DeleteMapping;
@@ -34,9 +36,11 @@ import java.util.UUID;
 class AdminExperienceController {
 
     private final ExperienceRepository experiencias;
+    private final ApplicationEventPublisher events;
 
-    AdminExperienceController(ExperienceRepository experiencias) {
+    AdminExperienceController(ExperienceRepository experiencias, ApplicationEventPublisher events) {
         this.experiencias = experiencias;
+        this.events = events;
     }
 
     @GetMapping
@@ -48,7 +52,7 @@ class AdminExperienceController {
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
     @Transactional
-    ExperienceAdminDto create(@Valid @RequestBody ExperienceWriteRequest request) {
+    ExperienceAdminDto create(@Valid @RequestBody ExperienceEdit request) {
         if (request.kind() == null || vazio(request.organization()) || vazio(request.role())
                 || request.startDate() == null) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
@@ -58,13 +62,14 @@ class AdminExperienceController {
 
         Experience nova = new Experience(request.kind(), request.organization(), request.role(),
                 request.startDate());
-        nova.applyEdit(request.toEdit());
+        nova.applyEdit(request);
+        events.publishEvent(new PortfolioChangedEvent());
         return ExperienceAdminDto.from(experiencias.save(nova));
     }
 
     @PatchMapping("/{id}")
     @Transactional
-    ExperienceAdminDto edit(@PathVariable UUID id, @Valid @RequestBody ExperienceWriteRequest request) {
+    ExperienceAdminDto edit(@PathVariable UUID id, @Valid @RequestBody ExperienceEdit request) {
         Experience entrada = carregar(id);
         // O tipo efetivo depois desta edicao — e contra ele que se valida.
         ExperienceKind tipo = request.kind() != null ? request.kind() : entrada.getKind();
@@ -72,7 +77,8 @@ class AdminExperienceController {
         validarDatas(request.startDate() != null ? request.startDate() : entrada.getStartDate(),
                 request.endDate() != null ? request.endDate() : entrada.getEndDate());
 
-        entrada.applyEdit(request.toEdit());
+        entrada.applyEdit(request);
+        events.publishEvent(new PortfolioChangedEvent());
         return ExperienceAdminDto.from(entrada);
     }
 
@@ -81,6 +87,7 @@ class AdminExperienceController {
     @Transactional
     void delete(@PathVariable UUID id) {
         experiencias.delete(carregar(id));
+        events.publishEvent(new PortfolioChangedEvent());
     }
 
     private Experience carregar(UUID id) {
@@ -92,7 +99,7 @@ class AdminExperienceController {
      * Os campos de credencial so fazem sentido numa certificacao. Guarda-los num emprego
      * nao rebentava nada — apareciam no site como uma certificacao a meio do percurso.
      */
-    private void validar(ExperienceWriteRequest request, ExperienceKind tipo) {
+    private void validar(ExperienceEdit request, ExperienceKind tipo) {
         if (tipo != ExperienceKind.CERTIFICATION && request.temCamposDeCertificacao()) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
                     "ID, URL de credencial e validade so se aplicam a certificacoes");
