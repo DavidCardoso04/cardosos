@@ -50,7 +50,7 @@ public class RefreshToken {
         return revokedAt == null && expiresAt.isAfter(now);
     }
 
+    public UUID getId() { return id; }
     public UUID getUserId() { return userId; }
-    public Instant getExpiresAt() { return expiresAt; }
     public Instant getRevokedAt() { return revokedAt; }
 }

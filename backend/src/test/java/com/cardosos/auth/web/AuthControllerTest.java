@@ -26,6 +26,7 @@ import java.util.UUID;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyInt;
 import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
@@ -121,14 +122,63 @@ class AuthControllerTest {
     }
 
     @Test
-    void recusaRefreshTokenJaRevogado() throws Exception {
-        RefreshToken revogado = new RefreshToken(UUID.randomUUID(), "hash", Instant.now().plusSeconds(3600));
+    void rodaORefreshTokenQuandoValido() throws Exception {
+        RefreshToken ativo = new RefreshToken(UUID.randomUUID(), "hash", Instant.now().plusSeconds(3600));
+        when(refreshTokens.findByTokenHash(anyString())).thenReturn(Optional.of(ativo));
+        when(refreshTokens.revokeIfActive(any(), any())).thenReturn(1);
+
+        mockMvc.perform(post("/api/v1/auth/refresh").contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"refreshToken\":\"valido\"}"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.accessToken").isNotEmpty())
+                .andExpect(jsonPath("$.refreshToken").isNotEmpty());
+
+        verify(refreshTokens).save(any());
+    }
+
+    /**
+     * Dois pedidos simultaneos com o mesmo token: o primeiro revoga (1 linha), o segundo
+     * encontra a linha ja revogada (0 linhas) e nao pode receber par novo.
+     */
+    @Test
+    void soUmDeDoisRefreshSimultaneosRecebeTokens() throws Exception {
+        RefreshToken ativo = new RefreshToken(UUID.randomUUID(), "hash", Instant.now().plusSeconds(3600));
+        when(refreshTokens.findByTokenHash(anyString())).thenReturn(Optional.of(ativo));
+        when(refreshTokens.revokeIfActive(any(), any())).thenReturn(0);
+
+        mockMvc.perform(post("/api/v1/auth/refresh").contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"refreshToken\":\"em-disputa\"}"))
+                .andExpect(status().isUnauthorized());
+
+        verify(refreshTokens, never()).save(any());
+    }
+
+    /** Um token ja revogado a voltar e sinal de roubo: fecha a familia inteira. */
+    @Test
+    void recusaRefreshTokenJaRevogadoERevogaOsRestantes() throws Exception {
+        UUID userId = UUID.randomUUID();
+        RefreshToken revogado = new RefreshToken(userId, "hash", Instant.now().plusSeconds(3600));
         revogado.revoke();
         when(refreshTokens.findByTokenHash(anyString())).thenReturn(Optional.of(revogado));
 
         mockMvc.perform(post("/api/v1/auth/refresh").contentType(MediaType.APPLICATION_JSON)
                         .content("{\"refreshToken\":\"ja-usado\"}"))
                 .andExpect(status().isUnauthorized());
+
+        verify(refreshTokens).revokeAllOf(eq(userId), any());
+        verify(refreshTokens, never()).save(any());
+    }
+
+    @Test
+    void recusaRefreshTokenExpirado() throws Exception {
+        RefreshToken expirado = new RefreshToken(UUID.randomUUID(), "hash", Instant.now().minusSeconds(1));
+        when(refreshTokens.findByTokenHash(anyString())).thenReturn(Optional.of(expirado));
+
+        mockMvc.perform(post("/api/v1/auth/refresh").contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"refreshToken\":\"velho\"}"))
+                .andExpect(status().isUnauthorized());
+
+        verify(refreshTokens, never()).revokeAllOf(any(), any());
     }
 
     @Test
