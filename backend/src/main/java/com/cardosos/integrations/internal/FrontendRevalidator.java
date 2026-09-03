@@ -3,8 +3,9 @@ package com.cardosos.integrations.internal;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.boot.http.client.ClientHttpRequestFactoryBuilder;
+import org.springframework.boot.http.client.HttpClientSettings;
 import org.springframework.http.MediaType;
-import org.springframework.http.client.SimpleClientHttpRequestFactory;
 import org.springframework.stereotype.Component;
 import org.springframework.web.client.RestClient;
 
@@ -25,12 +26,14 @@ public class FrontendRevalidator {
     private final String secret;
 
     public FrontendRevalidator(RestClient.Builder builder,
+                               HttpClientSettings settings,
                                @Value("${frontend.revalidate-url:}") String url,
                                @Value("${frontend.revalidate-secret:}") String secret) {
         // Factory explicito: o cliente HTTP do JDK falha o POST sem corpo contra o
         // servidor do Next com "header parser received no bytes". Mesma familia de
-        // problema que ja tinha aparecido nos testes com o WireMock.
-        this.restClient = builder.requestFactory(new SimpleClientHttpRequestFactory()).build();
+        // problema que ja tinha aparecido nos testes com o WireMock. Os timeouts globais
+        // (spring.http.clients.*) entram pelos settings — uma fabrica propria nao os herda.
+        this.restClient = builder.requestFactory(ClientHttpRequestFactoryBuilder.simple().build(settings)).build();
         this.url = url;
         this.secret = secret;
     }

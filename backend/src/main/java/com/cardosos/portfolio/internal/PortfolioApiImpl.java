@@ -80,6 +80,23 @@ class PortfolioApiImpl implements PortfolioApi {
             sb.append("\n");
         }
 
+        profiles.carregar().ifPresent(perfil -> {
+            String motivacoes = perfil.getMotivationsPt();
+            if (motivacoes != null && !motivacoes.isBlank()) {
+                sb.append("\nMOTIVAÇÕES\n");
+                for (String linha : motivacoes.split("\\R")) {
+                    String texto = linha.trim();
+                    if (!texto.isBlank()) {
+                        sb.append("- ").append(texto).append("\n");
+                    }
+                }
+            }
+            String fora = perfil.getBeyondCodePt();
+            if (fora != null && !fora.isBlank()) {
+                sb.append("\nFORA DO CÓDIGO\n").append(fora).append("\n");
+            }
+        });
+
         return sb.toString();
     }
 }

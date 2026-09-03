@@ -104,6 +104,18 @@ public class Profile {
     @Column(name = "meta_description_en", columnDefinition = "text")
     private String metaDescriptionEn;
 
+    @Column(name = "motivations_pt", columnDefinition = "text")
+    private String motivationsPt;
+
+    @Column(name = "motivations_en", columnDefinition = "text")
+    private String motivationsEn;
+
+    @Column(name = "beyond_code_pt", length = 160)
+    private String beyondCodePt;
+
+    @Column(name = "beyond_code_en", length = 160)
+    private String beyondCodeEn;
+
     @UpdateTimestamp
     @Column(name = "updated_at", nullable = false)
     private Instant updatedAt;
@@ -139,11 +151,23 @@ public class Profile {
         this.metaTitleEn = ouAnterior(e.metaTitleEn(), this.metaTitleEn);
         this.metaDescriptionPt = ouAnterior(e.metaDescriptionPt(), this.metaDescriptionPt);
         this.metaDescriptionEn = ouAnterior(e.metaDescriptionEn(), this.metaDescriptionEn);
+        this.motivationsPt = opcional(e.motivationsPt(), this.motivationsPt);
+        this.motivationsEn = opcional(e.motivationsEn(), this.motivationsEn);
+        this.beyondCodePt = opcional(e.beyondCodePt(), this.beyondCodePt);
+        this.beyondCodeEn = opcional(e.beyondCodeEn(), this.beyondCodeEn);
     }
 
     /** Nulo ou em branco fica como estava: campos obrigatorios nao se limpam por engano. */
     private static String ouAnterior(String novo, String anterior) {
         return novo == null || novo.isBlank() ? anterior : novo;
+    }
+
+    /** Nulo = nao mexer. Em branco = limpar. O painel envia o perfil inteiro e tem de poder apagar. */
+    private static String opcional(String novo, String anterior) {
+        if (novo == null) {
+            return anterior;
+        }
+        return novo.isBlank() ? null : novo;
     }
 
     public Short getId() { return id; }
@@ -175,4 +199,8 @@ public class Profile {
     public String getMetaTitleEn() { return metaTitleEn; }
     public String getMetaDescriptionPt() { return metaDescriptionPt; }
     public String getMetaDescriptionEn() { return metaDescriptionEn; }
+    public String getMotivationsPt() { return motivationsPt; }
+    public String getMotivationsEn() { return motivationsEn; }
+    public String getBeyondCodePt() { return beyondCodePt; }
+    public String getBeyondCodeEn() { return beyondCodeEn; }
 }

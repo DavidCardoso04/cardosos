@@ -9,6 +9,13 @@
 # 2025-12-17 e fala com o Docker numa versao de API que os daemons atuais recusam, o que
 # o deixava em ciclo de reinicio. Ficar sem ele tambem tira da maquina um container
 # permanente com o socket do Docker montado, que e o equivalente a root.
+#
+# IMAGE_TAG: o SHA do commit que se quer correr (o publish.yml etiqueta cada imagem com
+# ele). Sem valor cai em :latest, que e mutavel — serve para experimentar, nao para saber
+# amanha que versao esta a correr. Com o SHA, voltar atras e mudar uma variavel.
+#
+# Limites de memoria: sem eles um fugas no back-end levava a maquina inteira, Postgres
+# incluido. Os valores sao para uma VPS de 2 GB; ajustar se a maquina for outra.
 services:
   postgres:
     image: postgres:17-alpine
@@ -23,10 +30,14 @@ services:
       interval: 10s
       timeout: 5s
       retries: 10
+    deploy:
+      resources:
+        limits:
+          memory: 384M
     restart: unless-stopped
 
   backend:
-    image: ghcr.io/davidcardoso04/cardosos-backend:latest
+    image: ghcr.io/davidcardoso04/cardosos-backend:${IMAGE_TAG:-latest}
     env_file: .env
     environment:
       SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/cardosos
@@ -34,14 +45,38 @@ services:
     depends_on:
       postgres:
         condition: service_healthy
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://localhost:8080/actuator/health"]
+      interval: 30s
+      timeout: 5s
+      retries: 5
+      start_period: 60s
+    deploy:
+      resources:
+        limits:
+          memory: 768M
     restart: unless-stopped
 
   frontend:
-    image: ghcr.io/davidcardoso04/cardosos-frontend:latest
+    image: ghcr.io/davidcardoso04/cardosos-frontend:${IMAGE_TAG:-latest}
     environment:
       INTERNAL_API_URL: http://backend:8080/api/v1
       REVALIDATE_SECRET: ${REVALIDATE_SECRET:?e preciso definir REVALIDATE_SECRET}
-    depends_on: [backend]
+    depends_on:
+      backend:
+        condition: service_healthy
+    # robots.txt e gerado pelo proprio Next sem tocar no back-end: se responde, o
+    # servidor esta de pe. Pedir uma pagina inteira faria um fetch a API por health check.
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://localhost:3000/robots.txt"]
+      interval: 30s
+      timeout: 5s
+      retries: 5
+      start_period: 20s
+    deploy:
+      resources:
+        limits:
+          memory: 384M
     restart: unless-stopped
 
   # A porta de entrada. E o unico servico com portas publicadas: tudo o resto so se
@@ -59,7 +94,13 @@ services:
       - ./caddy/Caddyfile:/etc/caddy/Caddyfile:ro
       - caddy_data:/data
       - caddy_config:/config
-    depends_on: [backend, frontend]
+    depends_on:
+      frontend:
+        condition: service_healthy
+    deploy:
+      resources:
+        limits:
+          memory: 128M
     restart: unless-stopped
 
 volumes:

@@ -61,11 +61,12 @@ public class SecurityConfig {
                 .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers("/api/v1/admin/**").hasRole("ADMIN")
-                        .requestMatchers(HttpMethod.POST, "/api/v1/auth/**").permitAll()
-                        .requestMatchers(HttpMethod.POST, "/api/v1/contact", "/api/v1/chat").permitAll()
                         // O webhook autentica-se pela assinatura HMAC do corpo, nao por token
                         // (GithubWebhookController). Sem esta linha levava 403 antes de chegar la.
                         .requestMatchers(HttpMethod.POST, "/webhooks/github").permitAll()
+                        // Tudo o resto em /api/v1 e publico (leitura do portfolio, auth,
+                        // contacto, chat). Consequencia a ter em conta: um endpoint novo fora
+                        // de /admin nasce publico — o que precisar de token vai para /admin.
                         .requestMatchers("/api/v1/**", "/actuator/health").permitAll()
                         .anyRequest().denyAll())
                 .oauth2ResourceServer(oauth -> oauth.jwt(jwt -> jwt

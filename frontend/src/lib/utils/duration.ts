@@ -12,14 +12,26 @@ export function formatDuration(months: number, locale: "pt" | "en"): string {
   return `${years}${yearTag} ${rest}m`;
 }
 
-export function entryRange(entry: Experience, locale: "pt" | "en"): string {
+/** "Set 2025" / "Sep 2025" a partir de uma data `YYYY-MM-DD`, lida em UTC. */
+export function monthYear(iso: string, locale: "pt" | "en"): string {
   const meses = locale === "pt" ? MESES_PT : MESES_EN;
-  const label = (iso: string) => {
-    const d = new Date(iso);
-    return `${meses[d.getUTCMonth()]} ${d.getUTCFullYear()}`;
-  };
+  const d = new Date(iso);
+  return `${meses[d.getUTCMonth()]} ${d.getUTCFullYear()}`;
+}
+
+/**
+ * Formata uma data da API (`YYYY-MM-DD` ou ISO completo) na língua da página, sempre em
+ * UTC. `new Date("2026-03-01")` é meia-noite UTC; formatada na zona local, a oeste de
+ * Greenwich cai em 28 de fevereiro — e como servidor e browser podem estar em zonas
+ * diferentes, o React acusava hydration mismatch. A zona fixa resolve as duas coisas.
+ */
+export function formatDate(iso: string, locale: "pt" | "en", options: Intl.DateTimeFormatOptions = {}): string {
+  return new Date(iso).toLocaleDateString(locale === "en" ? "en-GB" : "pt-PT", { timeZone: "UTC", ...options });
+}
+
+export function entryRange(entry: Experience, locale: "pt" | "en"): string {
   const agora = locale === "pt" ? "Agora" : "Now";
-  return `${label(entry.startDate)} — ${entry.endDate ? label(entry.endDate) : agora}`;
+  return `${monthYear(entry.startDate, locale)} — ${entry.endDate ? monthYear(entry.endDate, locale) : agora}`;
 }
 
 /**

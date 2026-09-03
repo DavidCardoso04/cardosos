@@ -2,7 +2,7 @@ package com.cardosos.portfolio.web.dto;
 
 import com.cardosos.portfolio.domain.Profile;
 
-/** O painel edita os dois idiomas ao mesmo tempo, portanto ve os vinte campos. */
+/** O painel edita os dois idiomas ao mesmo tempo, portanto ve todos os campos. */
 public record ProfileAdminDto(
         String rolePt,
         String roleEn,
@@ -30,7 +30,11 @@ public record ProfileAdminDto(
         String metaTitlePt,
         String metaTitleEn,
         String metaDescriptionPt,
-        String metaDescriptionEn) {
+        String metaDescriptionEn,
+        String motivationsPt,
+        String motivationsEn,
+        String beyondCodePt,
+        String beyondCodeEn) {
 
     public static ProfileAdminDto from(Profile p) {
         return new ProfileAdminDto(
@@ -60,6 +64,10 @@ public record ProfileAdminDto(
                 p.getMetaTitlePt(),
                 p.getMetaTitleEn(),
                 p.getMetaDescriptionPt(),
-                p.getMetaDescriptionEn());
+                p.getMetaDescriptionEn(),
+                p.getMotivationsPt(),
+                p.getMotivationsEn(),
+                p.getBeyondCodePt(),
+                p.getBeyondCodeEn());
     }
 }

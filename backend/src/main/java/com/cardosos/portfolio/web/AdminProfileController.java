@@ -1,10 +1,12 @@
 package com.cardosos.portfolio.web;
 
+import com.cardosos.portfolio.PortfolioChangedEvent;
 import com.cardosos.portfolio.domain.Profile;
+import com.cardosos.portfolio.domain.ProfileEdit;
 import com.cardosos.portfolio.domain.ProfileRepository;
 import com.cardosos.portfolio.web.dto.ProfileAdminDto;
-import com.cardosos.portfolio.web.dto.ProfileEditRequest;
 import jakarta.validation.Valid;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.http.HttpStatus;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -20,9 +22,11 @@ import org.springframework.web.server.ResponseStatusException;
 class AdminProfileController {
 
     private final ProfileRepository perfis;
+    private final ApplicationEventPublisher events;
 
-    AdminProfileController(ProfileRepository perfis) {
+    AdminProfileController(ProfileRepository perfis, ApplicationEventPublisher events) {
         this.perfis = perfis;
+        this.events = events;
     }
 
     @GetMapping
@@ -33,9 +37,10 @@ class AdminProfileController {
 
     @PatchMapping
     @Transactional
-    ProfileAdminDto edit(@Valid @RequestBody ProfileEditRequest request) {
+    ProfileAdminDto edit(@Valid @RequestBody ProfileEdit edicao) {
         Profile perfil = carregar();
-        perfil.applyEdit(request.toEdit());
+        perfil.applyEdit(edicao);
+        events.publishEvent(new PortfolioChangedEvent());
         return ProfileAdminDto.from(perfil);
     }
 

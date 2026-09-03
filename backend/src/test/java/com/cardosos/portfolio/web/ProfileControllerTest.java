@@ -31,7 +31,10 @@ class ProfileControllerTest {
         mockMvc.perform(get("/api/v1/profile"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.data.base").value("Lisboa, Portugal"))
-                .andExpect(jsonPath("$.data.role").value("Suporte Aplicacional"));
+                .andExpect(jsonPath("$.data.role").value("Suporte Aplicacional"))
+                .andExpect(jsonPath("$.data.motivations[0]").value("Gosto de sistemas que se aguentam."))
+                .andExpect(jsonPath("$.data.motivations[1]").value("Prefiro código que se lê."))
+                .andExpect(jsonPath("$.data.beyondCode").value("música e corrida"));
     }
 
     @Test
@@ -41,7 +44,9 @@ class ProfileControllerTest {
         mockMvc.perform(get("/api/v1/profile?locale=en"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.data.base").value("Lisbon, Portugal"))
-                .andExpect(jsonPath("$.data.availability").value("Open to offers"));
+                .andExpect(jsonPath("$.data.availability").value("Open to offers"))
+                .andExpect(jsonPath("$.data.motivations[0]").value("Gosto de sistemas que se aguentam."))
+                .andExpect(jsonPath("$.data.beyondCode").value("música e corrida"));
     }
 
     /** Sem linha na tabela, o site tem de saber que nao conseguiu ler — nao inventar. */

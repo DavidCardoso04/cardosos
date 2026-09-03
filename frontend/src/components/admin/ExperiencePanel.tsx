@@ -1,8 +1,10 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useState } from "react";
 import type { ExperienceAdmin, ExperienceKind } from "@/lib/api/types";
+import { adminFetch, useAdminResource } from "@/lib/admin/adminApi";
 import { ExperienceForm } from "./ExperienceForm";
+import { alerta, botao, botaoPrimario } from "./ui";
 
 const GRUPOS: { titulo: string; tipos: ExperienceKind[] }[] = [
   { titulo: "Percurso profissional", tipos: ["WORK", "INTERNSHIP"] },
@@ -10,77 +12,33 @@ const GRUPOS: { titulo: string; tipos: ExperienceKind[] }[] = [
   { titulo: "Certificações", tipos: ["CERTIFICATION"] },
 ];
 
-const botao = "rounded-pill border border-hairline-strong px-3 py-2 font-body text-[13px]";
-
 export function ExperiencePanel({ token }: { token: string }) {
-  const [entradas, setEntradas] = useState<ExperienceAdmin[]>([]);
+  const recurso = useAdminResource<ExperienceAdmin[]>(token, "experience", "Não foi possível carregar o percurso.");
+  const entradas = recurso.dados ?? [];
   const [aberta, setAberta] = useState<string | null>(null);
   const [aCriar, setACriar] = useState(false);
-  const [erro, setErro] = useState<string | null>(null);
-
-  const carregar = useCallback(async () => {
-    const res = await fetch("/api/proxy/admin/experience", {
-      headers: { Authorization: `Bearer ${token}` },
-    });
-    if (!res.ok) {
-      setErro("Não foi possível carregar o percurso.");
-      return;
-    }
-    setErro(null);
-    setEntradas(await res.json());
-  }, [token]);
-
-  // Guarda de cancelamento: se o separador fechar a meio do pedido, a resposta que chega
-  // depois nao escreve num componente desmontado.
-  useEffect(() => {
-    let cancelado = false;
-
-    async function primeiraLeitura() {
-      const res = await fetch("/api/proxy/admin/experience", {
-        headers: { Authorization: `Bearer ${token}` },
-      });
-      if (cancelado) return;
-      if (!res.ok) {
-        setErro("Não foi possível carregar o percurso.");
-        return;
-      }
-      const dados = await res.json();
-      if (cancelado) return;
-      setErro(null);
-      setEntradas(dados);
-    }
-
-    primeiraLeitura();
-    return () => {
-      cancelado = true;
-    };
-  }, [token]);
 
   async function mover(entrada: ExperienceAdmin, delta: number) {
-    const res = await fetch(`/api/proxy/admin/experience/${entrada.id}`, {
+    const res = await adminFetch(token, `experience/${entrada.id}`, {
       method: "PATCH",
-      headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
-      body: JSON.stringify({ sortOrder: entrada.sortOrder + delta }),
+      body: { sortOrder: entrada.sortOrder + delta },
     });
     if (!res.ok) {
-      setErro("Não foi possível guardar a ordem.");
+      recurso.setErro("Não foi possível guardar a ordem.");
       return;
     }
-    carregar();
+    recurso.recarregar();
   }
 
   async function remover(entrada: ExperienceAdmin) {
     // Apagar leva com ela as descrições nos dois idiomas, e não há lixeira.
     if (!window.confirm(`Apagar "${entrada.organization} — ${entrada.role}"?`)) return;
-    const res = await fetch(`/api/proxy/admin/experience/${entrada.id}`, {
-      method: "DELETE",
-      headers: { Authorization: `Bearer ${token}` },
-    });
+    const res = await adminFetch(token, `experience/${entrada.id}`, { method: "DELETE" });
     if (!res.ok) {
-      setErro("Não foi possível apagar.");
+      recurso.setErro("Não foi possível apagar.");
       return;
     }
-    carregar();
+    recurso.recarregar();
   }
 
   return (
@@ -92,15 +50,15 @@ export function ExperiencePanel({ token }: { token: string }) {
             setACriar(true);
             setAberta(null);
           }}
-          className="rounded-pill border border-ink bg-ink px-4 py-2 font-body text-[13px] font-medium text-paper"
+          className={botaoPrimario}
         >
           Acrescentar entrada
         </button>
       </div>
 
-      {erro && (
-        <p role="alert" className="mb-4 font-body text-[14px] text-fault">
-          {erro}
+      {recurso.erro && (
+        <p role="alert" className={`mb-4 ${alerta}`}>
+          {recurso.erro}
         </p>
       )}
 
@@ -110,7 +68,7 @@ export function ExperiencePanel({ token }: { token: string }) {
           token={token}
           onSaved={() => {
             setACriar(false);
-            carregar();
+            recurso.recarregar();
           }}
           onCancel={() => setACriar(false)}
         />
@@ -170,7 +128,7 @@ export function ExperiencePanel({ token }: { token: string }) {
                       token={token}
                       onSaved={() => {
                         setAberta(null);
-                        carregar();
+                        recurso.recarregar();
                       }}
                       onCancel={() => setAberta(null)}
                     />

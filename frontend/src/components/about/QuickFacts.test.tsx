@@ -30,6 +30,8 @@ const PERFIL: Profile = {
   siteUrl: "https://exemplo.invalid",
   metaTitle: "David Cardoso — Suporte",
   metaDescription: "descrição",
+  motivations: [],
+  beyondCode: null,
 };
 
 function experiencia(parcial: Partial<Experience>): Experience {
@@ -87,6 +89,22 @@ describe("QuickFacts", () => {
 
     expect(screen.queryByText(/Haitong/)).not.toBeInTheDocument();
     expect(screen.queryByRole("status")).not.toBeInTheDocument();
+  });
+
+  it("mostra a linha fora do código só quando o perfil a traz", () => {
+    renderizar({
+      experience: [experiencia({})],
+      profile: { ...PERFIL, beyondCode: "música e corrida" },
+    });
+
+    expect(screen.getByText("fora do código")).toBeInTheDocument();
+    expect(screen.getByText("música e corrida")).toBeInTheDocument();
+  });
+
+  it("esconde a linha fora do código quando está vazia", () => {
+    renderizar({ experience: [experiencia({})], profile: PERFIL });
+
+    expect(screen.queryByText("fora do código")).not.toBeInTheDocument();
   });
 
   it("escolhe a entrada atual mais recente para a linha do trabalho", () => {

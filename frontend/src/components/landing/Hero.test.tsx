@@ -26,6 +26,8 @@ function perfil(parcial: Partial<Profile> = {}): Profile {
     siteUrl: "https://exemplo.invalid",
     metaTitle: "titulo",
     metaDescription: "descricao",
+    motivations: [],
+    beyondCode: null,
     ...parcial,
   };
 }

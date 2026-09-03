@@ -3,7 +3,7 @@ import { getProjects } from "@/lib/api/client";
 import { LOCALES } from "@/lib/i18n/routing";
 import { baseDoSite, perfilParaSeo } from "@/lib/seo/metadata";
 
-const ROTAS = ["", "/projetos", "/experiencia", "/sobre", "/contacto"] as const;
+const ROTAS = ["", "/projetos", "/experiencia", "/sobre", "/contacto", "/este-site"] as const;
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   // getProjects() nunca lança (Semana 6): com o back-end em baixo o sitemap sai com as

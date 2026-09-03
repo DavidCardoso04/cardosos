@@ -10,8 +10,7 @@ import type {
   Experience,
   TechStack,
 } from "./types";
-
-const API_URL = process.env.INTERNAL_API_URL ?? "http://localhost:8080/api/v1";
+import { API_URL } from "./proxy";
 
 // Nunca lança. Devolve um ApiResult que separa "não existe" (404) de "não deu para
 // saber" (rede em baixo, 5xx) — é essa diferença que impede o site de dizer "ainda não
@@ -36,8 +35,15 @@ async function apiFetch<T>(path: string, revalidateSeconds: number): Promise<Api
     console.warn(`[api] ${path} respondeu ${res.status}`);
     return { ok: false, reason: "unreachable" };
   }
-  const envelope: ApiEnvelope<T> = await res.json();
-  return { ok: true, data: envelope.data, syncedAt: envelope.meta?.syncedAt ?? null };
+  // Um 200 que nao e JSON (pagina de erro de um proxy, por exemplo) contava como
+  // excecao e abortava o build — o contrato de "nunca lanca" tem de cobrir o parse.
+  try {
+    const envelope: ApiEnvelope<T> = await res.json();
+    return { ok: true, data: envelope.data, syncedAt: envelope.meta?.syncedAt ?? null };
+  } catch (cause) {
+    console.warn(`[api] ${path} respondeu com corpo ilegível`, cause);
+    return { ok: false, reason: "unreachable" };
+  }
 }
 
 // "A fonte não respondeu" — o caso em que o ecrã tem de avisar em vez de mostrar vazio.
@@ -57,7 +63,8 @@ export function getProjects(params: { featured?: boolean; limit?: number; locale
 
 export function getProjectBySlug(slug: string, locale?: string) {
   const qs = locale ? `?locale=${locale}` : "";
-  return apiFetch<ProjectDetail>(`/projects/${slug}${qs}`, 300);
+  // O slug vem do URL do visitante: codificado, nao pode acrescentar segmentos nem query.
+  return apiFetch<ProjectDetail>(`/projects/${encodeURIComponent(slug)}${qs}`, 300);
 }
 
 // /system/status é da Semana 1, anterior ao ApiEnvelope (Semana 2) — devolve
@@ -76,7 +83,7 @@ export async function getSystemStatus(): Promise<SystemStatus | null> {
   if (!res.ok) {
     return null;
   }
-  return res.json();
+  return res.json().catch(() => null);
 }
 
 export function getGithubStats() {

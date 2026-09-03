@@ -1,7 +1,9 @@
 package com.cardosos.chat.internal;
 
 import com.cardosos.portfolio.PortfolioApi;
+import com.cardosos.portfolio.PortfolioChangedEvent;
 import org.springframework.stereotype.Component;
+import org.springframework.transaction.event.TransactionalEventListener;
 
 import java.time.Duration;
 import java.time.Instant;
@@ -73,8 +75,13 @@ public class PromptBuilder {
         return built;
     }
 
-    /** Para a base de conhecimento poder ser recarregada sem esperar a hora. */
-    public void invalidate() {
+    /**
+     * A base de conhecimento mudou: a proxima pergunta reconstroi o prompt em vez de
+     * esperar a hora. Depois do commit, senao lia-se o estado anterior a edicao e
+     * guardava-se por mais uma hora. fallbackExecution para o caso de vir sem transacao.
+     */
+    @TransactionalEventListener(fallbackExecution = true)
+    public void invalidate(PortfolioChangedEvent mudanca) {
         cached = null;
         cachedAt = null;
     }

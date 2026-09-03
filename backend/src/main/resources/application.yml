@@ -17,6 +17,23 @@ spring:
   mvc:
     problemdetails:
       enabled: true
+  http:
+    clients:
+      # Aplica-se a todos os RestClient (GitHub, WakaTime, Resend, revalidacao). Sem
+      # isto o limite era infinito: uma chamada pendurada prendia a thread — e, no sync,
+      # o guardiao do BackgroundSyncRunner ficava preso ate reiniciar o processo.
+      # O modelo de linguagem tem o seu proprio limite em llm.timeout-seconds.
+      connect-timeout: 5s
+      read-timeout: 20s
+  modulith:
+    events:
+      # Apagar a publicacao quando o ouvinte termina, em vez de a marcar como completa.
+      # As completas nunca eram lidas; a tabela so crescia — e levava consigo o nome, o
+      # email e o texto de cada contacto, que sobreviviam ao "apagar" do painel.
+      completion-mode: DELETE
+      # As que ficaram a meio quando o processo caiu voltam a ser entregues no arranque;
+      # as que falharam com o processo vivo sao do EventRetryScheduler.
+      republish-outstanding-on-restart: true
 
 github:
   api-base-url: https://api.github.com
@@ -71,6 +88,8 @@ llm:
   base-url: ${LLM_BASE_URL:https://api.deepseek.com}
   model: ${LLM_MODEL:deepseek-chat}
   max-tokens: 500
+  # Limite de leitura da chamada ao modelo. Mais largo do que o global porque uma
+  # resposta de 500 tokens demora; mas finito, porque o visitante esta a espera.
   timeout-seconds: 30
 
 notification:
@@ -101,6 +120,10 @@ app:
   # com o valor abaixo, que esta no repositorio, o hash nao protege nada — ha 4 mil
   # milhoes de enderecos IPv4 e percorrem-se em minutos.
   ip-salt: ${IP_SALT:cardosos-local}
+  # Confiar no X-Forwarded-For para o rate limit. So e seguro porque a API nao tem porta
+  # publica: em producao so o Caddy/Next lhe chegam, em desenvolvimento escuta em
+  # 127.0.0.1. Se um dia ficar exposta diretamente, por a false — ver ClientIp.
+  trust-forwarded-for: ${TRUST_FORWARDED_FOR:true}
   # Origens que o browser pode usar para chamar esta API diretamente. Em producao fica
   # vazio de proposito: o browser fala com o Next, e o Next fala com esta API por dentro
   # da rede do Docker. Nada disto passa pelo CORS.

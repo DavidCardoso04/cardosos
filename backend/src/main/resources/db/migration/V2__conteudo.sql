@@ -40,16 +40,12 @@ insert into portfolio_profile (
     'Mantenho aplicações de pé num banco e construo as ferramentas internas que faltam. Back-end em Java, e dados a sério por baixo.', 'I keep applications running at a bank and build the internal tools that are missing. Back end in Java, with real data underneath.',
     'Estudante do 3.º ano de Gestão de Sistemas e Computação, em horário pós-laboral. De dia trabalho num banco, em suporte e desenvolvimento aplicacional.
 
-Escolhi back-end porque é onde gosto de estar: dados, transações, segurança, e o que acontece entre um pedido e a resposta. O que me prende é o detalhe pequeno que ainda não deu problema. Gosto de o encontrar antes de dar, e de perceber porquê. Cada coisa por resolver é um enigma, e eu gosto de pensar.
-
-A seguir quero entrar a sério em IA: agentes, processos, e chegar a treinar um modelo meu. Pelo caminho, inglês a nível profissional, e alemão e russo do zero.',
+Cheguei aqui pelos jogos. Escolhi back-end porque é onde gosto de estar: dados, transações, segurança, e o que acontece entre um pedido e a resposta. O que me prende é o detalhe pequeno que ainda não deu problema. Gosto de o encontrar antes de dar, e de perceber porquê. Cada coisa por resolver é um enigma, e eu gosto de pensar.',
     'Third-year student of Systems Management and Computing, studying in the evenings. By day I work at a bank, in application support and development.
 
-I chose back end because it is where I like to be: data, transactions, security, and what happens between a request and its answer. What holds my attention is the small detail that has not caused trouble yet. I like finding it before it does, and understanding why. Anything unsolved is a puzzle, and I like to think.
-
-Next I want to get properly into AI: agents, processes, and eventually training a model of my own. Along the way, English at a professional level, and German and Russian from scratch.',
-    'Estudante de Gestão de Sistemas e Computação. De dia, suporte e desenvolvimento aplicacional num banco. O resto do tempo, back-end em Java.',
-    'Systems Management and Computing student. By day, application support and development at a bank. The rest of the time, back end in Java.',
+I got here through games. I chose back end because it is where I like to be: data, transactions, security, and what happens between a request and its answer. What holds my attention is the small detail that has not caused trouble yet. I like finding it before it does, and understanding why. Anything unsolved is a puzzle, and I like to think.',
+    'Estudante de Gestão de Sistemas e Computação. De dia, suporte e desenvolvimento aplicacional num banco. O resto do tempo, empreendedor com mais ideias do que tempo.',
+    'Systems Management and Computing student. By day, application support and development at a bank. The rest of the time, an entrepreneur with more ideas than time.',
     'Lisboa, Portugal', 'Lisbon, Portugal', 'Aberto a conversas e propostas', 'Open to conversations and offers', 'Português nativo · Inglês C1', 'Portuguese native · English C1',
     'david cardoso · lisboa', 'david cardoso · lisbon', 'Retrato de David Cardoso', 'Portrait of David Cardoso', 'https://github.com/DavidCardoso04', 'https://www.linkedin.com/in/david-cardoso04',
     'CardosOS', 'https://cardosos.dev', 'David Cardoso — Suporte e Desenvolvimento Aplicacional', 'David Cardoso — Application Support & Development', 'Portfólio de David Cardoso: suporte e desenvolvimento aplicacional num banco, back-end em Java. Os projetos e as horas de código vêm do GitHub e atualizam-se sozinhos.', 'David Cardoso''s portfolio: application support and development at a bank, back end in Java. The projects and coding hours come from GitHub and update on their own.'

@@ -1,6 +1,7 @@
 package com.cardosos.chat.internal;
 
 import com.cardosos.portfolio.PortfolioApi;
+import com.cardosos.portfolio.PortfolioChangedEvent;
 import org.junit.jupiter.api.Test;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -40,13 +41,13 @@ class PromptBuilderTest {
     }
 
     @Test
-    void rebuildsAfterInvalidate() {
+    void rebuildsAfterPortfolioChanges() {
         PortfolioApi api = mock(PortfolioApi.class);
         when(api.knowledgeBaseAsText()).thenReturn("contexto");
         PromptBuilder builder = new PromptBuilder(api);
 
         builder.systemPrompt();
-        builder.invalidate();
+        builder.invalidate(new PortfolioChangedEvent());
         builder.systemPrompt();
 
         verify(api, times(2)).knowledgeBaseAsText();

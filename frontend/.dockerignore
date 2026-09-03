@@ -1,3 +1,11 @@
 node_modules
 .next
-.env.local
+.git
+# O .env.local tem o REVALIDATE_SECRET de desenvolvimento; a imagem le tudo por variaveis
+# de ambiente em runtime e nao precisa de ficheiro nenhum.
+.env*
+**/*.test.ts
+**/*.test.tsx
+vitest.config.mts
+coverage
+README.md

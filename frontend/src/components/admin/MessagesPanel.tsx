@@ -1,6 +1,8 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useEffect, useState } from "react";
+import { adminFetch, useAdminResource } from "@/lib/admin/adminApi";
+import { alerta } from "./ui";
 
 type Mensagem = {
   id: string;
@@ -29,61 +31,19 @@ export function MessagesPanel({
   token: string;
   onUnreadChange: (porLer: number) => void;
 }) {
-  const [mensagens, setMensagens] = useState<Mensagem[]>([]);
-  const [erro, setErro] = useState<string | null>(null);
+  const recurso = useAdminResource<{ data?: Mensagem[]; unread?: number }>(
+    token,
+    "messages",
+    "Não foi possível carregar as mensagens.",
+  );
+  const mensagens = recurso.dados?.data ?? [];
+  const porLer = recurso.dados?.unread ?? 0;
   const [aberta, setAberta] = useState<string | null>(null);
 
-  const carregar = useCallback(async () => {
-    try {
-      const res = await fetch("/api/proxy/admin/messages", {
-        headers: { Authorization: `Bearer ${token}` },
-        cache: "no-store",
-      });
-      if (!res.ok) {
-        setErro("Não foi possível carregar as mensagens.");
-        return;
-      }
-      const corpo = await res.json();
-      setErro(null);
-      setMensagens(corpo.data ?? []);
-      onUnreadChange(corpo.unread ?? 0);
-    } catch {
-      setErro("Não foi possível carregar as mensagens.");
-    }
-  }, [token, onUnreadChange]);
-
-  // Guarda de cancelamento: mudar de separador a meio do pedido fazia a resposta
-  // chegar a um componente ja desmontado. O carregar() acima continua a servir os
-  // recarregamentos depois de uma accao do utilizador.
+  // O contador do separador vive no AdminPanel; avisa-se sempre que a leitura muda.
   useEffect(() => {
-    let cancelado = false;
-
-    async function primeiraLeitura() {
-      try {
-        const res = await fetch("/api/proxy/admin/messages", {
-          headers: { Authorization: `Bearer ${token}` },
-          cache: "no-store",
-        });
-        if (cancelado) return;
-        if (!res.ok) {
-          setErro("Não foi possível carregar as mensagens.");
-          return;
-        }
-        const corpo = await res.json();
-        if (cancelado) return;
-        setErro(null);
-        setMensagens(corpo.data ?? []);
-        onUnreadChange(corpo.unread ?? 0);
-      } catch {
-        if (!cancelado) setErro("Não foi possível carregar as mensagens.");
-      }
-    }
-
-    primeiraLeitura();
-    return () => {
-      cancelado = true;
-    };
-  }, [token, onUnreadChange]);
+    if (recurso.dados) onUnreadChange(porLer);
+  }, [recurso.dados, porLer, onUnreadChange]);
 
   async function abrir(mensagem: Mensagem) {
     const aAbrir = aberta === mensagem.id ? null : mensagem.id;
@@ -91,11 +51,8 @@ export function MessagesPanel({
 
     // Marca como lida ao abrir, e só na primeira vez — o back-end é idempotente.
     if (aAbrir && !mensagem.readAt) {
-      await fetch(`/api/proxy/admin/messages/${mensagem.id}/read`, {
-        method: "PATCH",
-        headers: { Authorization: `Bearer ${token}` },
-      });
-      carregar();
+      await adminFetch(token, `messages/${mensagem.id}/read`, { method: "PATCH" });
+      recurso.recarregar();
     }
   }
 
@@ -105,22 +62,23 @@ export function MessagesPanel({
     if (!window.confirm(`Apagar a mensagem de ${m.name}? Nao ha forma de a recuperar.`)) {
       return;
     }
-    const res = await fetch(`/api/proxy/admin/messages/${m.id}`, {
-      method: "DELETE",
-      headers: { Authorization: `Bearer ${token}` },
-    });
+    const res = await adminFetch(token, `messages/${m.id}`, { method: "DELETE" });
     if (!res.ok) {
-      setErro("Não foi possível apagar a mensagem.");
+      recurso.setErro("Não foi possível apagar a mensagem.");
       return;
     }
     if (aberta === m.id) {
       setAberta(null);
     }
-    carregar();
+    recurso.recarregar();
   }
 
-  if (erro) {
-    return <p role="alert" className="font-body text-[14px] text-fault">{erro}</p>;
+  if (recurso.erro) {
+    return <p role="alert" className={alerta}>{recurso.erro}</p>;
+  }
+
+  if (!recurso.dados) {
+    return <p className="font-body text-[14px] text-ink-faint">A carregar…</p>;
   }
 
   if (mensagens.length === 0) {

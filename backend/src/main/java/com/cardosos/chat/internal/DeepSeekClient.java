@@ -1,12 +1,17 @@
 package com.cardosos.chat.internal;
 
+import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
+import com.fasterxml.jackson.annotation.JsonProperty;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.boot.http.client.ClientHttpRequestFactoryBuilder;
+import org.springframework.boot.http.client.HttpClientSettings;
 import org.springframework.http.MediaType;
 import org.springframework.stereotype.Component;
 import org.springframework.web.client.RestClient;
 
+import java.time.Duration;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
@@ -22,11 +27,20 @@ class DeepSeekClient implements LlmClient {
     private final int maxTokens;
 
     DeepSeekClient(RestClient.Builder builder,
+                   ClientHttpRequestFactoryBuilder<?> factoryBuilder,
+                   HttpClientSettings settings,
                    @Value("${llm.api-key:}") String apiKey,
                    @Value("${llm.base-url:https://api.deepseek.com}") String baseUrl,
                    @Value("${llm.model:deepseek-chat}") String model,
-                   @Value("${llm.max-tokens:500}") int maxTokens) {
-        this.client = builder.baseUrl(baseUrl).build();
+                   @Value("${llm.max-tokens:500}") int maxTokens,
+                   @Value("${llm.timeout-seconds:30}") int timeoutSeconds) {
+        // O modelo demora mais do que qualquer outra API que chamamos, por isso tem o seu
+        // proprio limite de leitura. Sem limite, um pedido pendurado ficava com a thread
+        // do Tomcat para sempre — e o tecto diario de perguntas e igual ao pool de threads.
+        this.client = builder
+                .baseUrl(baseUrl)
+                .requestFactory(factoryBuilder.build(settings.withReadTimeout(Duration.ofSeconds(timeoutSeconds))))
+                .build();
         this.apiKey = apiKey;
         this.model = model;
         this.maxTokens = maxTokens;
@@ -51,7 +65,7 @@ class DeepSeekClient implements LlmClient {
         messages.add(Map.of("role", "user", "content", userMessage));
 
         try {
-            Map<String, Object> body = client.post()
+            Completion body = client.post()
                     .uri("/chat/completions")
                     .header("Authorization", "Bearer " + apiKey)
                     .contentType(MediaType.APPLICATION_JSON)
@@ -64,7 +78,7 @@ class DeepSeekClient implements LlmClient {
                             // inventa e pior do que nao existir.
                             "temperature", 0.3))
                     .retrieve()
-                    .body(Map.class);
+                    .body(Completion.class);
 
             return parse(body);
         } catch (Exception e) {
@@ -73,32 +87,42 @@ class DeepSeekClient implements LlmClient {
         }
     }
 
-    @SuppressWarnings("unchecked")
-    private LlmResponse parse(Map<String, Object> body) {
+    private LlmResponse parse(Completion body) {
         if (body == null) {
             return null;
         }
-        List<Map<String, Object>> choices = (List<Map<String, Object>>) body.get("choices");
-        if (choices == null || choices.isEmpty()) {
+        if (body.choices() == null || body.choices().isEmpty()) {
             log.error("Resposta do modelo sem choices: {}", body);
             return null;
         }
-        Map<String, Object> message = (Map<String, Object>) choices.get(0).get("message");
-        String reply = message == null ? null : (String) message.get("content");
+        Message message = body.choices().get(0).message();
+        String reply = message == null ? null : message.content();
         if (reply == null || reply.isBlank()) {
             log.error("Resposta do modelo sem conteudo");
             return null;
         }
 
-        Map<String, Object> usage = (Map<String, Object>) body.get("usage");
-        int prompt = usage == null ? 0 : toInt(usage.get("prompt_tokens"));
-        int completion = usage == null ? 0 : toInt(usage.get("completion_tokens"));
-        String usedModel = body.get("model") instanceof String m ? m : model;
+        Usage usage = body.usage() == null ? new Usage(0, 0) : body.usage();
+        String usedModel = body.model() == null ? model : body.model();
 
-        return new LlmResponse(reply.trim(), usedModel, prompt, completion);
+        return new LlmResponse(reply.trim(), usedModel, usage.promptTokens(), usage.completionTokens());
     }
 
-    private static int toInt(Object value) {
-        return value instanceof Number n ? n.intValue() : 0;
+    // So os campos que lemos da resposta OpenAI-compatível; o resto e ignorado.
+    @JsonIgnoreProperties(ignoreUnknown = true)
+    record Completion(String model, List<Choice> choices, Usage usage) {
+    }
+
+    @JsonIgnoreProperties(ignoreUnknown = true)
+    record Choice(Message message) {
+    }
+
+    @JsonIgnoreProperties(ignoreUnknown = true)
+    record Message(String content) {
+    }
+
+    @JsonIgnoreProperties(ignoreUnknown = true)
+    record Usage(@JsonProperty("prompt_tokens") int promptTokens,
+                 @JsonProperty("completion_tokens") int completionTokens) {
     }
 }

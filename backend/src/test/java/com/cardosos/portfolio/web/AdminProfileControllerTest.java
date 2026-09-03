@@ -67,5 +67,24 @@ class AdminProfileControllerTest {
 
         assertThat(perfil.getAvailabilityPt()).isEqualTo("Indisponivel ate janeiro");
         assertThat(perfil.getBasePt()).isEqualTo("Lisboa, Portugal");
+        assertThat(perfil.getMotivationsPt()).isEqualTo(
+                "Gosto de sistemas que se aguentam.\nPrefiro código que se lê.");
+    }
+
+    /** Cadeia em branco nos opcionais limpa; nos obrigatorios nao. */
+    @Test
+    void blankOptionalFieldClearsStoredText() throws Exception {
+        Profile perfil = ProfileFixture.perfilDeTeste();
+        when(perfis.carregar()).thenReturn(Optional.of(perfil));
+
+        mockMvc.perform(patch("/api/v1/admin/profile")
+                        .with(jwt().authorities(() -> "ROLE_ADMIN"))
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"beyondCodePt\":\"\",\"motivationsPt\":\"\"}"))
+                .andExpect(status().isOk());
+
+        assertThat(perfil.getBeyondCodePt()).isNull();
+        assertThat(perfil.getMotivationsPt()).isNull();
+        assertThat(perfil.getBasePt()).isEqualTo("Lisboa, Portugal");
     }
 }

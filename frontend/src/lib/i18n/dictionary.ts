@@ -33,11 +33,16 @@ export const DICTIONARY = {
     about: {
       label: "SOBRE",
       more: "Ver mais sobre mim",
+      motivations: {
+        label: "MOTIVAÇÕES",
+        rail: "escrito por mim",
+      },
       facts: {
         rail: "fonte · editorial + base de dados",
         base: "base",
         availability: "disponibilidade",
         languages: "línguas",
+        beyond: "fora do código",
         now: "agora",
         education: "formação",
       },
@@ -54,6 +59,7 @@ export const DICTIONARY = {
       notConnectedHint: "integração agendada",
       noData: "ainda sem dados",
       neverSynced: "por sincronizar",
+      loading: "a ler…",
     },
     activity: {
       label: "atividade · 45 dias",
@@ -127,6 +133,38 @@ export const DICTIONARY = {
       backHome: "Voltar à capa",
       backProjects: "Voltar aos projetos",
       expLead: "Percurso completo, com as durações calculadas a partir das datas de cada entrada.",
+      // Titulos das paginas interiores (<title>). Estavam em condicionais de idioma
+      // dentro de cada page.tsx, e o do percurso ja divergia do nav.
+      titles: { about: "Sobre", projects: "Projetos", experience: "Percurso", contact: "Contacto", colophon: "Este site" },
+    },
+    colophon: {
+      label: "ESTE SITE",
+      lead: "Os projetos e as horas de código não são escritos à mão nesta página. Vêm das contas reais, e o site diz-te quando os leu.",
+      rail: "como o site se atualiza",
+      steps: [
+        {
+          kicker: "origem",
+          title: "GitHub e WakaTime",
+          body: "Os repositórios e as horas da semana saem das APIs. Nada disto é inventado para a capa.",
+        },
+        {
+          kicker: "sincronização",
+          title: "De 2 em 2 horas, e a cada push",
+          body: "O back-end lê as fontes e guarda na base de dados. Um push no GitHub dispara a mesma leitura na hora.",
+        },
+        {
+          kicker: "páginas",
+          title: "O Next volta a gerar o que mudou",
+          body: "Depois de guardar, o site pede ao Next para esquecer a cache. Sem isto, vias dados velhos durante minutos.",
+        },
+        {
+          kicker: "agora",
+          title: "O cartão diz o estado",
+          body: "Sincronizado, dados de há um bocado, ou fonte indisponível. Se a API não responder, o site diz isso — não diz que não há projetos.",
+        },
+      ],
+      editorial: "O que escrevo eu (descrições, destaque, percurso) sobrevive à sincronização. O que vem do GitHub atualiza-se sozinho.",
+      chat: "O assistente desta página responde a partir do que está na base de dados. Se não souber, diz que não sabe.",
     },
     contact: {
       label: "CONTACTO",
@@ -149,7 +187,7 @@ export const DICTIONARY = {
         { title: "Landing", links: [["Sobre", "/#sobre"], ["Projetos", "/#projetos"], ["Experiência", "/#experiencia"]] },
         {
           title: "Páginas",
-          links: [["Sobre mim", "/sobre"], ["Todos os projetos", "/projetos"], ["Percurso", "/experiencia"], ["Contacto", "/contacto"]],
+          links: [["Sobre mim", "/sobre"], ["Todos os projetos", "/projetos"], ["Percurso", "/experiencia"], ["Contacto", "/contacto"], ["Este site", "/este-site"]],
         },
         { title: "Fontes de dados", links: [["GitHub", "https://github.com/DavidCardoso04"]] },
       ] as ReadonlyArray<{ title: string; links: ReadonlyArray<readonly [string, string]> }>,
@@ -180,6 +218,10 @@ export const DICTIONARY = {
     about: {
       label: "ABOUT",
       more: "More about me",
+      motivations: {
+        label: "MOTIVATIONS",
+        rail: "written by me",
+      },
       // Os valores de `now` e `education` vêm da base de dados e só existem em português,
       // como já acontece na secção de experiência. Traduzir cargos seria inventá-los.
       facts: {
@@ -187,6 +229,7 @@ export const DICTIONARY = {
         base: "based in",
         availability: "availability",
         languages: "languages",
+        beyond: "beyond code",
         now: "now",
         education: "education",
       },
@@ -200,6 +243,7 @@ export const DICTIONARY = {
       notConnectedHint: "integration scheduled",
       noData: "no data yet",
       neverSynced: "not synced yet",
+      loading: "reading…",
     },
     activity: {
       label: "activity · 45 days",
@@ -273,6 +317,36 @@ export const DICTIONARY = {
       backHome: "Back to home",
       backProjects: "Back to projects",
       expLead: "Full track record, with durations computed from each entry's dates.",
+      titles: { about: "About", projects: "Projects", experience: "Track record", contact: "Contact", colophon: "This site" },
+    },
+    colophon: {
+      label: "THIS SITE",
+      lead: "The projects and coding hours are not typed into this page. They come from the real accounts, and the site tells you when it last read them.",
+      rail: "how the site updates itself",
+      steps: [
+        {
+          kicker: "source",
+          title: "GitHub and WakaTime",
+          body: "Repositories and hours this week come from the APIs. None of this is invented for the homepage.",
+        },
+        {
+          kicker: "sync",
+          title: "Every 2 hours, and on every push",
+          body: "The backend reads the sources and writes to the database. A push on GitHub triggers the same read immediately.",
+        },
+        {
+          kicker: "pages",
+          title: "Next rebuilds what changed",
+          body: "After a save, the site asks Next to drop the cache. Without that, you would see stale data for minutes.",
+        },
+        {
+          kicker: "now",
+          title: "The card states the fact",
+          body: "Synced, data from a while ago, or source unavailable. If the API is down, the site says so — it does not pretend there are no projects.",
+        },
+      ],
+      editorial: "What I write (descriptions, featured flag, track record) survives a sync. What comes from GitHub updates on its own.",
+      chat: "The assistant on this page answers from what is in the database. If it does not know, it says so.",
     },
     contact: {
       label: "CONTACT",
@@ -293,7 +367,7 @@ export const DICTIONARY = {
         { title: "Landing", links: [["About", "/#sobre"], ["Projects", "/#projetos"], ["Experience", "/#experiencia"]] },
         {
           title: "Pages",
-          links: [["About me", "/sobre"], ["All projects", "/projetos"], ["Track record", "/experiencia"], ["Contact", "/contacto"]],
+          links: [["About me", "/sobre"], ["All projects", "/projetos"], ["Track record", "/experiencia"], ["Contact", "/contacto"], ["This site", "/este-site"]],
         },
         { title: "Data sources", links: [["GitHub", "https://github.com/DavidCardoso04"]] },
       ] as ReadonlyArray<{ title: string; links: ReadonlyArray<readonly [string, string]> }>,

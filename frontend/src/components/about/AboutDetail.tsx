@@ -48,6 +48,25 @@ export function AboutDetail({
         )}
       </div>
 
+      {profile && (profile.motivations?.length ?? 0) > 0 && (
+        <div className="mt-12">
+          <h2 className="font-display text-section">
+            <span className="text-ink-ghost">/</span>
+            {t.about.motivations.label}
+          </h2>
+          <div className="mt-5">
+            <SourceRail label={t.about.motivations.rail} />
+          </div>
+          <ul className="mt-5 flex max-w-[68ch] flex-col gap-3">
+            {profile.motivations.map((linha) => (
+              <li key={linha} className="font-body text-lead text-ink/[0.82] text-pretty">
+                {linha}
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
+
       <div className="mt-14 border-t border-hairline pt-10">
         <h2 className="font-display text-section">
           <span className="text-ink-ghost">/</span>

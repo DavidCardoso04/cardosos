@@ -6,6 +6,7 @@ import com.cardosos.auth.domain.RefreshToken;
 import com.cardosos.auth.domain.RefreshTokenRepository;
 import com.cardosos.auth.internal.JwtService;
 import com.cardosos.auth.web.dto.LoginRequest;
+import com.cardosos.auth.web.dto.RefreshRequest;
 import com.cardosos.auth.web.dto.TokenResponse;
 import com.cardosos.shared.ratelimit.PersistentRateLimiter;
 import com.cardosos.shared.web.ClientIp;
@@ -22,7 +23,6 @@ import org.springframework.web.server.ResponseStatusException;
 
 import java.time.Duration;
 import java.time.Instant;
-import java.util.Map;
 
 @RestController
 @RequestMapping("/api/v1/auth")
@@ -82,23 +82,36 @@ class AuthController {
 
     @PostMapping("/refresh")
     @Transactional
-    TokenResponse refresh(@RequestBody Map<String, String> body) {
-        String presented = body.get("refreshToken");
-        if (presented == null || presented.isBlank()) {
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "refreshToken em falta");
-        }
+    TokenResponse refresh(@Valid @RequestBody RefreshRequest request) {
+        Instant now = Instant.now();
+        RefreshToken stored = refreshTokens.findByTokenHash(jwt.hashRefreshToken(request.refreshToken()))
+                .orElseThrow(AuthController::refreshInvalido);
 
-        RefreshToken stored = refreshTokens.findByTokenHash(jwt.hashRefreshToken(presented))
-                .filter(token -> token.isUsable(Instant.now()))
-                .orElseThrow(() -> new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Refresh token inválido"));
+        // Um token ja revogado a ser apresentado outra vez so tem duas explicacoes: o
+        // cliente legitimo repetiu o pedido, ou alguem copiou o token e o legitimo ja o
+        // rodou. Nao se distinguem; a resposta segura e fechar a familia inteira e
+        // obrigar a novo login.
+        if (stored.getRevokedAt() != null) {
+            refreshTokens.revokeAllOf(stored.getUserId(), now);
+            throw refreshInvalido();
+        }
+        if (!stored.isUsable(now)) {
+            throw refreshInvalido();
+        }
 
         AdminUser user = users.findById(stored.getUserId())
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Utilizador inexistente"));
 
-        // Rotação: o token usado é revogado e sai um novo. Se um token roubado for
-        // usado depois do legítimo, já não serve.
-        stored.revoke();
+        // Rotação: o token usado é revogado e sai um novo. O UPDATE condicional e o que
+        // garante que, de dois pedidos simultaneos com o mesmo token, so um recebe par novo.
+        if (refreshTokens.revokeIfActive(stored.getId(), now) != 1) {
+            throw refreshInvalido();
+        }
         return issueTokens(user);
+    }
+
+    private static ResponseStatusException refreshInvalido() {
+        return new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Refresh token inválido");
     }
 
     private TokenResponse issueTokens(AdminUser user) {

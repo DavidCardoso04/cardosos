@@ -1,4 +1,6 @@
 @import "tailwindcss";
+/* Estilos do README nas paginas de projeto (`prose`). Sem isto a classe nao existia. */
+@plugin "@tailwindcss/typography";
 
 @theme {
   /* superfícies — valores exatos do mockup */

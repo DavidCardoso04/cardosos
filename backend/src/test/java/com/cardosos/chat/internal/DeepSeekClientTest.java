@@ -5,7 +5,8 @@ import com.cardosos.chat.internal.LlmClient.LlmResponse;
 import com.github.tomakehurst.wiremock.junit5.WireMockExtension;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.RegisterExtension;
-import org.springframework.http.client.SimpleClientHttpRequestFactory;
+import org.springframework.boot.http.client.ClientHttpRequestFactoryBuilder;
+import org.springframework.boot.http.client.HttpClientSettings;
 import org.springframework.web.client.RestClient;
 
 import java.util.List;
@@ -24,12 +25,12 @@ class DeepSeekClientTest {
 
     /**
      * Fabrica de pedidos explicita: o cliente HTTP por omissao do JDK rebenta com
-     * EOFException ao ler respostas do WireMock em POST. Nao afeta producao, onde o
-     * RestClient.Builder e o auto-configurado pelo Spring.
+     * EOFException ao ler respostas do WireMock em POST. Nao afeta producao, onde a
+     * fabrica e a auto-configurada pelo Spring.
      */
     private DeepSeekClient clientWithKey(String key) {
-        RestClient.Builder builder = RestClient.builder().requestFactory(new SimpleClientHttpRequestFactory());
-        return new DeepSeekClient(builder, key, wireMock.baseUrl(), "deepseek-chat", 500);
+        return new DeepSeekClient(RestClient.builder(), ClientHttpRequestFactoryBuilder.simple(),
+                HttpClientSettings.defaults(), key, wireMock.baseUrl(), "deepseek-chat", 500, 30);
     }
 
     @Test

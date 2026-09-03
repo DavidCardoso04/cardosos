@@ -55,9 +55,10 @@ class WakatimeSyncStore {
         return linguagens;
     }
 
+    /** Um so snapshot por fonte: o historico proprio esta nas metricas, nao aqui (ver GithubSyncStore). */
     private void guardarSnapshot(WakatimeStatsDto stats) {
         try {
-            snapshots.markAllNotCurrent(SyncSource.WAKATIME.name(), KIND);
+            snapshots.deleteBySourceAndKind(SyncSource.WAKATIME.name(), KIND);
             snapshots.save(new IntegrationSnapshot(SyncSource.WAKATIME.name(), KIND,
                     objectMapper.writeValueAsString(stats.data())));
         } catch (Exception e) {

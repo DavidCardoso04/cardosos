@@ -2,8 +2,9 @@ import { notFound } from "next/navigation";
 import Markdown from "react-markdown";
 import rehypeSanitize from "rehype-sanitize";
 import { getProjectBySlug, getProjects } from "@/lib/api/client";
-import { perfilParaSeo } from "@/lib/seo/metadata";
+import { alternatesDaPagina, perfilParaSeo } from "@/lib/seo/metadata";
 import { LOCALES } from "@/lib/i18n/routing";
+import { formatDate } from "@/lib/utils/duration";
 import { BackLink } from "@/components/layout/BackLink";
 import { LanguageBar } from "@/components/portfolio/LanguageBar";
 
@@ -38,14 +39,7 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
   return {
     title: nome ? `${p.name} — ${nome}` : p.name,
     description: descricao,
-    alternates: {
-      canonical: `/${locale}/projetos/${slug}`,
-      languages: {
-        pt: `/pt/projetos/${slug}`,
-        en: `/en/projetos/${slug}`,
-        "x-default": `/pt/projetos/${slug}`,
-      },
-    },
+    alternates: alternatesDaPagina(locale, `/projetos/${encodeURIComponent(slug)}`),
     openGraph: { type: "article", title: nome ? `${p.name} — ${nome}` : p.name, description: descricao },
   };
 }
@@ -72,7 +66,9 @@ export default async function ProjectDetailPage({ params }: { params: Promise<{ 
 
       <p className="mt-4 font-mono text-mono-data text-ink-faint">
         {project.primaryLanguage} · ★ {project.stars} · ⑂ {project.forks}
-        {project.pushedAt && <> · {new Date(project.pushedAt).toLocaleDateString("pt-PT")}</>}
+        {project.pushedAt && (
+          <> · {formatDate(project.pushedAt, locale === "en" ? "en" : "pt")}</>
+        )}
       </p>
 
       {project.topics.length > 0 && (

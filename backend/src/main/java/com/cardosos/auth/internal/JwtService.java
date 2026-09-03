@@ -1,6 +1,7 @@
 package com.cardosos.auth.internal;
 
 import com.cardosos.auth.domain.AdminUser;
+import com.cardosos.shared.crypto.Sha256;
 import com.nimbusds.jose.jwk.source.ImmutableSecret;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.security.oauth2.jwt.JwsHeader;
@@ -14,13 +15,10 @@ import org.springframework.stereotype.Component;
 
 import javax.crypto.SecretKey;
 import javax.crypto.spec.SecretKeySpec;
-import java.nio.charset.StandardCharsets;
-import java.security.MessageDigest;
 import java.security.SecureRandom;
 import java.time.Duration;
 import java.time.Instant;
 import java.util.Base64;
-import java.util.HexFormat;
 
 @Component
 public class JwtService {
@@ -74,12 +72,7 @@ public class JwtService {
      * por hash, que é exatamente o que precisamos de fazer para o validar.
      */
     public String hashRefreshToken(String token) {
-        try {
-            MessageDigest digest = MessageDigest.getInstance("SHA-256");
-            return HexFormat.of().formatHex(digest.digest(token.getBytes(StandardCharsets.UTF_8)));
-        } catch (Exception e) {
-            throw new IllegalStateException("SHA-256 indisponível", e);
-        }
+        return Sha256.hex(token);
     }
 
     public Duration accessTtl() {

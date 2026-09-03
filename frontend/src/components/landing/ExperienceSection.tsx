@@ -5,7 +5,7 @@ import { useLocale } from "@/lib/i18n/LocaleProvider";
 import { SectionShell } from "@/components/layout/SectionShell";
 import { SourceRail } from "@/components/layout/SourceRail";
 import { SourceUnavailable } from "@/components/layout/SourceUnavailable";
-import { entryRange, formatDuration, totalExperience } from "@/lib/utils/duration";
+import { entryRange, formatDuration, monthYear, totalExperience } from "@/lib/utils/duration";
 
 export function ExperienceSection({
   experiences,
@@ -54,15 +54,25 @@ export function ExperienceSection({
                     {t.exp.nowTag}
                   </span>
                 )}
-                <span className="rounded-chip border border-hairline-dark px-2 py-[5px] font-mono text-[9.5px] uppercase tracking-[0.08em] text-paper-faint">
-                  {t.exp.kinds[entry.kind]}
-                </span>
-                <span className="whitespace-nowrap font-mono text-[12.5px] text-paper/[0.72]">
-                  {entryRange(entry, locale)}
-                </span>
-                <span className="min-w-[62px] whitespace-nowrap text-right font-mono text-[12.5px] text-paper-faint">
-                  {formatDuration(entry.durationMonths, locale)}
-                </span>
+                {/* Mesma regra de ExperienceDetail: uma certificação tem data de emissão,
+                    não intervalo nem duração. Aqui mostrava "Mar 2026 — Agora · 6m". */}
+                {entry.kind === "CERTIFICATION" ? (
+                  <span className="whitespace-nowrap font-mono text-[12.5px] text-paper/[0.72]">
+                    {monthYear(entry.startDate, locale)}
+                  </span>
+                ) : (
+                  <>
+                    <span className="rounded-chip border border-hairline-dark px-2 py-[5px] font-mono text-[9.5px] uppercase tracking-[0.08em] text-paper-faint">
+                      {t.exp.kinds[entry.kind]}
+                    </span>
+                    <span className="whitespace-nowrap font-mono text-[12.5px] text-paper/[0.72]">
+                      {entryRange(entry, locale)}
+                    </span>
+                    <span className="min-w-[62px] whitespace-nowrap text-right font-mono text-[12.5px] text-paper-faint">
+                      {formatDuration(entry.durationMonths, locale)}
+                    </span>
+                  </>
+                )}
               </div>
             </div>
           ))}
