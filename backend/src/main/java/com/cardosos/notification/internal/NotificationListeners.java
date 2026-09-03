@@ -37,11 +37,17 @@ class NotificationListeners {
                 event.subject() == null ? "(sem assunto)" : event.subject(),
                 event.submittedAt(), event.message());
 
-        if (!emailSender.send(subject, body)) {
-            // A mensagem está guardada; o email não saiu. Não relançar: repetir o evento
-            // não resolve chaves em falta, e as retentativas são matéria da Semana 6.
-            log.warn("Contacto {} guardado mas sem notificação entregue", event.id());
+        if (!emailSender.isConfigured()) {
+            // Sem chave nao ha o que retentar: a mensagem esta guardada e le-se no painel.
+            log.warn("Resend nao configurado — contacto {} guardado sem notificacao", event.id());
             return;
+        }
+        if (!emailSender.send(subject, body)) {
+            // Lancar e o que deixa a publicacao por completar na event_publication, para o
+            // EventRetryScheduler a voltar a entregar. Ate 2026-09-03 devolvia-se
+            // normalmente e a publicacao ficava "completa" com o email por enviar — o
+            // comentario da tabela prometia retentativas que nunca aconteciam.
+            throw new IllegalStateException("Email do contacto " + event.id() + " nao saiu; fica para retentativa");
         }
 
         // Avisa o módulo `contact` de que o email saiu, para ele marcar a mensagem. Um
