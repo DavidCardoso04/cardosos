@@ -9,7 +9,10 @@ import { DEFAULT_LOCALE, LOCALES, isLocale } from "@/lib/i18n/routing";
  * perfil desde 2026-08-31; esta constante é a queda, e é o que o `metadataBase` do Next
  * usa em build, quando pode não haver back-end nenhum.
  */
-export const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000";
+// || e nao ??: em CI o build recebe NEXT_PUBLIC_SITE_URL= (vazio mas definido), porque
+// o publish.yml passa uma variavel do repositorio que pode nao existir. O ?? aceitava o
+// vazio, e o new URL("") do metadataBase rebentava o build inteiro.
+export const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000";
 
 /** O perfil, ou null. Nenhuma página deve falhar por o back-end estar em baixo. */
 export async function perfilParaSeo(locale: string): Promise<Profile | null> {
@@ -28,7 +31,7 @@ export function tituloDaPagina(seccao: string, perfil: Profile | null): string {
 
 /** O domínio do perfil, com queda para a constante. */
 export function baseDoSite(perfil: Profile | null): string {
-  return perfil?.siteUrl ?? SITE_URL;
+  return perfil?.siteUrl || SITE_URL;
 }
 
 /**
