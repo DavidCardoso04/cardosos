@@ -18,6 +18,8 @@ const CAMPOS: { pt: keyof ProfileAdmin; en: keyof ProfileAdmin; rotulo: string; 
   { pt: "beyondCodePt", en: "beyondCodeEn", rotulo: "Fora do código" },
   { pt: "photoCaptionPt", en: "photoCaptionEn", rotulo: "Legenda da fotografia" },
   { pt: "photoAltPt", en: "photoAltEn", rotulo: "Texto alternativo da fotografia" },
+  { pt: "metaTitlePt", en: "metaTitleEn", rotulo: "Titulo para motores de busca" },
+  { pt: "metaDescriptionPt", en: "metaDescriptionEn", rotulo: "Descricao para motores de busca", linhas: 3 },
 ];
 
 export function ProfilePanel({ token }: { token: string }) {
@@ -100,6 +102,35 @@ export function ProfilePanel({ token }: { token: string }) {
           </div>
         </div>
       ))}
+
+      {/* O dominio e o nome do site nao tem versao por lingua. O dominio alimenta o
+          canonical, o sitemap e o JSON-LD: com ele errado, o site anuncia ao Google um
+          endereco que nao e o seu. Ficou de fora ate 2026-09-04, e por isso a mudanca
+          de cardosos.dev para cardosos.eu teve de ser feita por SQL. */}
+      <div>
+        <p className="mb-2 font-display text-[15px] font-semibold">Site</p>
+        <div className="grid gap-3 sm:grid-cols-2">
+          <label>
+            <span className={rotulo}>Nome do site</span>
+            <input
+              className={campo}
+              value={perfil.siteName ?? ""}
+              onChange={(e) => alterar("siteName", e.target.value)}
+            />
+          </label>
+          <label>
+            <span className={rotulo}>Dominio</span>
+            <input
+              className={campo}
+              type="url"
+              pattern="https?://.*"
+              placeholder="https://cardosos.eu"
+              value={perfil.siteUrl ?? ""}
+              onChange={(e) => alterar("siteUrl", e.target.value)}
+            />
+          </label>
+        </div>
+      </div>
 
       <div>
         <p className="mb-2 font-display text-[15px] font-semibold">Links</p>

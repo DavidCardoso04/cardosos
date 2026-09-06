@@ -78,7 +78,7 @@ class ProfileRepositoryTest {
 
         assertThat(perfil.getOwnerName()).isEqualTo("David Cardoso");
         assertThat(perfil.getSiteName()).isEqualTo("CardosOS");
-        assertThat(perfil.getSiteUrl()).isEqualTo("https://cardosos.dev");
+        assertThat(perfil.getSiteUrl()).isEqualTo("https://cardosos.eu");
         assertThat(perfil.getMetaTitlePt()).isEqualTo("David Cardoso — Suporte e Desenvolvimento Aplicacional");
         assertThat(perfil.getMetaTitleEn()).isEqualTo("David Cardoso — Application Support & Development");
         // Presente e nao vazia, sem prender o build ao texto: a descricao e copy e muda
