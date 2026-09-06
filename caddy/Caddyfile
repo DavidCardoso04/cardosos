@@ -11,6 +11,15 @@
 # acrescentar `trusted_proxies` sem pensar nisto: passaria a aceitar o valor do
 # cliente, e o back-end conta por ele os 3 contactos/hora e as 20 perguntas/hora.
 
+# O www manda para o endereco sem www. Dois enderecos a servir a mesma pagina e o que
+# faz o Google escolher um deles sozinho, e depois discordar do canonico.
+#
+# Isto exige que o SITE_DOMAIN seja um dominio. Com SITE_DOMAIN=:80 ou :443 o Caddy
+# nao arranca, porque "www.:80" nao e endereco nenhum.
+www.{$SITE_DOMAIN} {
+	redir https://{$SITE_DOMAIN}{uri} permanent
+}
+
 {$SITE_DOMAIN} {
 	encode zstd gzip
 
