@@ -1,2 +1,5 @@
 # Scripts de shell tem de ir com LF: com CRLF o shebang parte-se dentro de containers Linux.
 *.sh text eol=lf
+
+# Ficheiros de crontab tambem: com CRLF o cron recusa a linha inteira.
+*.cron text eol=lf
