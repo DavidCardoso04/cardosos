@@ -20,7 +20,7 @@ function Tag({ tag }: { tag: string }) {
   return (
     <span
       aria-hidden="true"
-      className="flex h-5 w-5 items-center justify-center rounded-chip border border-hairline-strong font-mono text-[8.5px] font-medium text-ink-soft"
+      className="flex h-6 w-6 items-center justify-center rounded-chip border border-hairline-strong font-mono text-[12px] font-medium text-ink-soft"
     >
       {tag}
     </span>

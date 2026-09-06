@@ -82,7 +82,9 @@
 
   --text-nav: 13.5px;
 
-  --text-mono-label: 9.5px;
+  /* 12px e o minimo que o Lighthouse conta como legivel. Estava a 9.5px, que penalizava
+     a leitura no telemovel — os rotulos sao pequenos de proposito, mas nao ilegiveis. */
+  --text-mono-label: 12px;
   --text-mono-label--line-height: 1.4;
   --text-mono-label--letter-spacing: 0.08em;
 
@@ -100,6 +102,15 @@
 
 html {
   scroll-behavior: smooth;
+}
+
+/* O site tem um unico tema, claro, por decisao de desenho (RF-12 fora de ambito).
+   Sem esta linha, o modo escuro automatico do Chrome e do Edge inverte a pagina por
+   sua conta e o resultado e mau: campos de formulario, barras de deslocamento e
+   sombras ficam escuros por cima de um desenho pensado para fundo claro. A declaracao
+   diz ao browser que a pagina so sabe fazer claro, e ele deixa-a em paz. */
+:root {
+  color-scheme: light;
 }
 
 body {
