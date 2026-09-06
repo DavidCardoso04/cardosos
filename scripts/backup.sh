@@ -7,6 +7,8 @@
 # Variaveis (todas opcionais):
 #   BACKUP_GPG_RECIPIENT  chave publica que cifra o dump. Sem ela o dump fica em claro.
 #   BACKUP_MIRROR_DIR     pasta para onde se copia o resultado (segundo disco, rede...).
+#   BACKUP_REMOTO         destino do rclone, ex. "b2:cardosos-backups". E o unico que
+#                         sobrevive a perder a maquina.
 #   RETENTION_DAYS        dias a manter (30 por omissao), aplicado nas duas pastas.
 set -euo pipefail
 
@@ -17,6 +19,7 @@ BACKUP_DIR="${BACKUP_DIR:-$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)/backu
 RETENTION_DAYS="${RETENTION_DAYS:-30}"
 GPG_RECIPIENT="${BACKUP_GPG_RECIPIENT:-}"
 MIRROR_DIR="${BACKUP_MIRROR_DIR:-}"
+REMOTO="${BACKUP_REMOTO:-}"
 
 mkdir -p "$BACKUP_DIR"
 FICHEIRO="$BACKUP_DIR/cardosos-$(date +%Y%m%d-%H%M%S).dump"
@@ -35,6 +38,21 @@ if [ ! -s "$FICHEIRO" ]; then
     echo "erro: o dump saiu vazio — ficheiro apagado" >&2
     rm -f "$FICHEIRO"
     exit 1
+fi
+
+# --- verificacao ------------------------------------------------------------------
+# Aqui, e nao num cron a parte: depois de cifrado o servidor nao reabre o proprio backup,
+# porque so tem a chave publica — e e essa a intencao. Estes segundos, com o ficheiro
+# ainda em claro, sao o unico momento em que a maquina pode provar que ele restaura.
+#
+# Custa uns 15 segundos e um container descartavel, uma vez por dia. Poe-se a 0 para
+# saltar, mas entao o backup volta a ser uma suposicao.
+if [ "${VERIFICAR_BACKUP:-1}" = "1" ]; then
+    if ! "$(dirname "${BASH_SOURCE[0]}")/verificar-backup.sh" "$FICHEIRO"; then
+        echo "erro: o dump nao restaurou — ficheiro apagado" >&2
+        rm -f "$FICHEIRO"
+        exit 1
+    fi
 fi
 
 # --- cifra ------------------------------------------------------------------------
@@ -73,6 +91,22 @@ if [ -n "$MIRROR_DIR" ]; then
     echo "copia: $MIRROR_DIR/$(basename "$FICHEIRO")"
 fi
 
+# --- copia para fora da maquina ----------------------------------------------------
+# A pasta espelho acima e o remoto aqui resolvem problemas diferentes. A pasta protege de
+# apagar por engano; so isto protege de perder o disco, a maquina ou o fornecedor. O
+# ficheiro ja vai cifrado, portanto o que fica no fornecedor nao se le sem a chave.
+if [ -n "$REMOTO" ]; then
+    if ! command -v rclone >/dev/null 2>&1; then
+        echo "erro: BACKUP_REMOTO definido mas o rclone nao esta instalado" >&2
+        exit 1
+    fi
+    if ! rclone copy "$FICHEIRO" "$REMOTO"; then
+        echo "erro: a copia para $REMOTO falhou" >&2
+        exit 1
+    fi
+    echo "remoto: $REMOTO/$(basename "$FICHEIRO")"
+fi
+
 # --- limpeza -----------------------------------------------------------------------
 limpar() {
     local pasta="$1"
@@ -86,4 +120,12 @@ limpar() {
 
 limpar "$BACKUP_DIR"
 [ -n "$MIRROR_DIR" ] && limpar "$MIRROR_DIR"
+
+# O remoto tem a sua propria limpeza: o find nao la chega.
+if [ -n "$REMOTO" ]; then
+    if ! rclone delete --min-age "${RETENTION_DAYS}d" "$REMOTO"; then
+        echo "aviso: nao foi possivel limpar o antigo em $REMOTO" >&2
+    fi
+fi
+
 exit 0

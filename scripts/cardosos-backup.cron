@@ -1,7 +1,11 @@
 # Agendamento dos backups do CardosOS, para a VPS.
 #
-# Instalar com:  crontab scripts/cardosos-backup.cron
+# Instalar com:  crontab ~/cardosos/scripts/cardosos-backup.cron
 # Ver o que esta instalado:  crontab -l
+#
+# Os caminhos sao absolutos e do utilizador `david`, que e quem corre o Docker no
+# servidor. Isto e uma crontab de utilizador e nao do root: o backup so precisa de falar
+# com o Docker, e nada aqui justifica correr como root.
 #
 # As variaveis tem de estar aqui: o cron corre com um ambiente quase vazio e nao le o
 # .bashrc nem o .profile. Foi por isso que "funciona na minha shell" e falhou no cron em
@@ -10,16 +14,25 @@
 SHELL=/bin/bash
 PATH=/usr/local/bin:/usr/bin:/bin
 # Onde vive a chave publica que cifra os dumps.
-GNUPGHOME=/home/cardosos/.gnupg
-# Identidade da chave publica (email ou impressao digital).
-BACKUP_GPG_RECIPIENT=
-# Segunda copia. Trocar por uma montagem de rede ou remoto quando existir.
-BACKUP_MIRROR_DIR=/var/backups/cardosos
+GNUPGHOME=/home/david/.gnupg
+# Impressao digital da chave publica que cifra os dumps. Vazio = dump em claro, e o dump
+# leva nomes, emails e mensagens de pessoas reais. A privada esta na maquina do David e
+# NAO existe aqui: o servidor cifra, so ele decifra.
+BACKUP_GPG_RECIPIENT=0B7333D71EA99AD66261042AFF612316C25CD008
+# Segunda copia. Uma pasta no mesmo disco protege de apagar por engano e MAIS NADA:
+# perder a maquina leva as duas. Trocar por uma montagem de rede ou um remoto.
+BACKUP_MIRROR_DIR=/home/david/backups-espelho
+# Copia fora da maquina, por rclone. E a unica que sobrevive a perder a VPS.
+# Configurado com `rclone config`; o ficheiro fica em ~/.config/rclone/rclone.conf,
+# e o cron precisa do caminho por extenso porque nao le o ambiente da shell.
+RCLONE_CONFIG=/home/david/.config/rclone/rclone.conf
+BACKUP_REMOTO=b2:cardosos-backups
 RETENTION_DAYS=30
 
-# Backup todos os dias as 03:15, antes da sincronizacao das 06:00.
-15 3 * * * /opt/cardosos/scripts/backup.sh >> /var/log/cardosos-backup.log 2>&1
+# Backup todos os dias as 03:15.
+15 3 * * * /home/david/cardosos/scripts/backup.sh >> /home/david/cardosos-backup.log 2>&1
 
-# Restauro de verificacao a segunda-feira as 04:00, num container descartavel.
-# Um backup nunca restaurado e uma suposicao: isto transforma-a em garantia semanal.
-0 4 * * 1 /opt/cardosos/scripts/verificar-backup.sh >> /var/log/cardosos-backup.log 2>&1
+# Nao ha entrada semanal de verificacao, e e de proposito. O verificar-backup.sh precisa
+# de decifrar, e a chave privada nao esta neste servidor. A verificacao passou para
+# dentro do proprio backup.sh, antes da cifra — ver o comentario la. Assim prova-se
+# todos os dias em vez de um dia por semana.
