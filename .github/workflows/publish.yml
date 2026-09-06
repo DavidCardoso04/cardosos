@@ -43,3 +43,37 @@ jobs:
             ${{ github.ref == 'refs/heads/main' && format('ghcr.io/davidcardoso04/cardosos-{0}:latest', matrix.nome) || '' }}
           cache-from: type=gha
           cache-to: type=gha,mode=max
+
+  # O servidor nao se atualiza sozinho: o Watchtower foi removido (arquivado, e montava o
+  # socket do Docker, que e root na maquina). Este passo entra por SSH com uma chave presa
+  # ao scripts/deploy.sh — ver o cabecalho desse ficheiro.
+  deploy:
+    needs: images
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Publicar no servidor
+        env:
+          CHAVE: ${{ secrets.DEPLOY_SSH_KEY }}
+          SERVIDOR: ${{ secrets.DEPLOY_HOST }}
+          UTILIZADOR: ${{ secrets.DEPLOY_USER }}
+          HOST_CONHECIDO: ${{ secrets.DEPLOY_KNOWN_HOSTS }}
+          COMMIT: ${{ github.sha }}
+        run: |
+          set -euo pipefail
+          # Um segredo por definir chega aqui como cadeia vazia, e o ssh falharia com um
+          # erro que nao diz o que falta.
+          for nome in CHAVE SERVIDOR UTILIZADOR HOST_CONHECIDO; do
+            [ -n "${!nome}" ] || { echo "falta o segredo $nome"; exit 1; }
+          done
+
+          mkdir -p ~/.ssh
+          chmod 700 ~/.ssh
+          echo "$CHAVE" > ~/.ssh/deploy
+          chmod 600 ~/.ssh/deploy
+          # A chave publica do servidor fica fixada. Sem isto, o runner aceitava qualquer
+          # maquina que respondesse naquele endereco e entregava-lhe a chave.
+          echo "$HOST_CONHECIDO" > ~/.ssh/known_hosts
+          chmod 600 ~/.ssh/known_hosts
+
+          ssh -i ~/.ssh/deploy -o UserKnownHostsFile=~/.ssh/known_hosts -o StrictHostKeyChecking=yes -o BatchMode=yes "$UTILIZADOR@$SERVIDOR" "$COMMIT"
