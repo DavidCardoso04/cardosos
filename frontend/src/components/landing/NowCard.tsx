@@ -125,8 +125,12 @@ export function NowCard({ coding }: { coding: ApiResult<CodingStats> }) {
         .join(" · ")
     : undefined;
 
+  // O text-ink e explicito de proposito: o SectionShell com tone="dark" poe text-paper
+  // na seccao inteira, e este cartao e branco. Sem ele, tudo o que nao traga cor propria
+  // herda o texto claro e fica branco sobre branco — foi o que aconteceu ao titulo
+  // "AGORA", com 1.09 de contraste, apanhado pelo Lighthouse a 2026-09-06.
   return (
-    <div className="max-w-[440px] flex-[1_1_340px] rounded-card border border-hairline bg-surface px-6 pb-5 pt-[22px]">
+    <div className="max-w-[440px] flex-[1_1_340px] rounded-card border border-hairline bg-surface text-ink px-6 pb-5 pt-[22px]">
       <div className="mb-1.5 flex items-center justify-between">
         <span className="font-display text-[15px] font-bold tracking-[0.14em]">{t.now.title}</span>
         <span className="flex items-center gap-1.5 font-mono text-[10.5px] text-ink-faint">

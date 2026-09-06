@@ -57,7 +57,7 @@ export function ActivityStrip({ calendar }: { calendar: ContributionCalendar | n
   const total = dias.reduce((soma, dia) => soma + dia.count, 0);
 
   return (
-    <div className="mt-4 shrink-0 rounded-card border border-hairline bg-surface px-6 py-4">
+    <div className="mt-4 shrink-0 rounded-card border border-hairline bg-surface text-ink px-6 py-4">
       <div className="mb-2.5 flex items-baseline justify-between">
         <span className="font-mono text-[10px] uppercase tracking-[0.09em] text-ink-faint">
           {t.activity.label}
