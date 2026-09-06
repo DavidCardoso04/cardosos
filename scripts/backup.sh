@@ -49,8 +49,15 @@ fi
 # saltar, mas entao o backup volta a ser uma suposicao.
 if [ "${VERIFICAR_BACKUP:-1}" = "1" ]; then
     if ! "$(dirname "${BASH_SOURCE[0]}")/verificar-backup.sh" "$FICHEIRO"; then
-        echo "erro: o dump nao restaurou — ficheiro apagado" >&2
-        rm -f "$FICHEIRO"
+        # Guardado e nao apagado: o culpado tanto pode ser o dump como o verificador, e
+        # ja aconteceu ser o verificador. Apagar dados bons por causa de um teste com
+        # falhas e pior do que ficar com um ficheiro suspeito no disco.
+        #
+        # O nome muda de cardosos- para falhado-, que e o que tira o ficheiro do alcance
+        # da limpeza por idade e do proprio verificador — nao pode passar por bom.
+        FALHADO="$BACKUP_DIR/falhado-$(basename "$FICHEIRO")"
+        mv "$FICHEIRO" "$FALHADO"
+        echo "erro: o dump nao passou na verificacao — guardado em $FALHADO" >&2
         exit 1
     fi
 fi
