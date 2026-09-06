@@ -88,7 +88,9 @@
   --text-mono-label--line-height: 1.4;
   --text-mono-label--letter-spacing: 0.08em;
 
-  --text-mono-data: 10.5px;
+  /* Tambem a 12px, pelo mesmo motivo. Este era 44% de todo o texto do site, sozinho:
+     sem ele o telemovel continuava abaixo dos 60% de texto legivel. */
+  --text-mono-data: 12px;
   --text-mono-data--line-height: 1.4;
 
   --text-mono-code: 11px;
