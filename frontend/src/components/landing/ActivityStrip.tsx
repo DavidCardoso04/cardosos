@@ -47,8 +47,12 @@ export function ActivityStrip({ calendar }: { calendar: ContributionCalendar | n
 
   if (!calendar) {
     return (
+      // tone="dark" porque este ramo desenha o aviso FORA do cartao branco, direto sobre
+      // o fundo escuro da seccao SOBRE. Sem ele o texto sai em text-fault, que da 3.31 de
+      // contraste sobre esse fundo — apanhado pelo Lighthouse a 2026-09-06. So se ve
+      // quando o GitHub falha, que e a altura em que este aviso tem mesmo de se ler.
       <div className="mt-4">
-        <SourceUnavailable source="github" />
+        <SourceUnavailable source="github" tone="dark" />
       </div>
     );
   }
