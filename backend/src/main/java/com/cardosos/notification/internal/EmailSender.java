@@ -14,7 +14,8 @@ import java.util.Map;
  *
  * Sem domínio verificado, o Resend só aceita `onboarding@resend.dev` como remetente e
  * só entrega ao email da própria conta. Os registos SPF/DKIM/DMARC (§1342) entram
- * quando `cardosos.dev` estiver registado — ver a nota de âmbito no plano da semana.
+ * quando o dominio estiver verificado na Resend. O `cardosos.eu` foi registado a
+ * 2026-09-04; falta acrescentar-lhe os registos SPF e DKIM que a Resend pede.
  */
 @Component
 class EmailSender {
