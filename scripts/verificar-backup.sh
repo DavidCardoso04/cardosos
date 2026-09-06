@@ -41,14 +41,25 @@ docker run -d --name "$CONTAINER" \
     -e POSTGRES_DB="$DB_NAME" \
     "$IMAGEM" >/dev/null
 
-# O container aceita ligacoes uns segundos depois de arrancar; sem esperar, o pg_restore
-# falhava com "connection refused" e isso parecia um backup mau.
-for _ in $(seq 1 30); do
-    if docker exec "$CONTAINER" pg_isready -U "$DB_USER_NAME" -d "$DB_NAME" >/dev/null 2>&1; then
+# -h 127.0.0.1 e nao o socket, e a diferenca nao e cosmetica. A imagem do Postgres, com
+# a pasta de dados vazia, levanta um servidor temporario SO no socket para se inicializar,
+# desliga-o, e so entao abre o verdadeiro. Perguntando pelo socket, o pg_isready responde
+# "pronto" a esse temporario e o pg_restore apanha o desligar a meio:
+#   FATAL: the database system is shutting down
+# Pela porta TCP isso nao acontece, porque o temporario nao a abre. Apanhado no servidor
+# a 2026-09-06; em maquinas lentas a corrida passa despercebida.
+pronto=nao
+for _ in $(seq 1 60); do
+    if docker exec "$CONTAINER" pg_isready -h 127.0.0.1 -U "$DB_USER_NAME" -d "$DB_NAME" >/dev/null 2>&1; then
+        pronto=sim
         break
     fi
     sleep 1
 done
+if [ "$pronto" != "sim" ]; then
+    echo "FALHOU: o Postgres de verificacao nao arrancou em 60s" >&2
+    exit 1
+fi
 
 set +e
 if [[ "$FICHEIRO" == *.gpg ]]; then
