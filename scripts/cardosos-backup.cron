@@ -15,17 +15,24 @@ SHELL=/bin/bash
 PATH=/usr/local/bin:/usr/bin:/bin
 # Onde vive a chave publica que cifra os dumps.
 GNUPGHOME=/home/david/.gnupg
-# Identidade da chave publica (email ou impressao digital). Vazio = dump em claro, e o
-# dump leva as mensagens de contacto de pessoas reais.
-BACKUP_GPG_RECIPIENT=
+# Impressao digital da chave publica que cifra os dumps. Vazio = dump em claro, e o dump
+# leva nomes, emails e mensagens de pessoas reais. A privada esta na maquina do David e
+# NAO existe aqui: o servidor cifra, so ele decifra.
+BACKUP_GPG_RECIPIENT=0B7333D71EA99AD66261042AFF612316C25CD008
 # Segunda copia. Uma pasta no mesmo disco protege de apagar por engano e MAIS NADA:
 # perder a maquina leva as duas. Trocar por uma montagem de rede ou um remoto.
 BACKUP_MIRROR_DIR=/home/david/backups-espelho
+# Copia fora da maquina, por rclone. E a unica que sobrevive a perder a VPS.
+# Configurado com `rclone config`; o ficheiro fica em ~/.config/rclone/rclone.conf,
+# e o cron precisa do caminho por extenso porque nao le o ambiente da shell.
+RCLONE_CONFIG=/home/david/.config/rclone/rclone.conf
+BACKUP_REMOTO=b2:cardosos-backups
 RETENTION_DAYS=30
 
 # Backup todos os dias as 03:15.
 15 3 * * * /home/david/cardosos/scripts/backup.sh >> /home/david/cardosos-backup.log 2>&1
 
-# Restauro de verificacao a segunda-feira as 04:00, num container descartavel.
-# Um backup nunca restaurado e uma suposicao: isto transforma-a em garantia semanal.
-0 4 * * 1 /home/david/cardosos/scripts/verificar-backup.sh >> /home/david/cardosos-backup.log 2>&1
+# Nao ha entrada semanal de verificacao, e e de proposito. O verificar-backup.sh precisa
+# de decifrar, e a chave privada nao esta neste servidor. A verificacao passou para
+# dentro do proprio backup.sh, antes da cifra — ver o comentario la. Assim prova-se
+# todos os dias em vez de um dia por semana.
