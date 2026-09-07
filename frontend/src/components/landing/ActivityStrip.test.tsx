@@ -60,6 +60,19 @@ describe("ActivityStrip", () => {
     expect(screen.getByText("45 contribuições")).toBeInTheDocument();
   });
 
+  /**
+   * O total do ano vem do calendário e não da soma da janela. RF-03 pede o gráfico de
+   * contribuições: a tira mostra 45 dias porque um ano desenhado seriam 340 quadrados
+   * vazios, e este número responde à leitura mais estrita do requisito.
+   */
+  it("mostra o total do ano, que é maior do que o da janela", () => {
+    // 56 dias: os 11 primeiros com 99, os restantes com 1. A janela apanha só os 45 de 1.
+    renderizar(calendario(56, (i) => (i < 11 ? 99 : 1)));
+
+    expect(screen.getByText("45 contribuições")).toBeInTheDocument();
+    expect(screen.getByText("1134 no último ano")).toBeInTheDocument();
+  });
+
   it("diz que não conseguiu ler em vez de mostrar uma tira vazia", () => {
     renderizar(null);
 

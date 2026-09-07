@@ -64,6 +64,7 @@ export const DICTIONARY = {
     activity: {
       label: "atividade · 45 dias",
       total: "{n} contribuições",
+      year: "{n} no último ano",
     },
     projects: {
       label: "PROJETOS",
@@ -248,6 +249,7 @@ export const DICTIONARY = {
     activity: {
       label: "activity · 45 days",
       total: "{n} contributions",
+      year: "{n} in the last year",
     },
     projects: {
       label: "PROJECTS",

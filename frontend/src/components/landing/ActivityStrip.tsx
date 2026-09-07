@@ -71,6 +71,11 @@ export function ActivityStrip({ calendar }: { calendar: ContributionCalendar | n
         </span>
       </div>
 
+      {/* O ano inteiro em numero, e nao em quadrados. O RF-03 pede o grafico de
+          contribuicoes; a janela de 45 dias e a que carrega informacao, porque a
+          atividade no GitHub comeca a 2026-08-02 e um ano desenhado seriam 340
+          quadrados vazios. O total do ano fica aqui para a leitura mais estrita do
+          requisito, sem mostrar o vazio. */}
       <ol className="flex flex-wrap gap-[4px]">
         {dias.map((dia) => (
           <li
@@ -82,6 +87,10 @@ export function ActivityStrip({ calendar }: { calendar: ContributionCalendar | n
           />
         ))}
       </ol>
+
+      <p className="mt-2.5 font-mono text-[10.5px] text-ink-faint">
+        {t.activity.year.replace("{n}", String(calendar.totalContributions))}
+      </p>
     </div>
   );
 }
