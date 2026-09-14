@@ -1,9 +1,9 @@
 "use client";
 
-import { useState } from "react";
+import { useState, type FormEvent } from "react";
 import type { ExperienceAdmin, ExperienceKind } from "@/lib/api/types";
 import { adminFetch } from "@/lib/admin/adminApi";
-import { alerta, botaoPrimario, botaoSecundario, campo, rotulo } from "./ui";
+import { Alerta, Campo, Escolha, botaoPrimario, botaoSecundario, campo } from "./ui";
 
 const TIPOS: { valor: ExperienceKind; texto: string }[] = [
   { valor: "WORK", texto: "Trabalho" },
@@ -47,7 +47,8 @@ export function ExperienceForm({
 
   const certificacao = kind === "CERTIFICATION";
 
-  async function guardar() {
+  async function guardar(evento: FormEvent<HTMLFormElement>) {
+    evento.preventDefault();
     setAGuardar(true);
     setErro(null);
 
@@ -82,89 +83,93 @@ export function ExperienceForm({
   }
 
   return (
-    <div className="mt-4 flex flex-col gap-4 border-l-2 border-hairline-strong pl-4">
-      <div className="grid gap-3 sm:grid-cols-2">
-        <label>
-          <span className={rotulo}>Tipo</span>
-          <select className={campo} value={kind} onChange={(e) => setKind(e.target.value as ExperienceKind)}>
-            {TIPOS.map((tipo) => (
-              <option key={tipo.valor} value={tipo.valor}>
-                {tipo.texto}
-              </option>
-            ))}
-          </select>
-        </label>
-        <label>
-          <span className={rotulo}>{certificacao ? "Emissor" : "Organização"}</span>
-          <input className={campo} maxLength={160} value={organization} onChange={(e) => setOrganization(e.target.value)} />
-        </label>
-        <label>
-          <span className={rotulo}>{certificacao ? "Nome da certificação" : "Cargo"}</span>
-          <input className={campo} maxLength={160} value={role} onChange={(e) => setRole(e.target.value)} />
-        </label>
-        <label>
-          <span className={rotulo}>Link da organização</span>
-          <input className={campo} type="url" pattern="https?://.*" value={organizationUrl} onChange={(e) => setOrganizationUrl(e.target.value)} />
-        </label>
-        <label>
-          <span className={rotulo}>Local</span>
-          <input className={campo} maxLength={120} value={location} onChange={(e) => setLocation(e.target.value)} />
-        </label>
-        <label>
-          <span className={rotulo}>{certificacao ? "Data de emissão" : "Início"}</span>
-          <input type="date" className={campo} value={startDate} onChange={(e) => setStartDate(e.target.value)} />
-        </label>
+    <form onSubmit={guardar} className="flex flex-col gap-6">
+      <Escolha nome={`tipo-${entrada?.id ?? "nova"}`} legenda="Tipo" opcoes={TIPOS} valor={kind} onMudar={setKind} />
 
+      <div className="grid gap-4 md:grid-cols-2">
+        <Campo rotulo={certificacao ? "Emissor" : "Organização"}>
+          <input className={campo} required maxLength={160} value={organization} onChange={(e) => setOrganization(e.target.value)} />
+        </Campo>
+        <Campo rotulo={certificacao ? "Nome da certificação" : "Cargo"}>
+          <input className={campo} required maxLength={160} value={role} onChange={(e) => setRole(e.target.value)} />
+        </Campo>
+        <Campo rotulo="Local">
+          <input className={campo} maxLength={120} value={location} onChange={(e) => setLocation(e.target.value)} />
+        </Campo>
+        <Campo rotulo="Ligação da organização">
+          <input
+            className={campo}
+            type="url"
+            pattern="https?://.*"
+            placeholder="https://"
+            value={organizationUrl}
+            onChange={(e) => setOrganizationUrl(e.target.value)}
+          />
+        </Campo>
+      </div>
+
+      <div className="grid gap-4 md:grid-cols-3">
+        <Campo rotulo={certificacao ? "Data de emissão" : "Início"}>
+          <input type="date" required className={campo} value={startDate} onChange={(e) => setStartDate(e.target.value)} />
+        </Campo>
         {certificacao ? (
           <>
-            <label>
-              <span className={rotulo}>Válida até (vazio = não caduca)</span>
+            <Campo rotulo="Válida até" dica="Vazia, não caduca.">
               <input type="date" className={campo} value={expiresAt} onChange={(e) => setExpiresAt(e.target.value)} />
-            </label>
-            <label>
-              <span className={rotulo}>ID da credencial</span>
+            </Campo>
+            <Campo rotulo="ID da credencial">
               <input className={campo} maxLength={120} value={credentialId} onChange={(e) => setCredentialId(e.target.value)} />
-            </label>
-            <label className="sm:col-span-2">
-              <span className={rotulo}>URL de verificação</span>
-              <input className={campo} type="url" pattern="https?://.*" value={credentialUrl} onChange={(e) => setCredentialUrl(e.target.value)} />
-            </label>
+            </Campo>
           </>
         ) : (
-          <label>
-            <span className={rotulo}>Fim (vazio = a decorrer)</span>
+          <Campo rotulo="Fim" dica="Vazio, está a decorrer.">
             <input type="date" className={campo} value={endDate} onChange={(e) => setEndDate(e.target.value)} />
-          </label>
+          </Campo>
         )}
       </div>
 
-      <label>
-        <span className={rotulo}>Descrição (PT)</span>
-        <textarea className={campo} rows={3} maxLength={4000} value={descriptionPt} onChange={(e) => setDescriptionPt(e.target.value)} />
-      </label>
-      <label>
-        <span className={rotulo}>Descrição (EN)</span>
-        <textarea className={campo} rows={3} maxLength={4000} value={descriptionEn} onChange={(e) => setDescriptionEn(e.target.value)} />
-      </label>
-      <label>
-        <span className={rotulo}>Tecnologias (separadas por vírgulas)</span>
-        <input className={campo} maxLength={300} placeholder="Java, Spring Boot, Oracle" value={technologies} onChange={(e) => setTechnologies(e.target.value)} />
-      </label>
-
-      {erro && (
-        <p role="alert" className={alerta}>
-          {erro}
-        </p>
+      {certificacao && (
+        <Campo rotulo="URL de verificação">
+          <input
+            className={campo}
+            type="url"
+            pattern="https?://.*"
+            placeholder="https://"
+            value={credentialUrl}
+            onChange={(e) => setCredentialUrl(e.target.value)}
+          />
+        </Campo>
       )}
 
-      <div className="flex gap-2">
-        <button type="button" onClick={guardar} disabled={aGuardar} className={botaoPrimario}>
-          {aGuardar ? "A guardar…" : "Guardar"}
+      <div className="grid gap-4 md:grid-cols-2">
+        <Campo rotulo="Descrição · Português">
+          <textarea className={campo} rows={5} maxLength={4000} value={descriptionPt} onChange={(e) => setDescriptionPt(e.target.value)} />
+        </Campo>
+        <Campo rotulo="Descrição · English">
+          <textarea className={campo} rows={5} maxLength={4000} value={descriptionEn} onChange={(e) => setDescriptionEn(e.target.value)} />
+        </Campo>
+      </div>
+
+      <Campo rotulo="Tecnologias" dica="Separadas por vírgulas.">
+        <input
+          className={campo}
+          maxLength={300}
+          placeholder="Java, Spring Boot, Oracle"
+          value={technologies}
+          onChange={(e) => setTechnologies(e.target.value)}
+        />
+      </Campo>
+
+      {erro && <Alerta>{erro}</Alerta>}
+
+      <div className="flex flex-wrap gap-2">
+        <button type="submit" disabled={aGuardar} className={botaoPrimario}>
+          {aGuardar ? "A guardar…" : entrada ? "Guardar" : "Acrescentar ao percurso"}
         </button>
         <button type="button" onClick={onCancel} className={botaoSecundario}>
           Cancelar
         </button>
       </div>
-    </div>
+    </form>
   );
 }
