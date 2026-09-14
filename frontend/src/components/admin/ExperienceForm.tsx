@@ -1,9 +1,9 @@
 "use client";
 
-import { useState, type FormEvent } from "react";
+import { useId, useState, type FormEvent } from "react";
 import type { ExperienceAdmin, ExperienceKind } from "@/lib/api/types";
 import { adminFetch } from "@/lib/admin/adminApi";
-import { Alerta, Campo, Escolha, botaoPrimario, botaoSecundario, campo } from "./ui";
+import { Alerta, Campo, Escolha, botaoPrimario, botaoSecundario, campo, rotulo } from "./ui";
 
 const TIPOS: { valor: ExperienceKind; texto: string }[] = [
   { valor: "WORK", texto: "Trabalho" },
@@ -15,6 +15,47 @@ const TIPOS: { valor: ExperienceKind; texto: string }[] = [
 /** Vazio no formulário significa "sem valor"; a API espera null nas datas. */
 function dataOuNulo(valor: string): string | null {
   return valor === "" ? null : valor;
+}
+
+/**
+ * Data que pode ficar vazia, com um botão para a apagar.
+ *
+ * Apagar à mão só uma parte da data (o dia, por exemplo) deixa o campo inválido com o valor
+ * vazio, e o browser recusa guardar sem que o painel mostre porquê. O React também não o
+ * repõe, porque para ele o valor já é vazio. O "Limpar" troca a key, e o campo volta a nascer vazio.
+ */
+function DataOpcional({
+  texto,
+  dica,
+  rotuloDoBotao,
+  valor,
+  versao,
+  onMudar,
+  onLimpar,
+}: {
+  texto: string;
+  dica: string;
+  rotuloDoBotao: string;
+  valor: string;
+  versao: number;
+  onMudar: (valor: string) => void;
+  onLimpar: () => void;
+}) {
+  const id = useId();
+  return (
+    <div>
+      <label htmlFor={id} className={rotulo}>
+        {texto}
+      </label>
+      <div className="flex gap-2">
+        <input key={versao} id={id} type="date" className={campo} value={valor} onChange={(e) => onMudar(e.target.value)} />
+        <button type="button" onClick={onLimpar} aria-label={rotuloDoBotao} className={`${botaoSecundario} shrink-0`}>
+          Limpar
+        </button>
+      </div>
+      <span className="mt-1.5 block font-body text-[12.5px] text-ink-faint">{dica}</span>
+    </div>
+  );
 }
 
 export function ExperienceForm({
@@ -42,6 +83,7 @@ export function ExperienceForm({
   const [credentialId, setCredentialId] = useState(entrada?.credentialId ?? "");
   const [credentialUrl, setCredentialUrl] = useState(entrada?.credentialUrl ?? "");
   const [expiresAt, setExpiresAt] = useState(entrada?.expiresAt ?? "");
+  const [versaoDasDatas, setVersaoDasDatas] = useState(0);
   const [aGuardar, setAGuardar] = useState(false);
   const [erro, setErro] = useState<string | null>(null);
 
@@ -68,6 +110,9 @@ export function ExperienceForm({
       credentialId: certificacao ? credentialId : null,
       credentialUrl: certificacao ? credentialUrl : null,
       expiresAt: certificacao ? dataOuNulo(expiresAt) : null,
+      // Uma data a null quer dizer "não mexer" para a API; apagar o campo tem de o dizer.
+      clearEndDate: !certificacao && endDate === "",
+      clearExpiresAt: certificacao && expiresAt === "",
     };
 
     const res = await adminFetch(token, entrada ? `experience/${entrada.id}` : "experience", {
@@ -114,17 +159,35 @@ export function ExperienceForm({
         </Campo>
         {certificacao ? (
           <>
-            <Campo rotulo="Válida até" dica="Vazia, não caduca.">
-              <input type="date" className={campo} value={expiresAt} onChange={(e) => setExpiresAt(e.target.value)} />
-            </Campo>
+            <DataOpcional
+              texto="Válida até"
+              dica="Vazia, não caduca."
+              rotuloDoBotao="Limpar a validade"
+              valor={expiresAt}
+              versao={versaoDasDatas}
+              onMudar={setExpiresAt}
+              onLimpar={() => {
+                setExpiresAt("");
+                setVersaoDasDatas((v) => v + 1);
+              }}
+            />
             <Campo rotulo="ID da credencial">
               <input className={campo} maxLength={120} value={credentialId} onChange={(e) => setCredentialId(e.target.value)} />
             </Campo>
           </>
         ) : (
-          <Campo rotulo="Fim" dica="Vazio, está a decorrer.">
-            <input type="date" className={campo} value={endDate} onChange={(e) => setEndDate(e.target.value)} />
-          </Campo>
+          <DataOpcional
+            texto="Fim"
+            dica="Vazio, está a decorrer."
+            rotuloDoBotao="Limpar a data de fim"
+            valor={endDate}
+            versao={versaoDasDatas}
+            onMudar={setEndDate}
+            onLimpar={() => {
+              setEndDate("");
+              setVersaoDasDatas((v) => v + 1);
+            }}
+          />
         )}
       </div>
 

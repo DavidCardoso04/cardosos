@@ -74,8 +74,9 @@ class AdminExperienceController {
         // O tipo efetivo depois desta edicao — e contra ele que se valida.
         ExperienceKind tipo = request.kind() != null ? request.kind() : entrada.getKind();
         validar(request, tipo);
-        validarDatas(request.startDate() != null ? request.startDate() : entrada.getStartDate(),
-                request.endDate() != null ? request.endDate() : entrada.getEndDate());
+        LocalDate fim = request.endDate() != null ? request.endDate()
+                : Boolean.TRUE.equals(request.clearEndDate()) ? null : entrada.getEndDate();
+        validarDatas(request.startDate() != null ? request.startDate() : entrada.getStartDate(), fim);
 
         entrada.applyEdit(request);
         events.publishEvent(new PortfolioChangedEvent());

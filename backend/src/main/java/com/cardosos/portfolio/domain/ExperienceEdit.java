@@ -11,6 +11,10 @@ import java.time.LocalDate;
  * Serve tambem de corpo ao POST e ao PATCH do painel. No POST, kind, organization, role e
  * startDate sao obrigatorios — validado no controlador, porque no PATCH os mesmos campos a
  * null querem dizer "nao mexer".
+ *
+ * As datas opcionais nao tem cadeia vazia para as limpar, como os textos: clearEndDate e
+ * clearExpiresAt fazem esse papel. Ate 2026-09-14 o painel mandava null ao apagar a data de
+ * fim, e a data ficava.
  */
 public record ExperienceEdit(
         ExperienceKind kind,
@@ -26,7 +30,9 @@ public record ExperienceEdit(
         @Size(max = 120) String credentialId,
         @Size(max = 400) @Pattern(regexp = ProfileEdit.URL_HTTP, message = ProfileEdit.URL_MENSAGEM) String credentialUrl,
         LocalDate expiresAt,
-        Integer sortOrder) {
+        Integer sortOrder,
+        Boolean clearEndDate,
+        Boolean clearExpiresAt) {
 
     /** Os campos que so fazem sentido numa certificacao. */
     public boolean temCamposDeCertificacao() {

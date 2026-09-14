@@ -96,6 +96,8 @@ public class Experience {
         }
         if (e.endDate() != null) {
             this.endDate = e.endDate();
+        } else if (Boolean.TRUE.equals(e.clearEndDate())) {
+            this.endDate = null;
         }
         if (e.descriptionPt() != null) {
             this.descriptionPt = vazioParaNulo(e.descriptionPt());
@@ -117,12 +119,9 @@ public class Experience {
         }
         if (e.expiresAt() != null) {
             this.expiresAt = e.expiresAt();
+        } else if (Boolean.TRUE.equals(e.clearExpiresAt())) {
+            this.expiresAt = null;
         }
-    }
-
-    /** Limpar a data de fim precisa de metodo proprio: null num PATCH quer dizer "nao mexer". */
-    public void clearEndDate() {
-        this.endDate = null;
     }
 
     private static String vazioParaNulo(String valor) {
