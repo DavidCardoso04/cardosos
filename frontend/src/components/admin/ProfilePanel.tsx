@@ -22,7 +22,7 @@ const CAMPOS: { pt: keyof ProfileAdmin; en: keyof ProfileAdmin; rotulo: string; 
   { pt: "metaDescriptionPt", en: "metaDescriptionEn", rotulo: "Descricao para motores de busca", linhas: 3 },
 ];
 
-export function ProfilePanel({ token }: { token: string }) {
+export function ProfilePanel({ token, onPorGuardar }: { token: string; onPorGuardar: (porGuardar: boolean) => void }) {
   const recurso = useAdminResource<ProfileAdmin>(token, "profile", "Não foi possível carregar o perfil.");
   // So as alteracoes vivem no estado; o perfil mostrado e o do servidor com elas por
   // cima. Evita copiar dados para estado num efeito, que o linter apanha.
@@ -34,6 +34,7 @@ export function ProfilePanel({ token }: { token: string }) {
   function alterar(chave: keyof ProfileAdmin, valor: string) {
     setEdicoes((atual) => ({ ...atual, [chave]: valor }));
     setGuardado(false);
+    onPorGuardar(true);
   }
 
   async function guardar() {
@@ -47,6 +48,7 @@ export function ProfilePanel({ token }: { token: string }) {
       return;
     }
     setGuardado(true);
+    onPorGuardar(false);
   }
 
   const erro = recurso.erro;

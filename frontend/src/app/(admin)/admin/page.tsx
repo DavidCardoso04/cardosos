@@ -1,5 +1,4 @@
 import { AdminPanel } from "@/components/admin/AdminPanel";
-import { BackLink } from "@/components/layout/BackLink";
 
 export const metadata = {
   // Painel, nao pagina publica: o titulo nao precisa do nome de ninguem.
@@ -8,14 +7,7 @@ export const metadata = {
   robots: { index: false, follow: false },
 };
 
+/** O cabecalho, a ligacao para o site e os separadores vivem no AdminPanel: dependem da sessao. */
 export default function AdminPage() {
-  return (
-    <div className="mx-auto max-w-[1120px] px-[clamp(20px,3.4vw,56px)] py-14">
-      <BackLink className="mb-6" />
-      <h1 className="mb-8 font-display text-section">
-        <span className="text-ink-ghost">/</span>ADMIN
-      </h1>
-      <AdminPanel />
-    </div>
-  );
+  return <AdminPanel />;
 }

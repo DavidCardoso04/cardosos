@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import type { ExperienceAdmin, ExperienceKind } from "@/lib/api/types";
-import { adminFetch, useAdminResource } from "@/lib/admin/adminApi";
+import { adminFetch, type AdminResource } from "@/lib/admin/adminApi";
 import { ExperienceForm } from "./ExperienceForm";
 import { alerta, botao, botaoPrimario } from "./ui";
 
@@ -12,8 +12,7 @@ const GRUPOS: { titulo: string; tipos: ExperienceKind[] }[] = [
   { titulo: "Certificações", tipos: ["CERTIFICATION"] },
 ];
 
-export function ExperiencePanel({ token }: { token: string }) {
-  const recurso = useAdminResource<ExperienceAdmin[]>(token, "experience", "Não foi possível carregar o percurso.");
+export function ExperiencePanel({ token, recurso }: { token: string; recurso: AdminResource<ExperienceAdmin[]> }) {
   const entradas = recurso.dados ?? [];
   const [aberta, setAberta] = useState<string | null>(null);
   const [aCriar, setACriar] = useState(false);

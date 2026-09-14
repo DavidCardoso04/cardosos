@@ -1,10 +1,10 @@
 "use client";
 
-import { useEffect, useState } from "react";
-import { adminFetch, useAdminResource } from "@/lib/admin/adminApi";
+import { useState } from "react";
+import { adminFetch, type AdminResource } from "@/lib/admin/adminApi";
 import { alerta } from "./ui";
 
-type Mensagem = {
+export type Mensagem = {
   id: string;
   name: string;
   email: string;
@@ -15,6 +15,9 @@ type Mensagem = {
   readAt: string | null;
 };
 
+/** O que a API devolve: as 50 mais recentes, e o total por ler, que conta tambem as mais antigas. */
+export type MensagensResposta = { data?: Mensagem[]; unread?: number };
+
 /**
  * As mensagens do formulário de contacto.
  *
@@ -24,26 +27,9 @@ type Mensagem = {
  * O `notifiedAt` também aparece: se o email não saiu, é aqui que se descobre, em vez de
  * se assumir que ninguém escreveu.
  */
-export function MessagesPanel({
-  token,
-  onUnreadChange,
-}: {
-  token: string;
-  onUnreadChange: (porLer: number) => void;
-}) {
-  const recurso = useAdminResource<{ data?: Mensagem[]; unread?: number }>(
-    token,
-    "messages",
-    "Não foi possível carregar as mensagens.",
-  );
+export function MessagesPanel({ token, recurso }: { token: string; recurso: AdminResource<MensagensResposta> }) {
   const mensagens = recurso.dados?.data ?? [];
-  const porLer = recurso.dados?.unread ?? 0;
   const [aberta, setAberta] = useState<string | null>(null);
-
-  // O contador do separador vive no AdminPanel; avisa-se sempre que a leitura muda.
-  useEffect(() => {
-    if (recurso.dados) onUnreadChange(porLer);
-  }, [recurso.dados, porLer, onUnreadChange]);
 
   async function abrir(mensagem: Mensagem) {
     const aAbrir = aberta === mensagem.id ? null : mensagem.id;

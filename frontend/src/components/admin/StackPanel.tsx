@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import type { StackCategory, StackItemAdmin } from "@/lib/api/types";
-import { adminFetch, useAdminResource } from "@/lib/admin/adminApi";
+import { adminFetch, type AdminResource } from "@/lib/admin/adminApi";
 import { alerta, botao, botaoPrimario, campo, rotulo } from "./ui";
 
 const CATEGORIAS: { valor: StackCategory; texto: string }[] = [
@@ -13,8 +13,7 @@ const CATEGORIAS: { valor: StackCategory; texto: string }[] = [
   { valor: "CLOUD", texto: "Cloud" },
 ];
 
-export function StackPanel({ token }: { token: string }) {
-  const recurso = useAdminResource<StackItemAdmin[]>(token, "stack", "Não foi possível carregar a stack.");
+export function StackPanel({ token, recurso }: { token: string; recurso: AdminResource<StackItemAdmin[]> }) {
   const itens = recurso.dados ?? [];
   const [nome, setNome] = useState("");
   const [categoria, setCategoria] = useState<StackCategory>("LANGUAGE");
