@@ -53,6 +53,16 @@ export async function adminFetch<T = unknown>(
   }
 }
 
+/** O que um separador recebe de uma leitura: os dados, o erro e as formas de os mudar. */
+export type AdminResource<T> = {
+  dados: T | null;
+  erro: string | null;
+  setErro: (erro: string | null) => void;
+  /** Troca os dados pelos que o servidor devolveu numa gravação, sem pedir outra vez. */
+  setDados: (dados: T) => void;
+  recarregar: () => void;
+};
+
 /**
  * Leitura de um recurso do painel com guarda de cancelamento e recarregamento.
  *
@@ -61,7 +71,7 @@ export async function adminFetch<T = unknown>(
  * ser cancelado. Aqui ha um so caminho — recarregar() incrementa um contador de que o
  * efeito depende, e o efeito e sempre cancelavel.
  */
-export function useAdminResource<T>(token: string, path: string, mensagemDeErro: string) {
+export function useAdminResource<T>(token: string, path: string, mensagemDeErro: string): AdminResource<T> {
   const [dados, setDados] = useState<T | null>(null);
   const [erro, setErro] = useState<string | null>(null);
   const [versao, setVersao] = useState(0);
@@ -84,5 +94,35 @@ export function useAdminResource<T>(token: string, path: string, mensagemDeErro:
     };
   }, [token, path, versao, mensagemDeErro]);
 
-  return { dados, erro, setErro, recarregar };
+  return { dados, erro, setErro, setDados, recarregar };
+}
+
+/**
+ * Troca um item com o vizinho e grava as posicoes que mudaram.
+ *
+ * Ate 2026-09-14 os botoes somavam ou subtraiam 1 ao sortOrder, e isso nao movia nada com
+ * valores repetidos ou vazios: tres projetos sem ordem ficavam empatados, e "descer" o
+ * primeiro de 0 para 1 nao o passava para tras de um vizinho sem ordem. Aqui a lista
+ * mostrada passa a ser a ordem gravada, 0, 1, 2...
+ */
+export async function reordenar<T>(
+  token: string,
+  itens: T[],
+  indice: number,
+  delta: -1 | 1,
+  ordem: (item: T) => number | null,
+  caminho: (item: T) => string,
+): Promise<boolean> {
+  const alvo = indice + delta;
+  if (alvo < 0 || alvo >= itens.length) return true;
+
+  const nova = [...itens];
+  [nova[indice], nova[alvo]] = [nova[alvo], nova[indice]];
+
+  for (const [posicao, item] of nova.entries()) {
+    if (ordem(item) === posicao) continue;
+    const resultado = await adminFetch(token, caminho(item), { method: "PATCH", body: { sortOrder: posicao } });
+    if (!resultado.ok) return false;
+  }
+  return true;
 }

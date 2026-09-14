@@ -101,6 +101,60 @@ class AdminExperienceControllerTest {
         assertThat(entrada.getOrganization()).isEqualTo("Haitong");
     }
 
+    /**
+     * Um PATCH com endDate a null deixa a data como esta, e era isso que o painel mandava ao
+     * apagar o campo: a data de fim nunca saia. Limpar pede um campo proprio.
+     */
+    @Test
+    void clearsTheEndDate() throws Exception {
+        Experience entrada = new Experience(ExperienceKind.WORK, "Infinite Digital", "Estagio",
+                LocalDate.of(2024, 11, 1));
+        when(experiencias.findById(entrada.getId())).thenReturn(Optional.of(entrada));
+
+        mockMvc.perform(patch("/api/v1/admin/experience/" + entrada.getId())
+                        .with(jwt().authorities(() -> "ROLE_ADMIN"))
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"endDate\":\"2025-04-01\"}"))
+                .andExpect(status().isOk());
+        assertThat(entrada.getEndDate()).isEqualTo(LocalDate.of(2025, 4, 1));
+
+        mockMvc.perform(patch("/api/v1/admin/experience/" + entrada.getId())
+                        .with(jwt().authorities(() -> "ROLE_ADMIN"))
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"endDate\":null,\"role\":\"Suporte\"}"))
+                .andExpect(status().isOk());
+        assertThat(entrada.getEndDate()).isEqualTo(LocalDate.of(2025, 4, 1));
+
+        mockMvc.perform(patch("/api/v1/admin/experience/" + entrada.getId())
+                        .with(jwt().authorities(() -> "ROLE_ADMIN"))
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"endDate\":null,\"clearEndDate\":true}"))
+                .andExpect(status().isOk());
+        assertThat(entrada.getEndDate()).isNull();
+        assertThat(entrada.isCurrent()).isTrue();
+    }
+
+    @Test
+    void clearsTheExpiryOfACertification() throws Exception {
+        Experience entrada = new Experience(ExperienceKind.CERTIFICATION, "Oracle", "Java SE 17",
+                LocalDate.of(2026, 3, 1));
+        when(experiencias.findById(entrada.getId())).thenReturn(Optional.of(entrada));
+
+        mockMvc.perform(patch("/api/v1/admin/experience/" + entrada.getId())
+                        .with(jwt().authorities(() -> "ROLE_ADMIN"))
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"expiresAt\":\"2029-03-01\"}"))
+                .andExpect(status().isOk());
+        assertThat(entrada.getExpiresAt()).isEqualTo(LocalDate.of(2029, 3, 1));
+
+        mockMvc.perform(patch("/api/v1/admin/experience/" + entrada.getId())
+                        .with(jwt().authorities(() -> "ROLE_ADMIN"))
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"expiresAt\":null,\"clearExpiresAt\":true}"))
+                .andExpect(status().isOk());
+        assertThat(entrada.getExpiresAt()).isNull();
+    }
+
     @Test
     void deletesAnEntry() throws Exception {
         Experience entrada = new Experience(ExperienceKind.EDUCATION, "EPAD", "Tecnico",
