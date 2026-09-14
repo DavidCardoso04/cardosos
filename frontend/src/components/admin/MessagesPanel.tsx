@@ -2,7 +2,19 @@
 
 import { useState } from "react";
 import { adminFetch, type AdminResource } from "@/lib/admin/adminApi";
-import { alerta } from "./ui";
+import {
+  Alerta,
+  CabecalhoSeccao,
+  Cartao,
+  Esqueleto,
+  Etiqueta,
+  IconeLixo,
+  IconeSeta,
+  Vazio,
+  botaoPerigo,
+  botaoPrimario,
+  tempoRelativo,
+} from "./ui";
 
 export type Mensagem = {
   id: string;
@@ -29,6 +41,7 @@ export type MensagensResposta = { data?: Mensagem[]; unread?: number };
  */
 export function MessagesPanel({ token, recurso }: { token: string; recurso: AdminResource<MensagensResposta> }) {
   const mensagens = recurso.dados?.data ?? [];
+  const porLer = recurso.dados?.unread ?? 0;
   const [aberta, setAberta] = useState<string | null>(null);
 
   async function abrir(mensagem: Mensagem) {
@@ -45,7 +58,7 @@ export function MessagesPanel({ token, recurso }: { token: string; recurso: Admi
   async function apagar(m: Mensagem) {
     // Apagar leva o texto, o email de quem escreveu e a data. Nao ha lixeira: quem
     // confirma aqui e a ultima linha de defesa.
-    if (!window.confirm(`Apagar a mensagem de ${m.name}? Nao ha forma de a recuperar.`)) {
+    if (!window.confirm(`Apagar a mensagem de ${m.name}? Não há forma de a recuperar.`)) {
       return;
     }
     const res = await adminFetch(token, `messages/${m.id}`, { method: "DELETE" });
@@ -56,73 +69,102 @@ export function MessagesPanel({ token, recurso }: { token: string; recurso: Admi
     if (aberta === m.id) {
       setAberta(null);
     }
+    recurso.setErro(null);
     recurso.recarregar();
   }
 
-  if (recurso.erro) {
-    return <p role="alert" className={alerta}>{recurso.erro}</p>;
-  }
-
-  if (!recurso.dados) {
-    return <p className="font-body text-[14px] text-ink-faint">A carregar…</p>;
-  }
-
-  if (mensagens.length === 0) {
-    return <p className="font-body text-[15px] text-ink-soft">Ainda não chegou nenhuma mensagem.</p>;
-  }
-
   return (
-    <ul className="flex flex-col">
-      {mensagens.map((m) => (
-        <li key={m.id} className="border-t border-hairline py-4">
-          <button
-            type="button"
-            onClick={() => abrir(m)}
-            aria-expanded={aberta === m.id}
-            className="flex w-full flex-wrap items-center gap-x-3 gap-y-1 text-left"
-          >
-            {/* Ponto E texto: a cor sozinha não chega (§5 do Documento de Design). */}
-            <span
-              aria-hidden="true"
-              className={`h-[6px] w-[6px] rounded-full ${m.readAt ? "bg-ink-ghost" : "bg-accent"}`}
-            />
-            <span className="font-display text-[17px] font-semibold">{m.name}</span>
-            <span className="font-mono text-mono-data text-ink-faint">{m.email}</span>
-            <span className="flex-1" />
-            <span className="font-mono text-mono-data text-ink-faint">
-              {new Date(m.submittedAt).toLocaleString("pt-PT")}
-              {!m.readAt && " · por ler"}
-              {!m.notifiedAt && " · email por enviar"}
-            </span>
-          </button>
+    <div>
+      <CabecalhoSeccao
+        titulo="Mensagens"
+        descricao="O que chega pelo formulário de contacto. Abrir uma mensagem marca-a como lida."
+        acoes={recurso.dados && <Etiqueta tom={porLer > 0 ? "acento" : "neutro"}>{porLer} por ler</Etiqueta>}
+      />
 
-          {aberta === m.id && (
-            <div className="mt-3 max-w-[68ch]">
-              {m.subject && (
-                <p className="mb-1 font-mono text-mono-label uppercase tracking-[0.13em] text-ink-faint">
-                  {m.subject}
-                </p>
-              )}
-              {/* whitespace-pre-wrap: as quebras de linha de quem escreveu são conteúdo. */}
-              <p className="whitespace-pre-wrap font-body text-[15px] text-ink/[0.82]">{m.message}</p>
-              <a
-                href={`mailto:${m.email}?subject=${encodeURIComponent(m.subject ?? "Re: a tua mensagem")}`}
-                className="mt-3 inline-flex items-center gap-2 rounded-pill border border-hairline-strong px-4 py-2 font-body text-[13px] font-medium text-ink hover:border-ink"
-              >
-                Responder
-                <span aria-hidden="true">↗</span>
-              </a>
-              <button
-                type="button"
-                onClick={() => apagar(m)}
-                className="ml-2 mt-3 inline-flex items-center rounded-pill border border-hairline-strong px-4 py-2 font-body text-[13px] font-medium text-fault hover:border-fault"
-              >
-                Apagar
-              </button>
-            </div>
-          )}
-        </li>
-      ))}
-    </ul>
+      {recurso.erro && (
+        <div className="mb-4">
+          <Alerta>{recurso.erro}</Alerta>
+        </div>
+      )}
+
+      {!recurso.dados ? (
+        !recurso.erro && <Esqueleto />
+      ) : mensagens.length === 0 ? (
+        <Vazio>Ainda não chegou nenhuma mensagem.</Vazio>
+      ) : (
+        <ol className="flex flex-col gap-3">
+          {mensagens.map((m) => {
+            const estaAberta = aberta === m.id;
+            const recebida = new Date(m.submittedAt);
+            return (
+              <li key={m.id}>
+                <Cartao destacado={estaAberta} className="relative overflow-hidden">
+                  {/* Barra E etiqueta: a cor sozinha não chega (§5 do Documento de Design). */}
+                  {!m.readAt && <span aria-hidden="true" className="absolute inset-y-0 left-0 w-1 bg-accent" />}
+                  <button
+                    type="button"
+                    onClick={() => abrir(m)}
+                    aria-expanded={estaAberta}
+                    className="flex w-full flex-wrap items-center gap-x-4 gap-y-1.5 rounded-card px-5 py-4 text-left focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-accent"
+                  >
+                    <span
+                      className={`font-display text-[17px] tracking-[-0.01em] ${
+                        m.readAt ? "font-medium text-ink-soft" : "font-bold text-ink"
+                      }`}
+                    >
+                      {m.name}
+                    </span>
+                    <span className="font-mono text-mono-data text-ink-faint">{m.email}</span>
+                    <span className="min-w-0 flex-1 basis-full truncate font-body text-[14px] text-ink-soft sm:basis-auto">
+                      {m.subject ?? m.message.split("\n")[0]}
+                    </span>
+                    <span className="flex flex-wrap items-center gap-2">
+                      {!m.readAt && <Etiqueta tom="acento">por ler</Etiqueta>}
+                      {!m.notifiedAt && <Etiqueta tom="aviso">email por enviar</Etiqueta>}
+                      <time
+                        dateTime={m.submittedAt}
+                        title={recebida.toLocaleString("pt-PT")}
+                        className="font-mono text-mono-data text-ink-faint"
+                      >
+                        {tempoRelativo(m.submittedAt)}
+                      </time>
+                    </span>
+                  </button>
+
+                  {estaAberta && (
+                    <div className="border-t border-hairline px-5 pb-6 pt-5">
+                      {m.subject && (
+                        <p className="mb-3 font-display text-[19px] font-semibold tracking-[-0.01em]">{m.subject}</p>
+                      )}
+                      {/* whitespace-pre-wrap: as quebras de linha de quem escreveu são conteúdo. */}
+                      <p className="max-w-[68ch] whitespace-pre-wrap font-body text-[15px] leading-relaxed text-ink/[0.86]">
+                        {m.message}
+                      </p>
+                      <p className="mt-5 font-mono text-mono-data text-ink-faint">
+                        recebida a {recebida.toLocaleString("pt-PT")} ·{" "}
+                        {m.notifiedAt ? "aviso por email enviado" : "aviso por email por enviar"}
+                      </p>
+                      <div className="mt-5 flex flex-wrap gap-2">
+                        <a
+                          href={`mailto:${m.email}?subject=${encodeURIComponent(m.subject ? `Re: ${m.subject}` : "Re: a tua mensagem")}`}
+                          className={botaoPrimario}
+                        >
+                          Responder
+                          <IconeSeta />
+                        </a>
+                        <button type="button" onClick={() => apagar(m)} className={botaoPerigo}>
+                          <IconeLixo />
+                          Apagar
+                        </button>
+                      </div>
+                    </div>
+                  )}
+                </Cartao>
+              </li>
+            );
+          })}
+        </ol>
+      )}
+    </div>
   );
 }

@@ -37,10 +37,6 @@ export const botaoIcone = `${icone} border-hairline-strong bg-surface text-ink h
 export const botaoIconeAtivo = `${icone} border-ink bg-ink text-paper hover:border-accent hover:bg-accent`;
 export const botaoIconePerigo = `${icone} border-hairline-strong bg-surface text-fault hover:border-fault`;
 
-/** Da versao anterior, para os separadores ainda por redesenhar. Saem na Tarefa 3. */
-export const botao = "rounded-pill border border-hairline-strong px-3 py-2 font-body text-[13px]";
-export const alerta = "font-body text-[14px] text-fault";
-
 /** O titulo de cada separador, com a barra do site, e uma linha a dizer o que ali se edita. */
 export function CabecalhoSeccao({ titulo, descricao, acoes }: { titulo: string; descricao: string; acoes?: ReactNode }) {
   return (
