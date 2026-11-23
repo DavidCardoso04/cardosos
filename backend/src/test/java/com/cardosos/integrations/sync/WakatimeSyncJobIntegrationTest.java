@@ -40,7 +40,7 @@ class WakatimeSyncJobIntegrationTest {
     @DynamicPropertySource
     static void properties(DynamicPropertyRegistry registry) {
         registry.add("wakatime.base-url", wireMock::baseUrl);
-        registry.add("wakatime.api-key", () -> "chave-de-teste");
+        registry.add("wakatime.token", () -> "token-de-teste");
     }
 
     @Autowired

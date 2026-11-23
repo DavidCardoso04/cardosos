@@ -6,9 +6,6 @@ import org.junit.jupiter.api.extension.RegisterExtension;
 import org.springframework.http.client.SimpleClientHttpRequestFactory;
 import org.springframework.web.client.RestClient;
 
-import java.nio.charset.StandardCharsets;
-import java.util.Base64;
-
 import static com.github.tomakehurst.wiremock.client.WireMock.aResponse;
 import static com.github.tomakehurst.wiremock.client.WireMock.equalTo;
 import static com.github.tomakehurst.wiremock.client.WireMock.get;
@@ -21,10 +18,10 @@ class WakatimeClientTest {
     @RegisterExtension
     static WireMockExtension wireMock = WireMockExtension.newInstance().build();
 
-    private WakatimeClient client(String apiKey) {
+    private WakatimeClient client(String token) {
         return new WakatimeClient(
                 RestClient.builder().requestFactory(new SimpleClientHttpRequestFactory()),
-                wireMock.baseUrl(), apiKey);
+                wireMock.baseUrl(), token);
     }
 
     /**
@@ -72,28 +69,30 @@ class WakatimeClientTest {
         assertThat(stats.data().languages()).isEmpty();
     }
 
+    /**
+     * Bearer com o token OAuth. A API key em Basic passou a dar 403 ("API Keys are only for
+     * plugins") — este teste fixa que nao se volta a ela.
+     */
     @Test
-    void authenticatesWithBasicAndTheKeyInBase64() {
+    void authenticatesWithBearerAndTheOauthToken() {
         wireMock.stubFor(get(urlPathEqualTo("/users/current/summaries"))
                 .willReturn(aResponse().withHeader("Content-Type", "application/json")
                         .withBody("{\"data\":[]}")));
 
-        client("chave-secreta").lastSevenDays();
+        client("waka_tok_teste").lastSevenDays();
 
-        String esperado = "Basic " + Base64.getEncoder()
-                .encodeToString("chave-secreta".getBytes(StandardCharsets.UTF_8));
         wireMock.verify(getRequestedFor(urlPathEqualTo("/users/current/summaries"))
-                .withHeader("Authorization", equalTo(esperado)));
+                .withHeader("Authorization", equalTo("Bearer waka_tok_teste")));
     }
 
     @Test
-    void withoutAKeyItDoesNotEvenCallTheApi() {
+    void withoutATokenItDoesNotEvenCallTheApi() {
         wireMock.resetRequests();
 
         assertThat(client("").isConfigured()).isFalse();
         assertThat(client("").lastSevenDays()).isNull();
 
-        // Sem chave, chamar dava 401 da WakaTime e uma sincronizacao falhada por dia,
+        // Sem token, chamar dava 401 da WakaTime e uma sincronizacao falhada por dia,
         // para sempre. Fonte por ligar nao e fonte avariada.
         wireMock.verify(0, getRequestedFor(urlPathEqualTo("/users/current/summaries")));
     }

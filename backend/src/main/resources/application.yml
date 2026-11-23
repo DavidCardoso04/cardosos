@@ -78,9 +78,11 @@ sync:
   initial-delay: PT1M
 
 wakatime:
-  # Sem chave, a sincronizacao nao corre e o cartao AGORA mostra a fonte como
+  # Sem token, a sincronizacao nao corre e o cartao AGORA mostra a fonte como
   # "por ligar" — nao e erro, e integracao por configurar.
-  api-key: ${WAKATIME_API_KEY:}
+  # Token OAuth pessoal (wakatime.com/oauth), com read_summaries. A API key ja nao
+  # serve para ler: desde 2026-11 a WakaTime so a aceita nos plugins dos editores.
+  token: ${WAKATIME_TOKEN:}
   base-url: ${WAKATIME_BASE_URL:https://wakatime.com/api/v1}
 
 llm:

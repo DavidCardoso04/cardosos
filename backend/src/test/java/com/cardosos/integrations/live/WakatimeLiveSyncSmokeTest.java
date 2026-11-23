@@ -20,12 +20,12 @@ import java.time.ZoneOffset;
 import static org.assertj.core.api.Assertions.assertThat;
 
 /**
- * Sincronizacao real contra a WakaTime. Salta sem WAKATIME_API_KEY no ambiente — mesmo
+ * Sincronizacao real contra a WakaTime. Salta sem WAKATIME_TOKEN no ambiente — mesmo
  * padrao do GithubLiveSyncSmokeTest, para o CI nao depender de rede externa.
  */
 @Testcontainers
 @SpringBootTest
-@EnabledIfEnvironmentVariable(named = "WAKATIME_API_KEY", matches = ".+")
+@EnabledIfEnvironmentVariable(named = "WAKATIME_TOKEN", matches = ".+")
 class WakatimeLiveSyncSmokeTest {
 
     @Container
