@@ -16,7 +16,6 @@ export function Nav({
   projectCount,
   experienceMonths,
   siteName,
-  linkedinUrl,
 }: {
   projectCount: number | null;
   experienceMonths: number | null;
@@ -28,7 +27,9 @@ export function Nav({
   const pathname = usePathname();
   const semLocale = stripLocale(pathname);
   const isHome = semLocale === "/";
-  const contactoHref = linkedinUrl ?? "#";
+  // O botão leva ao formulário no fim da capa, de qualquer página. Antes levava ao
+  // LinkedIn, para fora do site, quando o formulário já estava ali.
+  const contactoHref = `/${locale}#contacto`;
   const contactoClass =
     "flex shrink-0 items-center gap-2 rounded-pill bg-ink px-3.5 py-2 font-body text-[13px] font-medium text-paper hover:bg-accent min-[900px]:px-[18px] min-[900px]:py-[11px]";
 
