@@ -17,7 +17,7 @@ export function CtaSection({ profile }: { profile: Profile | null }) {
   const { t } = useLocale();
 
   return (
-    <section className="relative overflow-hidden bg-nightfall pb-[clamp(86px,11vw,132px)] pt-[clamp(84px,11vw,128px)] text-center text-paper">
+    <section id="contacto" className="relative overflow-hidden bg-nightfall pb-[clamp(86px,11vw,132px)] pt-[clamp(84px,11vw,128px)] text-center text-paper">
       <div
         aria-hidden="true"
         className="pointer-events-none absolute inset-x-0 top-14 z-0 whitespace-nowrap text-center font-display text-watermark text-paper/[0.06]"
